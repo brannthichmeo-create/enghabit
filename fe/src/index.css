@@ -292,6 +292,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -356,6 +357,40 @@
 }
 :root[data-theme='dark'] .wordmark-on-dark {
   display: block;
+}
+
+/* Thanh cuộn riêng của hệ thống cho mọi vùng cuộn — không dùng giao diện mặc định của trình duyệt. */
+html,
+body,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--line-strong) / 0.78) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgb(var(--line-strong) / 0.78);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--brand-strong));
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 @layer utilities {
