@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "mascot-bounce",
+        "createdAt": "2026-12-04T08:09:19.456Z",
+        "reason": "Claude: the celebrating ChibiMascot literally hops (squash-and-stretch character animation in its SVG), not a UI transition easing; added this session"
+      }
+    ]
+  }
+}

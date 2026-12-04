@@ -12,6 +12,7 @@ import {
 } from '@enghabit/shared';
 import { ActivityChart } from '../../../shared/components/ActivityChart';
 import { HeroCard } from './HeroCard';
+import { WelcomeBanner } from './WelcomeBanner';
 import { DailyRewardRows, StreakFreezeStrip } from '../../rewards/components/DailyRewards';
 import { ActivityCalendarChart } from '../../../shared/components/ActivityCalendar';
 import { StatusRow } from '../../../shared/components/StatusRow';
@@ -100,17 +101,29 @@ export function DashboardPage(): JSX.Element {
     ? Object.values(summary.data.totals).reduce((sum, n) => sum + n, 0)
     : null;
 
+  /*
+    Một lưới duy nhất cho mọi theme. Theme Bento đổi CÙNG cấu trúc này thành lưới ô to
+    ô nhỏ bằng CSS (`.dash-grid` trong index.css) — không có bản dashboard thứ hai.
+    Mỗi khối là con TRỰC TIẾP của lưới và mang một class `dash-*` để CSS xếp chỗ.
+
+    Hai thẻ "Việc hôm nay" và "Tiến độ mục tiêu" cao BẰNG NHAU: đứng cạnh nhau mà lệch
+    đáy thì hàng trông như chưa xếp xong. Tắt một trong hai tính năng thì thẻ còn lại
+    chiếm trọn hàng (`dash-solo`) — một ô trống cạnh nó chỉ làm trang trông như đang hỏng.
+  */
+  const solo = !(todayEnabled && goalsEnabled);
+
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-bold tracking-tight text-on-page">
-          {t('Xin chào, {name}', { name: user?.name ?? t('bạn') })}
-        </h1>
-        <p className="mt-1 text-sm text-on-page-muted">{t('Cùng xem tiến độ học tập của bạn hôm nay')}</p>
-      </header>
+    <div className="dash-grid">
+      <div className="dash-welcome">
+        <WelcomeBanner
+          name={user?.name ?? t('bạn')}
+          timezone={user?.timezone ?? 'Asia/Ho_Chi_Minh'}
+          streak={streak.data}
+        />
+      </div>
 
       {/* Nhóm 1 — hôm nay: chuỗi ngày, việc cần làm, mục tiêu */}
-      <div className="space-y-4">
+      <div className="dash-hero">
         <HeroCard
           streak={streak.data}
           level={level.data}
@@ -125,32 +138,26 @@ export function DashboardPage(): JSX.Element {
         >
           {rewardsEnabled && <StreakFreezeStrip />}
         </HeroCard>
-
-        {/*
-          Hai thẻ cao BẰNG NHAU: đứng cạnh nhau mà lệch đáy thì hàng trông như chưa
-          xếp xong. Phần nội dung bên trong mỗi thẻ tự giãn để lấp chiều cao (xem
-          `GoalCard`), không để một khoảng trống dồn cả xuống đáy.
-
-          Tắt một trong hai tính năng thì thẻ còn lại chiếm trọn hàng: một ô trống cạnh
-          nó chỉ làm trang trông như đang hỏng.
-        */}
-        {(todayEnabled || goalsEnabled) && (
-          <div className={`grid gap-4 ${todayEnabled && goalsEnabled ? 'lg:grid-cols-2' : ''}`}>
-            {todayEnabled && <TodayCard />}
-            {goalsEnabled && (
-              <GoalCard
-                goals={goalProgress.data}
-                loading={goalProgress.isLoading}
-                errorMessage={goalProgress.isError ? getErrorMessage(goalProgress.error) : undefined}
-                onRetry={() => void goalProgress.refetch()}
-              />
-            )}
-          </div>
-        )}
       </div>
 
+      {todayEnabled && (
+        <div className={`dash-today ${solo ? 'dash-solo' : ''}`}>
+          <TodayCard />
+        </div>
+      )}
+      {goalsEnabled && (
+        <div className={`dash-goals ${solo ? 'dash-solo' : ''}`}>
+          <GoalCard
+            goals={goalProgress.data}
+            loading={goalProgress.isLoading}
+            errorMessage={goalProgress.isError ? getErrorMessage(goalProgress.error) : undefined}
+            onRetry={() => void goalProgress.refetch()}
+          />
+        </div>
+      )}
+
       {/* Nhóm 2 — xem lại: cách nhóm trên rộng hơn hẳn khoảng cách giữa các thẻ trong nhóm */}
-      <div className="mt-8 space-y-4">
+      <div className="dash-activity">
         <Card>
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -181,8 +188,10 @@ export function DashboardPage(): JSX.Element {
           )}
           {summary.data && <ActivityChart data={summary.data.daily} />}
         </Card>
+      </div>
 
-        {/* Lịch học trải hết chiều ngang vì nó là một dải dài theo thời gian */}
+      {/* Lịch học trải hết chiều ngang vì nó là một dải dài theo thời gian */}
+      <div className="dash-calendar">
         <Card>
           <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
             <div>

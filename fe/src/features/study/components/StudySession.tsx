@@ -16,6 +16,9 @@ import {
 import { getErrorMessage } from '../../../shared/lib/api-client';
 import { Button, Card, EmptyState, ErrorMessage, Skeleton } from '../../../shared/components/ui';
 import { useT, type TranslateFn } from '../../../shared/i18n/language';
+import { Celebration } from '../../../shared/components/Celebration';
+import { ChibiMascot, type MascotMood } from '../../../shared/components/ChibiMascot';
+import { ProgressRing } from '../../../shared/components/ProgressRing';
 import { useFinishSession, useLoadQuestions, useRefreshAfterSession, useSubmitAnswer } from '../study.hooks';
 
 /**
@@ -136,6 +139,7 @@ export function StudySession({
       <div className="mx-auto max-w-2xl">
         <EmptyState
           icon={CheckCircle2}
+          mascot="happy"
           title={t('Nhóm này không còn thẻ nào')}
           description={
             skipped > 0
@@ -280,7 +284,7 @@ function FlashcardView({
                 key={item.rating}
                 onClick={() => rate(item.rating)}
                 disabled={submit.isPending}
-                className={`flex flex-col items-center rounded-xl px-2 py-3 text-on-fill transition-[filter] hover:brightness-95 disabled:opacity-50 ${item.className}`}
+                className={`ui-press flex flex-col items-center rounded-xl px-2 py-3 text-on-fill hover:brightness-95 disabled:opacity-50 ${item.className}`}
               >
                 <span className="text-sm font-medium">{t(item.label)}</span>
                 <span className="mt-0.5 text-xs">{t(item.hint)}</span>
@@ -335,8 +339,11 @@ function MultipleChoiceView({
     if (!answer) {
       return chosen === optionIndex ? 'border-brand bg-brand-soft text-brand-strong' : 'border-line hover:border-line-strong';
     }
-    if (optionIndex === answer.correctIndex) return 'border-success bg-success-soft text-success';
-    if (optionIndex === chosen) return 'border-danger bg-danger-soft text-danger';
+    // Đáp án đúng nảy lên một nhịp, đáp án chọn sai lắc ngang — phản hồi bằng chuyển
+    // động đi KÈM màu và dòng chữ bên dưới, không thay chúng (người tắt chuyển động
+    // vẫn đọc được đúng/sai).
+    if (optionIndex === answer.correctIndex) return 'animate-pop border-success bg-success-soft text-success';
+    if (optionIndex === chosen) return 'animate-shake border-danger bg-danger-soft text-danger';
     return 'border-line text-content-muted';
   };
 
@@ -361,7 +368,7 @@ function MultipleChoiceView({
               key={optionIndex}
               onClick={() => choose(optionIndex)}
               disabled={chosen !== null}
-              className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm transition-colors disabled:cursor-default ${optionClass(optionIndex)}`}
+              className={`ui-press flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm disabled:cursor-default ${optionClass(optionIndex)}`}
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold">
                 {optionIndex + 1}
@@ -372,12 +379,15 @@ function MultipleChoiceView({
         </div>
 
         {answer && (
-          <p
-            className={`mt-4 text-center text-sm font-medium ${answer.isCorrect ? 'text-success' : 'text-danger'}`}
-            role="status"
-          >
-            {answer.isCorrect ? t('Chính xác!') : t('Chưa đúng. Đáp án: {answer}', { answer: answer.correctAnswer })}
-          </p>
+          <div className="mt-4 flex animate-fade-in items-center justify-center gap-2">
+            <ChibiMascot mood={answer.isCorrect ? 'happy' : 'encouraging'} size="xs" />
+            <p
+              className={`text-sm font-semibold ${answer.isCorrect ? 'text-success' : 'text-danger'}`}
+              role="status"
+            >
+              {answer.isCorrect ? t('Chính xác!') : t('Chưa đúng. Đáp án: {answer}', { answer: answer.correctAnswer })}
+            </p>
+          </div>
         )}
       </Card>
 
@@ -433,23 +443,33 @@ function SessionResult({
   const wrong = results.length - correct;
   const timeMs = results.reduce((sum, r) => sum + r.responseMs, 0);
   const weak = results.filter((r) => !r.isCorrect);
+  const accuracy = accuracyPercent(correct, results.length);
+  /*
+    Linh vật phản ứng theo kết quả THẬT: đúng nhiều thì ăn mừng, ít thì cổ vũ. Ăn mừng
+    cả khi sai gần hết là lời khen rỗng, người học nhận ra ngay và thôi tin linh vật.
+  */
+  const mood: MascotMood = accuracy >= 80 ? 'celebrating' : accuracy >= 50 ? 'happy' : 'encouraging';
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Card className="text-center">
-        <img src="/logo.png" alt="" aria-hidden className="mx-auto mb-2 h-20 w-20 object-contain" />
-        <p className="text-lg font-semibold text-content">{t('Hoàn thành lượt thẻ')}</p>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-content-muted">
-          {source === StudySource.CRAM
-            ? t('Ôn nhanh không đổi lịch ôn của bạn.')
-            : t('Kết quả đã được ghi vào lịch ôn và chuỗi ngày học.')}
-        </p>
+        <Celebration mood={mood} title={t('Hoàn thành lượt thẻ')}>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-content-muted">
+            {source === StudySource.CRAM
+              ? t('Ôn nhanh không đổi lịch ôn của bạn.')
+              : t('Kết quả đã được ghi vào lịch ôn và chuỗi ngày học.')}
+          </p>
+        </Celebration>
+
+        <div className="mt-5 flex justify-center">
+          <ProgressRing percent={accuracy} label={t('Độ chính xác')} done={accuracy >= 80} />
+        </div>
 
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <ResultStat label={t('Đã làm')} value={String(results.length)} />
           <ResultStat label={t('Đúng')} value={String(correct)} />
           <ResultStat label={t('Sai')} value={String(wrong)} />
-          <ResultStat label={t('Độ chính xác')} value={`${accuracyPercent(correct, results.length)}%`} />
+          <ResultStat label={t('Độ chính xác')} value={`${accuracy}%`} />
         </dl>
         <p className="mt-3 text-xs text-content-muted">{t('Thời gian: {time}', { time: formatDuration(timeMs, t) })}</p>
 

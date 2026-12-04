@@ -101,6 +101,7 @@ export function NotificationsPage(): JSX.Element {
       {list.data && list.data.items.length === 0 && (
         <EmptyState
           icon={Bell}
+          mascot="sleeping"
           title={unreadOnly ? t('Không còn thông báo chưa đọc') : t('Chưa có thông báo nào')}
           description={t('Nhắc nhở học hằng ngày sẽ xuất hiện ở đây theo giờ bạn đặt trong trang cá nhân.')}
         />

@@ -1,0 +1,86 @@
+import type { StreakSummary } from '@enghabit/shared';
+import { ChibiMascot, type MascotMood } from '../../../shared/components/ChibiMascot';
+import { useT, type TranslateFn } from '../../../shared/i18n/language';
+
+/**
+ * Băng chào đầu trang Tổng quan: lời chào theo giờ, một câu nhắc theo tình trạng chuỗi
+ * ngày, và linh vật Chibi đổi biểu cảm theo đúng tình trạng đó.
+ *
+ * Biểu cảm KHÔNG chọn ngẫu nhiên — mỗi cái nói một điều thật về người học:
+ *   - chưa từng học ngày nào        → chào mừng (vẫy tay)
+ *   - hôm nay đã được tính          → vui vẻ; khuya rồi thì đi ngủ
+ *   - hôm nay chưa được tính        → cổ vũ (cầm loa)
+ *   - chưa tải được chuỗi ngày      → chào mừng, và câu nhắc chung chung — không nói
+ *     "bạn đã học" hay "bạn chưa học" khi hệ thống chưa biết.
+ *
+ * Giờ tính theo múi giờ của tài khoản, cùng quy ước "một ngày học" với chuỗi ngày.
+ */
+export function WelcomeBanner({
+  name,
+  timezone,
+  streak,
+}: {
+  name: string;
+  timezone: string;
+  streak?: StreakSummary;
+}): JSX.Element {
+  const t = useT();
+  const hour = localHour(timezone);
+  const { mood, message } = moodFor(streak, hour, t);
+
+  return (
+    <section className="welcome-banner relative overflow-hidden rounded-2xl border border-line px-5 py-5 shadow-card sm:px-6">
+      {/* Hai đốm màu trang trí — nằm sau chữ, không mang thông tin */}
+      <span className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-blush/40 blur-2xl" aria-hidden />
+      <span className="pointer-events-none absolute -bottom-16 left-1/3 h-36 w-36 rounded-full bg-sky/40 blur-2xl" aria-hidden />
+
+      <div className="relative flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-brand-strong">{t(greetingFor(hour))}</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-content">{t('Xin chào, {name}', { name })}</h1>
+          <p className="mt-1.5 max-w-md text-sm text-content-soft">{message}</p>
+        </div>
+        <ChibiMascot mood={mood} size="md" />
+      </div>
+    </section>
+  );
+}
+
+function localHour(timezone: string): number {
+  try {
+    const value = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: timezone }).format(
+      new Date(),
+    );
+    return Number(value) % 24;
+  } catch {
+    // Múi giờ lạ trong dữ liệu cũ — dùng giờ của máy thay vì làm hỏng cả trang
+    return new Date().getHours();
+  }
+}
+
+function greetingFor(hour: number): string {
+  if (hour >= 5 && hour < 11) return 'Chào buổi sáng';
+  if (hour >= 11 && hour < 18) return 'Chào buổi chiều';
+  if (hour >= 18 && hour < 23) return 'Chào buổi tối';
+  return 'Khuya rồi đó';
+}
+
+function moodFor(streak: StreakSummary | undefined, hour: number, t: TranslateFn): { mood: MascotMood; message: string } {
+  if (!streak) return { mood: 'welcome', message: t('Cùng xem tiến độ học tập của bạn hôm nay') };
+
+  if (streak.longestStreak === 0 && !streak.isAlive) {
+    return { mood: 'welcome', message: t('Bắt đầu bài học đầu tiên nhé — mỗi ngày một chút là đủ.') };
+  }
+
+  if (streak.isAlive) {
+    const lateNight = hour >= 23 || hour < 5;
+    return {
+      mood: lateNight ? 'sleeping' : 'happy',
+      message: lateNight
+        ? t('Hôm nay bạn học xong rồi. Nghỉ ngơi thôi, mai mình học tiếp!')
+        : t('Tuyệt lắm! Chuỗi {n} ngày của bạn đã được giữ cho hôm nay.', { n: streak.currentStreak }),
+    };
+  }
+
+  return { mood: 'encouraging', message: t('Học một bài hôm nay để giữ chuỗi ngày học nhé. Mình cổ vũ bạn!') };
+}

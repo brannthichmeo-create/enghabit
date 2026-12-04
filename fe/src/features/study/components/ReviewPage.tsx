@@ -118,6 +118,7 @@ function ReviewTab({ onStart }: { onStart: (session: Omit<ActiveSession, 'key'>)
       {nothingStarted ? (
         <EmptyState
           icon={Layers}
+          mascot="learning"
           title={t('Bạn chưa học thẻ nào')}
           description={t('Học một bộ thẻ trước — thẻ đã học sẽ tự xuất hiện ở đây đúng ngày cần ôn.')}
         />

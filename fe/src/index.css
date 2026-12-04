@@ -15,8 +15,15 @@
  * Mọi giá trị dưới đây đã chạy qua bảng đối chiếu tương phản của
  * docs/color-rules.md (28 cặp, cả hai chế độ — đo bằng fe/scripts/check-contrast.mjs).
  * Đổi bất kỳ con số nào thì phải chạy lại script đó, đừng chỉnh bằng cảm tính.
+ *
+ * Bảng màu này là theme "Cổ điển". Các theme Chibi (bảng màu `chibi`) nằm ở cuối
+ * phần token, sau chế độ tối — xem fe/src/shared/theme/themes.ts.
+ *
+ * Selector là THUỘC TÍNH chứ không chỉ :root, để đặt data-theme/data-palette/data-skin
+ * lên một phần tử con là cả nhánh đó đổi theme (bản xem thử của Theme Studio).
  */
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
 
   /*
@@ -150,6 +157,25 @@
   --cal-2: #93b7e4;
   --cal-3: #5a8fd0;
   --cal-4: #2c5f9b;
+
+  /*
+   * Nền nút chính khi rê chuột: SÁNG hơn --brand một bậc chứ không đậm lên
+   * --brand-strong. Chữ trên nút là --on-brand (tối), đặt lên --brand-strong chỉ còn
+   * 1.97:1 — lỗi cũ của nút chính ở chế độ sáng.
+   */
+  --brand-hover: 116 160 216; /* #74a0d8 — on-brand 6.38:1 */
+
+  /* Màu trang trí (hoa giấy, đốm nền, má linh vật). KHÔNG dùng làm chữ. */
+  --blush: 240 166 200; /* #f0a6c8 */
+  --blush-soft: 252 236 244;
+  --sky: 140 195 238; /* #8cc3ee */
+  --sky-soft: 230 241 252;
+  --mint: 134 217 176; /* #86d9b0 */
+
+  /* Lớp phủ của nền: chỉ theme Glass dùng — các theme khác là màu phẳng */
+  --page-gradient: none;
+  --page-alpha: 1;
+  --surface-alpha: 1;
 }
 
 /*
@@ -220,10 +246,17 @@
     --cal-2: #2b4e75;
     --cal-3: #3d72ab;
     --cal-4: #6fa3e0;
+
+    --brand-hover: 166 199 240; /* #a6c7f0 */
+    --blush: 214 120 168;
+    --blush-soft: 52 30 44;
+    --sky: 110 170 225;
+    --sky-soft: 28 42 61;
+    --mint: 100 190 150;
   }
 }
 
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
 
   /* Nền tối là navy sẫm, cùng sắc với nền chế độ sáng, không dùng đen thuần (R14) */
@@ -286,6 +319,261 @@
   --cal-2: #2b4e75;
   --cal-3: #3d72ab;
   --cal-4: #6fa3e0;
+
+  --brand-hover: 166 199 240; /* #a6c7f0 */
+  --blush: 214 120 168;
+  --blush-soft: 52 30 44;
+  --sky: 110 170 225;
+  --sky-soft: 28 42 61;
+  --mint: 100 190 150;
+}
+
+/* =============================================================================
+ * HÌNH KHỐI VÀ CHỮ — bo góc, bóng đổ, font. Theo BẢNG MÀU (data-palette), không theo
+ * chế độ sáng/tối. Tailwind trỏ `rounded-lg/xl/2xl`, `shadow-card*` và `font-sans` vào
+ * đây (tailwind.config.js), nên mọi màn hình đổi dáng theo theme mà không sửa class.
+ *
+ * Giá trị của bảng "classic" bằng đúng mặc định của Tailwind — theme Cổ điển giữ y
+ * nguyên dáng cũ.
+ * ========================================================================== */
+:root,
+[data-palette='classic'] {
+  --font-sans: 'Inter var', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --shadow-tint: 16 24 40;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-card-hover: 0 4px 8px rgb(16 24 40 / 0.06), 0 2px 4px rgb(16 24 40 / 0.04);
+}
+
+/*
+ * Chibi: font tròn nét (Nunito — có đủ dấu tiếng Việt), bo góc lớn hơn một bậc và bóng
+ * mềm nhuộm tím thay cho bóng xám. Đây là phần "40% Chibi" của giao diện; phần còn lại
+ * (bố cục, khoảng cách, cấu trúc thông tin) giữ nguyên dáng SaaS hiện đại.
+ */
+[data-palette='chibi'] {
+  --font-sans: 'Nunito', 'Inter var', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --shadow-tint: 91 63 196;
+  --shadow-card: 0 1px 2px rgb(var(--shadow-tint) / 0.05), 0 6px 18px -8px rgb(var(--shadow-tint) / 0.18);
+  --shadow-card-hover: 0 2px 4px rgb(var(--shadow-tint) / 0.06), 0 16px 30px -12px rgb(var(--shadow-tint) / 0.3);
+}
+
+/* =============================================================================
+ * BẢNG MÀU CHIBI — chế độ sáng (Chibi Pastel, Chibi Bento, Chibi Glass)
+ *
+ * Đã đo bằng fe/scripts/check-contrast.mjs (cột "Chibi sáng"). Hai chỗ lệch khỏi màu
+ * gợi ý của bản thiết kế, đều vì tương phản:
+ *   - --brand là #9677F5 chứ không phải #A78BFA: #A78BFA chỉ đạt 2.72:1 trên thẻ trắng,
+ *     ranh giới nút chìm vào thẻ (R6). #A78BFA vẫn có mặt — làm nền nút khi rê chuột.
+ *   - Hồng phấn #F9A8D4, xanh baby #93C5FD, xanh bạc hà #86D9B0 chỉ dùng TRANG TRÍ
+ *     (--blush, --sky, --mint). Làm chữ trên nền trắng chúng chỉ đạt khoảng 1.7–2:1.
+ *
+ * Specificity (0,2,0) là CỐ Ý: bằng khối @media chế độ tối của theme Cổ điển và đứng
+ * sau nó, nên lựa chọn theme luôn thắng cài đặt hệ điều hành.
+ * ========================================================================== */
+[data-palette='chibi'][data-theme='light'] {
+  color-scheme: light;
+
+  --page: 245 243 255; /* #f5f3ff */
+  --surface: 255 255 255;
+  --surface-raised: 255 255 255;
+  --sunken: 246 244 254; /* #f6f4fe */
+  --hover: 233 228 251; /* #e9e4fb */
+
+  --line: 233 228 247;
+  --line-strong: 207 198 236;
+  --line-control: 124 116 160; /* #7c74a0 — 4.32:1 trên thẻ */
+  --line-on-page: 221 214 245;
+
+  /* Deep Navy #263253 của bản thiết kế — 12.7:1 trên thẻ */
+  --text: 38 50 83;
+  --text-soft: 74 82 116; /* #4a5274 */
+  --text-muted: 95 100 133; /* #5f6485 */
+
+  --on-page: 38 50 83;
+  --on-page-soft: 70 80 111;
+  --on-page-muted: 95 101 133; /* #5f6585 */
+  --on-page-link: 91 63 196; /* #5b3fc4 */
+
+  --brand: 150 119 245; /* #9677f5 */
+  --brand-strong: 91 63 196; /* #5b3fc4 — chữ/link, 7.11:1 trên thẻ */
+  --brand-soft: 239 234 254; /* #efeafe */
+  --brand-vivid: 201 184 253; /* #c9b8fd */
+  --brand-hover: 167 139 250; /* #a78bfa — Lavender gốc của bản thiết kế */
+  --on-brand: 30 27 58; /* #1e1b3a */
+
+  --accent: 245 184 61; /* #f5b83d */
+  --accent-ink: 138 90 0;
+  --accent-soft: 255 246 219;
+
+  --ink: 30 27 58;
+
+  --success: 31 122 82; /* #1f7a52 */
+  --success-soft: 227 247 238;
+  --danger: 194 65 75; /* #c2414b */
+  --danger-soft: 253 236 238;
+  --on-fill: 255 255 255;
+
+  --rank-silver: 165 175 187;
+  --rank-silver-soft: 241 240 247;
+  --rank-bronze: 191 122 58; /* #bf7a3a — sáng hơn bản Cổ điển một chút: chữ on-brand của Chibi tím hơn nên cần nền sáng hơn để đạt 4.5:1 */
+  --rank-bronze-soft: 248 237 228;
+
+  --blush: 249 168 212; /* #f9a8d4 — Soft Pink */
+  --blush-soft: 253 231 243;
+  --sky: 147 197 253; /* #93c5fd — Baby Blue */
+  --sky-soft: 227 240 255;
+  --mint: 134 217 176; /* #86d9b0 — Mint Green */
+
+  --cal-0: #eeeaf9;
+  --cal-1: #d9cffb;
+  --cal-2: #b9a5f7;
+  --cal-3: #8f72ee;
+  --cal-4: #5b3fc4;
+
+  --page-gradient: none;
+  --page-alpha: 1;
+  --surface-alpha: 1;
+}
+
+/* =============================================================================
+ * BẢNG MÀU CHIBI — chế độ tối (Chibi Dark, và bản tối của Pastel/Bento/Glass)
+ *
+ * Nền tím than sâu thay cho đen thuần (R14). Màu nhấn lên bậc SÁNG (R17): lavender
+ * #B9A5FB, cyan #7DD3FC, hồng #F9A8D4 — đủ sáng để nổi, nhưng chỉ dùng ở diện tích
+ * nhỏ để không thành giao diện neon.
+ * ========================================================================== */
+[data-palette='chibi'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: 22 20 43; /* #16142b */
+  --surface: 33 30 59; /* #211e3b */
+  --surface-raised: 42 38 72;
+  --sunken: 27 25 51;
+  --hover: 46 42 78;
+
+  --line: 52 48 90;
+  --line-strong: 74 69 119;
+  --line-control: 140 134 184; /* #8c86b8 — 4.73:1 trên thẻ */
+  --line-on-page: 44 40 80;
+
+  --text: 236 234 251;
+  --text-soft: 190 185 222;
+  --text-muted: 154 149 192;
+
+  --on-page: 236 234 251;
+  --on-page-soft: 190 185 222;
+  --on-page-muted: 154 149 192;
+  --on-page-link: 196 181 253;
+
+  --brand: 185 165 251; /* #b9a5fb */
+  --brand-strong: 214 203 254;
+  --brand-soft: 45 39 82;
+  --brand-vivid: 201 184 253;
+  --brand-hover: 203 188 252;
+  --on-brand: 30 27 58;
+
+  --accent: 245 184 61;
+  --accent-ink: 247 207 122;
+  --accent-soft: 54 44 20;
+
+  --ink: 236 234 251;
+
+  --success: 127 216 174;
+  --success-soft: 23 51 38;
+  --danger: 242 139 149;
+  --danger-soft: 58 29 36;
+  --on-fill: 22 20 43;
+
+  --rank-silver: 196 204 213;
+  --rank-silver-soft: 43 42 68;
+  --rank-bronze: 191 122 58;
+  --rank-bronze-soft: 53 42 42;
+
+  --blush: 249 168 212;
+  --blush-soft: 58 34 56;
+  --sky: 125 211 252; /* #7dd3fc — cyan */
+  --sky-soft: 27 44 69;
+  --mint: 134 217 176;
+
+  --series-vocab: #4d95e8;
+  --series-flashcard: #f07a4a;
+  --series-quiz: #2ecb95;
+  --series-habit: #f0b62e;
+
+  --cal-0: #1e1b36;
+  --cal-1: #2f2a5a;
+  --cal-2: #463c86;
+  --cal-3: #6a55bf;
+  --cal-4: #a68cf5;
+
+  --shadow-tint: 0 0 0;
+  --page-gradient: none;
+  --page-alpha: 1;
+  --surface-alpha: 1;
+}
+
+/* ---- Nét riêng của từng theme (data-skin) --------------------------------- */
+
+/*
+ * Bento: các ô xếp sát nhau thành lưới nên bóng phẳng hơn, góc bo lớn hơn — ô tách
+ * nhau bằng khe và viền chứ không bằng độ nổi. Bố cục lưới của trang Tổng quan nằm ở
+ * khối `.dash-grid` phía dưới.
+ */
+[data-skin='bento'] {
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.75rem;
+  --shadow-card: 0 1px 0 rgb(var(--shadow-tint) / 0.06);
+  --shadow-card-hover: 0 10px 24px -12px rgb(var(--shadow-tint) / 0.28);
+}
+
+/*
+ * Glass: nền chuyển sắc + thẻ trong mờ.
+ *
+ * KHÔNG dùng backdrop-filter cho thẻ, có chủ ý: phần tử có backdrop-filter thành khối
+ * chứa (containing block) cho con `position: fixed`, mà hộp thoại của app render NGAY
+ * TRONG trang chứ không qua portal — đặt blur lên thẻ là hộp thoại mở trong thẻ đó bị
+ * kẹt lại trong khung thẻ. Nền chuyển sắc đủ mượt nên thẻ trong mờ không cần làm nhoè
+ * vẫn đọc tốt, và đỡ hẳn chi phí vẽ lại.
+ *
+ * Tương phản được đo trên màu THẬT của thẻ sau khi trộn với chỗ tối nhất của nền
+ * (cột "Glass sáng/tối" trong check-contrast.mjs).
+ */
+[data-skin='glass'][data-theme='light'] {
+  --page: 240 236 255;
+  --on-page-muted: 85 91 123; /* #555b7b — đậm hơn một bậc vì nền chuyển sắc có chỗ tối hơn */
+  --line: 226 219 250;
+  --page-gradient: radial-gradient(at 8% 6%, rgb(226 212 255) 0, transparent 50%),
+    radial-gradient(at 92% 12%, rgb(208 228 255) 0, transparent 50%),
+    radial-gradient(at 75% 95%, rgb(250 218 237) 0, transparent 55%),
+    linear-gradient(160deg, #efe8ff 0%, #e6f0ff 55%, #faeaf5 100%);
+  --page-alpha: 0.5;
+  --surface-alpha: 0.7;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 8px 24px -12px rgb(var(--shadow-tint) / 0.25);
+  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 18px 36px -14px rgb(var(--shadow-tint) / 0.35);
+}
+
+[data-skin='glass'][data-theme='dark'] {
+  --on-page-muted: 169 164 206; /* #a9a4ce — sáng hơn một bậc: đốm tím của nền chuyển sắc sáng hơn nền phẳng */
+  --page-gradient: radial-gradient(at 10% 8%, rgb(58 40 120) 0, transparent 45%),
+    radial-gradient(at 90% 15%, rgb(18 52 82) 0, transparent 45%),
+    radial-gradient(at 70% 95%, rgb(70 26 66) 0, transparent 50%),
+    linear-gradient(160deg, #18152f 0%, #141a30 55%, #1d1430 100%);
+  --page-alpha: 0.5;
+  --surface-alpha: 0.62;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(var(--brand) / 0.2),
+    0 18px 40px -14px rgb(var(--brand) / 0.35);
+}
+
+/* Chibi Dark: thẻ nổi lên bằng quầng sáng lavender rất nhẹ thay cho bóng đen. */
+[data-skin='dark'] {
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -14px rgb(0 0 0 / 0.7);
+  --shadow-card-hover: 0 0 0 1px rgb(var(--brand) / 0.25), 0 14px 32px -14px rgb(var(--brand) / 0.4);
 }
 
 @layer base {
@@ -295,9 +583,22 @@
     scrollbar-gutter: stable;
   }
 
-  body {
+  /*
+   * Thân trang và vùng xem thử của Theme Studio dùng chung một luật: vùng xem thử
+   * mang thuộc tính theme riêng nên phải tự vẽ lại nền, chữ và font của theme đó —
+   * font-family đã tính xong ở <html> rồi mới truyền xuống, không tự đổi theo token.
+   */
+  body,
+  .theme-scope {
     background-color: rgb(var(--page));
+    background-image: var(--page-gradient);
     color: rgb(var(--text));
+    font-family: var(--font-sans);
+  }
+
+  /* Nền chuyển sắc đứng yên khi cuộn, nếu không nó trôi hết theo trang dài */
+  body {
+    background-attachment: fixed;
   }
 
   /* Viền focus rõ ràng cho người dùng bàn phím, thay vì outline mặc định */
@@ -404,6 +705,397 @@ body,
   }
 }
 
+/* =============================================================================
+ * ĐỘ TRONG CỦA NỀN — dùng cho theme Glass.
+ *
+ * Tailwind sinh `.bg-surface { --tw-bg-opacity: 1; background-color: rgb(var(--surface)
+ * / var(--tw-bg-opacity)) }`. Hai luật dưới đứng SAU phần utilities nên ghi đè được
+ * `--tw-bg-opacity` bằng token của theme: theme thường để 1 (đặc), Glass để < 1.
+ * Biến chứ không phải selector `[data-skin='glass'] .bg-surface`, vì biến kế thừa theo
+ * nhánh — vùng xem thử theme khác lồng trong trang Glass vẫn đặc như đúng theme của nó.
+ *
+ * `bg-surface/80` và các biến thể có `/` không đi qua --tw-bg-opacity nên không bị ảnh
+ * hưởng. Lớp nổi phủ lên nội dung khác (hộp thoại, thông báo nổi) thêm `surface-solid`
+ * để luôn đặc — trong mờ ở đó thì chữ của trang bên dưới lẫn vào chữ của hộp thoại.
+ * ========================================================================== */
+.bg-surface {
+  --tw-bg-opacity: var(--surface-alpha, 1);
+}
+
+.bg-page {
+  --tw-bg-opacity: var(--page-alpha, 1);
+}
+
+.bg-surface.surface-solid {
+  --tw-bg-opacity: 1;
+}
+
+/* =============================================================================
+ * VI TƯƠNG TÁC
+ *
+ * Nút nhích lên khi rê chuột, nhún xuống khi bấm; thẻ bấm được nhấc lên kèm bóng đậm
+ * hơn. 150–250ms theo đặc tả. Bản giảm chuyển động nằm ở cuối file.
+ * ========================================================================== */
+.ui-press {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-press:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ui-press:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+}
+
+.ui-lift {
+  transition-property: box-shadow, transform, border-color;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * `:not(:has([role='dialog']))`: transform biến thẻ thành khối chứa cho con
+ * `position: fixed`. Hộp thoại mở từ BÊN TRONG thẻ (render tại chỗ, không portal) vẫn
+ * làm thẻ "đang được rê chuột" — nhấc thẻ lúc đó là hộp thoại bị nhốt trong khung thẻ.
+ */
+.ui-lift:hover:not(:has([role='dialog'])) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* =============================================================================
+ * LINH VẬT CHIBI (shared/components/ChibiMascot.tsx)
+ *
+ * Màu của linh vật là màu NHÂN VẬT, không đổi theo theme: thân xanh ngọc và loa vàng
+ * là nhận diện của logo. Theme chỉ đổi quầng sáng quanh nó ở chế độ tối.
+ * ========================================================================== */
+:root {
+  --mascot-body: 90 224 225; /* #5ae0e1 — thân linh vật trong logo */
+  --mascot-shade: 62 196 204;
+  --mascot-line: 27 39 51; /* #1b2733 */
+  --mascot-cheek: 249 168 212;
+  --mascot-accent: 251 191 36; /* #fbbf24 — loa vàng của logo */
+}
+
+.chibi-mascot {
+  overflow: visible;
+}
+
+.chibi-mascot .m-float {
+  animation: mascot-float 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.chibi-mascot .m-eyes {
+  animation: mascot-blink 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.chibi-mascot .m-wave {
+  animation: mascot-wave 1.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 15% 85%;
+}
+
+.chibi-mascot .m-bounce {
+  animation: mascot-bounce 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.chibi-mascot .m-zzz {
+  animation: mascot-zzz 2.8s ease-in-out infinite;
+}
+
+.chibi-mascot .m-zzz-2 {
+  animation-delay: 0.9s;
+}
+
+.chibi-mascot .m-twinkle {
+  animation: mascot-twinkle 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.chibi-mascot .m-twinkle-2 {
+  animation-delay: 0.6s;
+}
+
+.chibi-mascot .m-dots {
+  animation: mascot-dots 1.8s ease-in-out infinite;
+}
+
+[data-theme='dark'] .chibi-mascot {
+  filter: drop-shadow(0 0 16px rgb(var(--brand) / 0.3));
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes mascot-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  40% {
+    transform: translateY(-9%) scale(0.97, 1.03);
+  }
+  80% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes mascot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -14px);
+  }
+}
+
+@keyframes mascot-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes mascot-dots {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =============================================================================
+ * HOA GIẤY CHÚC MỪNG (shared/components/Celebration.tsx)
+ * ========================================================================== */
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift, 0px), 220px) rotate(var(--spin, 360deg));
+  }
+}
+
+/* =============================================================================
+ * BĂNG CHÀO Ở TRANG TỔNG QUAN
+ *
+ * Ba màu -soft của theme chuyển sắc nhẹ. Chữ trên đó là bộ `content` và đã đo trên cả
+ * ba điểm màu (hàng "text-muted / brand-soft", "/ sky-soft", "/ blush-soft").
+ * ========================================================================== */
+.welcome-banner {
+  background-image: linear-gradient(
+    120deg,
+    rgb(var(--brand-soft)) 0%,
+    rgb(var(--sky-soft)) 55%,
+    rgb(var(--blush-soft)) 100%
+  );
+}
+
+/* =============================================================================
+ * LƯỚI TRANG TỔNG QUAN
+ *
+ * Bố cục mặc định: các khối xếp chồng, hai thẻ "Việc hôm nay" và "Tiến độ mục tiêu"
+ * đứng cạnh nhau từ màn `lg`. Theme Bento đổi CÙNG cấu trúc DOM thành lưới 12 cột ô
+ * to ô nhỏ — không có bản dashboard thứ hai cho Bento, chỉ có luật CSS khác.
+ *
+ * `.dash-solo` = khối đứng một mình trong hàng vì khối bên cạnh thuộc tính năng đã tắt.
+ * ========================================================================== */
+.dash-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Khối "xem lại" (biểu đồ, lịch) cách nhóm "hôm nay" rộng hơn hẳn khoảng giữa các thẻ */
+.dash-grid > .dash-activity {
+  margin-top: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-grid > * {
+    grid-column: 1 / -1;
+  }
+  .dash-grid > .dash-today,
+  .dash-grid > .dash-goals {
+    grid-column: auto;
+  }
+  .dash-grid > .dash-solo {
+    grid-column: 1 / -1;
+  }
+}
+
+[data-skin='bento'] .dash-grid > .dash-activity {
+  margin-top: 0;
+}
+
+[data-skin='bento'] .dash-grid > * > * {
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  [data-skin='bento'] .dash-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  [data-skin='bento'] .dash-grid > * {
+    grid-column: span 6;
+  }
+  [data-skin='bento'] .dash-grid > .dash-today,
+  [data-skin='bento'] .dash-grid > .dash-goals {
+    grid-column: span 3;
+  }
+  [data-skin='bento'] .dash-grid > .dash-solo {
+    grid-column: span 6;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-skin='bento'] .dash-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  [data-skin='bento'] .dash-grid > .dash-welcome,
+  [data-skin='bento'] .dash-grid > .dash-hero {
+    grid-column: span 8;
+  }
+  /* Ô mục tiêu cao hai hàng, đứng cạnh băng chào và dải chuỗi ngày */
+  [data-skin='bento'] .dash-grid > .dash-goals {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+  [data-skin='bento'] .dash-grid > .dash-today {
+    grid-column: span 5;
+  }
+  [data-skin='bento'] .dash-grid > .dash-activity {
+    grid-column: span 7;
+  }
+  [data-skin='bento'] .dash-grid > .dash-calendar,
+  [data-skin='bento'] .dash-grid > .dash-solo {
+    grid-column: span 12;
+  }
+  /* Tắt Mục tiêu: hai khối đầu chiếm trọn hàng thay vì để trống cột phải */
+  [data-skin='bento'] .dash-grid:not(:has(> .dash-goals)) > .dash-welcome,
+  [data-skin='bento'] .dash-grid:not(:has(> .dash-goals)) > .dash-hero {
+    grid-column: span 12;
+  }
+  /* Tắt cả nhóm "Việc hôm nay": biểu đồ chiếm trọn hàng */
+  [data-skin='bento'] .dash-grid:not(:has(> .dash-today)) > .dash-activity {
+    grid-column: span 12;
+  }
+}
+
+/* =============================================================================
+ * LƯỚI VÙNG XEM THỬ CỦA THEME STUDIO
+ *
+ * Bản thu nhỏ của `.dash-grid`, nhưng tính theo cột chứ không theo bề ngang màn hình:
+ * vùng xem thử hẹp hơn hẳn trang thật, dùng media query của trang thì ở màn rộng nó
+ * vẫn bị chia 12 cột trong một khung 600px.
+ * ========================================================================== */
+.demo-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.demo-grid > * {
+  grid-column: 1 / -1;
+}
+
+.demo-grid > .demo-streak,
+.demo-grid > .demo-ring {
+  grid-column: auto;
+}
+
+/* Bento chỉ xếp ô to ô nhỏ khi khung đủ rộng; hẹp hơn thì mọi ô một cột như theme khác */
+@media (min-width: 480px) {
+  [data-skin='bento'] .demo-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  [data-skin='bento'] .demo-grid > .demo-welcome {
+    grid-column: span 4;
+  }
+  [data-skin='bento'] .demo-grid > .demo-streak {
+    grid-column: span 2;
+  }
+  [data-skin='bento'] .demo-grid > .demo-ring,
+  [data-skin='bento'] .demo-grid > .demo-goal {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 479px) {
+  .demo-grid > .demo-streak,
+  .demo-grid > .demo-ring {
+    grid-column: 1 / -1;
+  }
+}
+
 /**
  * Tôn trọng cài đặt giảm chuyển động của hệ điều hành.
  *
@@ -426,5 +1118,17 @@ body,
     transition-duration: 100ms !important;
     transition-property: color, background-color, border-color, text-decoration-color, fill,
       stroke, opacity, box-shadow, outline-color !important;
+  }
+
+  /* Nút và thẻ không nhích/nhấc nữa — chỉ còn đổi màu và bóng */
+  .ui-press:hover:not(:disabled),
+  .ui-press:active:not(:disabled),
+  .ui-lift:hover:not(:has([role='dialog'])) {
+    transform: none;
+  }
+
+  /* Hoa giấy rơi là chuyển động thuần trang trí — bỏ hẳn */
+  .confetti-piece {
+    display: none;
   }
 }

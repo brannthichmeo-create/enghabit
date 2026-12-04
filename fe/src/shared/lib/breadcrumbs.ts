@@ -39,6 +39,7 @@ const TRAILS: Record<string, Crumb[]> = {
   '/community': [{ label: 'Cộng đồng' }],
   '/groups': [{ label: 'Nhóm lớp' }],
   '/profile': [{ label: 'Trang cá nhân' }],
+  '/profile/theme-studio': [{ label: 'Trang cá nhân', to: '/profile' }, { label: 'Theme Studio' }],
   '/notifications': [{ label: 'Thông báo' }],
 
   '/admin': [],

@@ -136,7 +136,7 @@ export function HeroCard({
 
           <Link
             to="/learn"
-            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong hover:text-on-fill"
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-sm ui-press hover:bg-brand-hover hover:shadow-md"
           >
             <Target className="h-4 w-4" aria-hidden />
             {alive ? t('HỌC ĐỂ GIỮ CHUỖI') : t('HỌC NGAY HÔM NAY')}

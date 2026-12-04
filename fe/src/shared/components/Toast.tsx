@@ -13,6 +13,8 @@ interface Toast {
   id: number;
   message: string;
   tone: 'success' | 'error';
+  /** Đang chạy hiệu ứng rời đi — còn trong danh sách thêm một nhịp để kịp mờ dần. */
+  leaving?: boolean;
 }
 
 interface ToastContextValue {
@@ -23,13 +25,17 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const AUTO_DISMISS_MS = 3500;
+/** Khớp thời lượng `animate-toast-out` trong tailwind.config.js. */
+const LEAVE_MS = 200;
 
 export function ToastProvider({ children }: { children: ReactNode }): JSX.Element {
   const t = useT();
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const dismiss = useCallback((id: number) => {
-    setToasts((current) => current.filter((t) => t.id !== id));
+    // Đánh dấu rời đi trước, gỡ hẳn sau một nhịp — gỡ ngay thì thông báo biến mất cái rụp.
+    setToasts((current) => current.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), LEAVE_MS);
   }, []);
 
   const push = useCallback(
@@ -62,11 +68,9 @@ export function ToastProvider({ children }: { children: ReactNode }): JSX.Elemen
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex animate-slide-up items-start gap-2.5 rounded-xl border px-4 py-3 shadow-lg ${
-              toast.tone === 'success'
-                ? 'border-success/40 bg-surface text-content'
-                : 'border-danger/40 bg-surface text-content'
-            }`}
+            className={`surface-solid pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-surface px-4 py-3 text-content shadow-lg ${
+              toast.leaving ? 'animate-toast-out' : 'animate-toast-in'
+            } ${toast.tone === 'success' ? 'border-success/40' : 'border-danger/40'}`}
           >
             {toast.tone === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />

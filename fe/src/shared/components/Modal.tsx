@@ -169,7 +169,7 @@ export function Modal({
         hiệu ứng chứ không vỡ giao diện.
       */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 animate-fade-in bg-black/50 backdrop-blur-sm"
         // z-index tính theo tầng chứ không cố định: nhờ vậy lớp nền của hộp thoại mới
         // phủ lên CẢ hộp thoại đang mở phía dưới, làm mờ nó đi như mọi thứ khác.
         style={{ zIndex: MODAL_Z_BASE + layer * 10 }}
@@ -192,7 +192,7 @@ export function Modal({
           aria-label={title}
           tabIndex={-1}
           onKeyDown={onPanelKeyDown}
-          className={`pointer-events-auto flex max-h-[85vh] w-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-xl outline-none ${SIZES[size]}`}
+          className={`pointer-events-auto flex max-h-[85vh] w-full flex-col animate-scale-in rounded-2xl border border-line bg-surface surface-solid p-5 shadow-xl outline-none ${SIZES[size]}`}
         >
           <div className="mb-3 flex shrink-0 items-start justify-between gap-3">
             {titleContent ?? <h2 className="text-base font-semibold text-content">{title}</h2>}

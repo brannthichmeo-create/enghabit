@@ -209,7 +209,15 @@ function AppShell(): JSX.Element {
         {/* `tabIndex={-1}` để nút "Lên đầu trang" chuyển focus về đây được; không ai
             Tab tới vùng này vì -1 nằm ngoài thứ tự Tab. */}
         <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 outline-none">
-          <Outlet />
+          {/*
+            Đổi trang thì nội dung mờ dần lên. `key` theo đường dẫn để hiệu ứng chạy lại
+            mỗi lần chuyển trang; đổi query (`?tab=`) không tính là chuyển trang.
+            Hiệu ứng KHÔNG giữ transform sau khi chạy xong (xem `page-in` trong
+            tailwind.config.js) — còn sót transform là mọi hộp thoại bên trong bị nhốt.
+          */}
+          <div key={location.pathname} className="animate-page-in">
+            <Outlet />
+          </div>
         </main>
       </div>
 

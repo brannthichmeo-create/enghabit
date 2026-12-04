@@ -6,10 +6,11 @@ import { AppRoutes } from './routes/AppRoutes';
 import { ToastProvider } from './shared/components/Toast';
 import { ConfirmProvider } from './shared/components/ConfirmDialog';
 import { LanguageProvider } from './shared/i18n/language';
-import { initTheme } from './shared/components/ThemeToggle';
+import { initTheme } from './shared/theme/themes';
+import { ThemeProvider } from './shared/theme/ThemeProvider';
 import './index.css';
 
-// Áp chế độ sáng/tối đã lưu trước khi render, tránh nháy sáng một nhịp
+// Áp theme và chế độ sáng/tối đã lưu trước khi render, tránh nháy bảng màu một nhịp
 initTheme();
 
 const queryClient = new QueryClient({
@@ -34,14 +35,17 @@ createRoot(rootElement).render(
     <QueryClientProvider client={queryClient}>
       {/* Ngôn ngữ bọc ngoài cùng: Toast và mọi màn hình bên trong đều cần dịch chữ */}
       <LanguageProvider>
-        <ToastProvider>
-          {/* Hộp thoại xác nhận bọc trong Router: nội dung của nó có thể chứa liên kết */}
-          <BrowserRouter>
-            <ConfirmProvider>
-              <AppRoutes />
-            </ConfirmProvider>
-          </BrowserRouter>
-        </ToastProvider>
+        {/* Theme bọc ngoài mọi màn hình, kể cả màn đăng nhập: theme áp lên cả <html> */}
+        <ThemeProvider>
+          <ToastProvider>
+            {/* Hộp thoại xác nhận bọc trong Router: nội dung của nó có thể chứa liên kết */}
+            <BrowserRouter>
+              <ConfirmProvider>
+                <AppRoutes />
+              </ConfirmProvider>
+            </BrowserRouter>
+          </ToastProvider>
+        </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>
   </StrictMode>,

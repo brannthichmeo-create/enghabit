@@ -544,6 +544,33 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
   dùng cho nơi lớn. Linh vật có chân tay mảnh nên ở cỡ nhỏ chỉ còn là một vệt màu.
   Luôn dùng qua component `Logo`, không tự chèn thẻ `img`.
 
+### Giao diện (theme) và Theme Studio
+
+Năm theme — Chibi Pastel (mặc định), Chibi Bento, Chibi Glass, Chibi Dark, Cổ điển — chọn ở
+`/profile/theme-studio`, lưu localStorage (`enghabit-skin` + `enghabit-theme` cho sáng/tối).
+Năm quy tắc bắt buộc giữ:
+
+- **Component KHÔNG rẽ nhánh theo tên theme.** `ThemeProvider` (`fe/src/shared/theme/`) đặt
+  ba thuộc tính `data-theme`/`data-palette`/`data-skin` lên `<html>`; mọi khác biệt (màu, font,
+  bo góc, bóng, độ trong, bố cục Bento) là token hoặc luật CSS trong `fe/src/index.css`.
+  Tailwind trỏ `rounded-lg/xl/2xl`, `shadow-card*`, `font-sans` vào token.
+- **Selector theme là THUỘC TÍNH, không chỉ `:root`** — nhờ vậy Theme Studio xem thử bằng
+  cách đặt ba thuộc tính lên một `div` mà không đụng theme đã lưu. Đừng viết lại token theo
+  kiểu `:root[data-theme=…]`, và khối token Chibi giữ specificity (0,2,0) để thắng khối
+  `@media` chế độ tối của theme Cổ điển.
+- **Thêm theme = một dòng ở `THEMES` + một khối token + chạy `check-contrast.mjs`** (đo sáu
+  cột: Cổ điển, Chibi, Glass × sáng/tối). Không sửa component nào.
+- **Không đặt `backdrop-filter` hay `transform` còn sót lại lên vùng có thể chứa hộp thoại.**
+  Hộp thoại render tại chỗ (không portal); tổ tiên có filter/transform sẽ nhốt nó trong khung.
+  Vì vậy Glass không làm nhoè thẻ, `page-in` không giữ trạng thái cuối, và `.ui-lift` bỏ nhấc
+  thẻ khi bên trong có `[role='dialog']`.
+- **Lớp nổi đè lên nội dung (menu thả xuống, hộp thoại, toast) dùng `bg-surface surface-solid`**
+  để luôn đặc trong theme Glass — trong mờ ở đó là chữ hai lớp chồng lên nhau.
+
+Linh vật `ChibiMascot` (bảy biểu cảm) là nhân vật của ứng dụng, KHÁC linh vật mua ở Cửa hàng
+(`EquippedMascot`). Biểu cảm phải nói đúng sự thật: ăn mừng chỉ khi kết quả tốt, không chọn
+ngẫu nhiên.
+
 ## Quy tắc xây dựng tính năng mới
 
 ### Checklist bắt buộc khi thêm một màn hình mới

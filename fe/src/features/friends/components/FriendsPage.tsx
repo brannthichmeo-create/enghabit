@@ -106,7 +106,7 @@ function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user:
           <button type="button" onClick={() => setMenuOpen((open) => !open)} className="inline-flex items-center justify-center rounded-md border border-line bg-surface p-2 text-content-muted hover:bg-sunken" aria-label={t('Thêm thao tác')} aria-haspopup="menu" aria-expanded={menuOpen}>
             <MoreHorizontal className="h-4 w-4" />
           </button>
-          {menuOpen && <div role="menu" className="absolute right-0 z-50 mt-1 min-w-36 rounded-md border border-line bg-surface p-1 shadow-lg">
+          {menuOpen && <div role="menu" className="absolute right-0 z-50 mt-1 min-w-36 rounded-md border border-line bg-surface surface-solid p-1 shadow-lg">
             <button type="button" role="menuitem" onClick={remove} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-danger hover:bg-sunken"><UserMinus className="h-4 w-4" />{t('Hủy kết bạn')}</button>
           </div>}
         </div>

@@ -18,6 +18,12 @@ const lum = (h) => {
 };
 const cr = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
 const ch = (h) => rgb(h).join(' ');
+const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+/** Màu thật của một lớp trong mờ `fg` (độ đục `alpha`) đặt trên nền `bg`. */
+const blend = (fg, bg, alpha) => hex(rgb(fg).map((v, i) => v * alpha + rgb(bg)[i] * (1 - alpha)));
+/** Trong các điểm màu của nền chuyển sắc, lấy điểm khó đọc nhất cho chữ tối/sáng. */
+const darkest = (...cs) => cs.reduce((a, b) => (lum(a) <= lum(b) ? a : b));
+const lightest = (...cs) => cs.reduce((a, b) => (lum(a) >= lum(b) ? a : b));
 
 // ---------------------------------------------------------------------------
 // Bảng màu đề xuất — xanh dương pastel
@@ -68,6 +74,10 @@ const SANG = {
   rankBronzeSoft: '#F7EDE3',
 
   cal: ['#E5EBF4', '#C2D8F2', '#93B7E4', '#5A8FD0', '#2C5F9B'],
+
+  brandHover: '#74A0D8',
+  blushSoft: '#FCECF4',
+  skySoft: '#E6F1FC',
 };
 
 const TOI = {
@@ -113,7 +123,148 @@ const TOI = {
   rankBronzeSoft: '#332821',
 
   cal: ['#1A222D', '#20344B', '#2B4E75', '#3D72AB', '#6FA3E0'],
+
+  brandHover: '#A6C7F0',
+  blushSoft: '#341E2C',
+  skySoft: '#1C2A3D',
 };
+
+// ---------------------------------------------------------------------------
+// Bảng màu Chibi — theme Chibi Pastel / Bento / Glass (sáng) và Chibi Dark (tối).
+// Khớp khối [data-palette='chibi'][data-theme=…] trong fe/src/index.css.
+// ---------------------------------------------------------------------------
+
+const CHIBI_SANG = {
+  page: '#F5F3FF',
+  surface: '#FFFFFF',
+  surfaceRaised: '#FFFFFF',
+  sunken: '#F6F4FE',
+  hover: '#E9E4FB',
+  line: '#E9E4F7',
+  lineStrong: '#CFC6EC',
+  lineControl: '#7C74A0',
+  lineOnPage: '#DDD6F5',
+
+  text: '#263253',          // Deep Navy của bản thiết kế
+  textSoft: '#4A5274',
+  textMuted: '#5F6485',
+
+  onPage: '#263253',
+  onPageSoft: '#46506F',
+  onPageMuted: '#5F6585',
+  onPageLink: '#5B3FC4',
+
+  brand: '#9677F5',         // #A78BFA của bản thiết kế chỉ 2.72:1 trên thẻ — xuống một bậc
+  brandStrong: '#5B3FC4',
+  brandSoft: '#EFEAFE',
+  brandVivid: '#C9B8FD',
+  brandHover: '#A78BFA',
+  onBrand: '#1E1B3A',
+
+  accent: '#F5B83D',
+  accentInk: '#8A5A00',
+  accentSoft: '#FFF6DB',
+
+  success: '#1F7A52',
+  successSoft: '#E3F7EE',
+  danger: '#C2414B',
+  dangerSoft: '#FDECEE',
+  onFill: '#FFFFFF',
+
+  rankSilver: '#A5AFBB',
+  rankSilverSoft: '#F1F0F7',
+  rankBronze: '#BF7A3A',   // sáng hơn bản Cổ điển: on-brand của Chibi tím hơn
+  rankBronzeSoft: '#F8EDE4',
+
+  blushSoft: '#FDE7F3',
+  skySoft: '#E3F0FF',
+
+  cal: ['#EEEAF9', '#D9CFFB', '#B9A5F7', '#8F72EE', '#5B3FC4'],
+};
+
+const CHIBI_TOI = {
+  page: '#16142B',
+  surface: '#211E3B',
+  surfaceRaised: '#2A2648',
+  sunken: '#1B1933',
+  hover: '#2E2A4E',
+  line: '#34305A',
+  lineStrong: '#4A4577',
+  lineControl: '#8C86B8',
+  lineOnPage: '#2C2850',
+
+  text: '#ECEAFB',
+  textSoft: '#BEB9DE',
+  textMuted: '#9A95C0',
+
+  onPage: '#ECEAFB',
+  onPageSoft: '#BEB9DE',
+  onPageMuted: '#9A95C0',
+  onPageLink: '#C4B5FD',
+
+  brand: '#B9A5FB',
+  brandStrong: '#D6CBFE',
+  brandSoft: '#2D2752',
+  brandVivid: '#C9B8FD',
+  brandHover: '#CBBCFC',
+  onBrand: '#1E1B3A',
+
+  accent: '#F5B83D',
+  accentInk: '#F7CF7A',
+  accentSoft: '#362C14',
+
+  success: '#7FD8AE',
+  successSoft: '#173326',
+  danger: '#F28B95',
+  dangerSoft: '#3A1D24',
+  onFill: '#16142B',
+
+  rankSilver: '#C4CCD5',
+  rankSilverSoft: '#2B2A44',
+  rankBronze: '#BF7A3A',
+  rankBronzeSoft: '#352A2A',
+
+  blushSoft: '#3A2238',
+  skySoft: '#1B2C45',
+
+  cal: ['#1E1B36', '#2F2A5A', '#463C86', '#6A55BF', '#A68CF5'],
+};
+
+/*
+ * Chibi Glass: thẻ (`bg-surface`) đục 70% / 62% và nền là chuyển sắc. Tương phản phải
+ * đo trên màu THẬT sau khi trộn, ở điểm nền khó đọc nhất — điểm TỐI nhất cho chữ tối
+ * (chế độ sáng), điểm SÁNG nhất cho chữ sáng (chế độ tối). Chữ ngoài thẻ (thanh bên,
+ * tiêu đề trang) đo thẳng trên điểm nền đó, coi như thanh bên trong suốt hoàn toàn.
+ */
+const GLASS_STOPS_SANG = ['#E2D4FF', '#D0E4FF', '#FADAED', '#EFE8FF', '#E6F0FF', '#FAEAF5'];
+const GLASS_STOPS_TOI = ['#3A2878', '#123452', '#461A42', '#18152F', '#141A30', '#1D1430'];
+const glassPageSang = darkest(...GLASS_STOPS_SANG);
+const glassPageToi = lightest(...GLASS_STOPS_TOI);
+
+const GLASS_SANG = {
+  ...CHIBI_SANG,
+  page: glassPageSang,
+  hover: glassPageSang,
+  onPageMuted: '#555B7B',
+  surface: blend('#FFFFFF', glassPageSang, 0.7),
+};
+
+const GLASS_TOI = {
+  ...CHIBI_TOI,
+  page: glassPageToi,
+  hover: glassPageToi,
+  onPageMuted: '#A9A4CE',
+  surface: blend('#211E3B', glassPageToi, 0.62),
+};
+
+const PALETTES = [
+  ['Sáng', SANG],
+  ['Tối', TOI],
+  ['Chibi S', CHIBI_SANG],
+  ['Chibi T', CHIBI_TOI],
+  ['Glass S', GLASS_SANG],
+  ['Glass T', GLASS_TOI],
+];
 
 // ---------------------------------------------------------------------------
 
@@ -138,6 +289,12 @@ const PAIRS = [
   ['on-fill / success', 'Chữ trên nền thành công', (p) => [p.onFill, p.success], 4.5],
   ['on-fill / danger', 'Chữ trên nền lỗi', (p) => [p.onFill, p.danger], 4.5],
   ['line-control / surface', 'Viền ô nhập', (p) => [p.lineControl, p.surface], 3],
+  ['on-brand / brand-hover', 'Chữ nút chính khi rê chuột', (p) => [p.onBrand, p.brandHover], 4.5],
+  ['on-fill / brand-strong', 'Chữ nút "Nhớ được"', (p) => [p.onFill, p.brandStrong], 4.5],
+  ['on-fill / accent-ink', 'Chữ nút "Khó nhớ"', (p) => [p.onFill, p.accentInk], 4.5],
+  ['text-muted / brand-soft', 'Băng chào (điểm đầu)', (p) => [p.textMuted, p.brandSoft], 4.5],
+  ['text-muted / sky-soft', 'Băng chào (điểm giữa)', (p) => [p.textMuted, p.skySoft], 4.5],
+  ['text-muted / blush-soft', 'Băng chào (điểm cuối)', (p) => [p.textMuted, p.blushSoft], 4.5],
   ['brand / surface', 'Nút chính nổi trên thẻ', (p) => [p.brand, p.surface], 3],
   ['line-on-page / page', 'Viền khung app (trang trí)', (p) => [p.lineOnPage, p.page], 0],
   ['surface / page', 'Thẻ nổi trên nền hệ thống', (p) => [p.surface, p.page], 0],
@@ -169,42 +326,46 @@ const PAIRS = [
 ];
 
 let fail = 0;
-console.log('\n' + '═'.repeat(88));
-console.log('BẢNG ĐỐI CHIẾU TƯƠNG PHẢN — bảng màu xanh dương pastel');
-console.log('═'.repeat(88));
-console.log('Cặp màu'.padEnd(30) + 'Dùng ở đâu'.padEnd(32) + 'Sáng'.padStart(9) + 'Tối'.padStart(10) + '  Ngưỡng');
-console.log('─'.repeat(88));
+const WIDTH = 62 + PALETTES.length * 9 + 9;
+console.log('\n' + '═'.repeat(WIDTH));
+console.log('BẢNG ĐỐI CHIẾU TƯƠNG PHẢN — Cổ điển (Sáng/Tối), Chibi (S/T), Chibi Glass (S/T)');
+console.log('═'.repeat(WIDTH));
+console.log('Cặp màu'.padEnd(30) + 'Dùng ở đâu'.padEnd(32) + PALETTES.map(([n]) => n.padStart(9)).join('') + '  Ngưỡng');
+console.log('─'.repeat(WIDTH));
 
 for (const [name, use, pick, min] of PAIRS) {
-  const s = cr(...pick(SANG));
-  const t = cr(...pick(TOI));
+  const values = PALETTES.map(([, p]) => cr(...pick(p)));
   const mark = (v) => (min === 0 ? ' ' : v >= min ? '✓' : '✗');
-  if (min > 0 && (s < min || t < min)) fail += 1;
+  if (min > 0 && values.some((v) => v < min)) fail += 1;
   console.log(
     name.padEnd(30) + use.padEnd(32) +
-    (s.toFixed(2) + mark(s)).padStart(9) + (t.toFixed(2) + mark(t)).padStart(10) +
+    values.map((v) => (v.toFixed(2) + mark(v)).padStart(9)).join('') +
     '  ' + (min || '—'),
   );
 }
 
 // R24 — thang lịch hoạt động phải có độ sáng biến thiên đơn điệu
-console.log('\n' + '─'.repeat(88));
-for (const [che, p] of [['SÁNG', SANG], ['TỐI', TOI]]) {
+console.log('\n' + '─'.repeat(WIDTH));
+for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass'))) {
   const l = p.cal.map(lum);
   const tang = l.every((v, i) => i === 0 || v > l[i - 1]);
   const giam = l.every((v, i) => i === 0 || v < l[i - 1]);
   const ok = tang || giam;
   if (!ok) fail += 1;
-  console.log(`Thang lịch ${che.padEnd(5)} đơn điệu: ${ok ? '✓ ĐẠT' : '✗ HỎNG'}  [${l.map((v) => v.toFixed(3)).join(' → ')}]`);
+  console.log(`Thang lịch ${che.padEnd(8)} đơn điệu: ${ok ? '✓ ĐẠT' : '✗ HỎNG'}  [${l.map((v) => v.toFixed(3)).join(' → ')}]`);
 }
 
-console.log('\n' + '═'.repeat(88));
+console.log(`\nGlass — thẻ thật: sáng ${GLASS_SANG.surface} trên ${glassPageSang}, tối ${GLASS_TOI.surface} trên ${glassPageToi}`);
+
+console.log('\n' + '═'.repeat(WIDTH));
 console.log(fail === 0 ? '✓ TẤT CẢ ĐẠT NGƯỠNG' : `✗ CÒN ${fail} MỤC CHƯA ĐẠT`);
-console.log('═'.repeat(88));
+console.log('═'.repeat(WIDTH));
+
+process.exitCode = fail === 0 ? 0 : 1;
 
 // In sẵn dạng kênh màu để dán vào index.css (R5)
 if (process.argv.includes('--css')) {
-  for (const [che, p] of [['SÁNG', SANG], ['TỐI', TOI]]) {
+  for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass'))) {
     console.log(`\n/* ---- ${che} ---- */`);
     for (const [k, v] of Object.entries(p)) {
       if (k === 'cal') { p.cal.forEach((c, i) => console.log(`--cal-${i}: ${c};`)); continue; }

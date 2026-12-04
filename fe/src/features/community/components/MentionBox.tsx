@@ -173,7 +173,7 @@ export function MentionBox({
 
       {open && (
         <ul
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-line bg-surface surface-solid py-1 shadow-lg"
           role="listbox"
           aria-label={t('Gợi ý người để nhắc')}
         >

@@ -19,6 +19,7 @@ import { ShopPage } from '../features/shop/components/ShopPage';
 import { WalletPage } from '../features/shop/components/WalletPage';
 import { InventoryPage } from '../features/shop/components/InventoryPage';
 import { ProfilePage } from '../features/profile/components/ProfilePage';
+import { ThemeStudioPage } from '../features/profile/components/ThemeStudioPage';
 import { AdminOverviewPage } from '../features/admin/components/AdminOverviewPage';
 import { AdminUsersPage } from '../features/admin/components/AdminUsersPage';
 import { AdminAccessPage } from '../features/admin/components/AdminAccessPage';
@@ -103,6 +104,12 @@ export function AppRoutes(): JSX.Element {
           element={<Gated flag={FeatureKey.GROUPS} name="Nhóm lớp"><GroupDetailPage /></Gated>}
         />
         <Route path="/profile" element={<Feature name="Trang cá nhân"><ProfilePage /></Feature>} />
+        {/* Giao diện là cài đặt của TÀI KHOẢN, không phải tính năng học — mở cho cả hai
+            vai trò và không gắn cờ tính năng, như chính trang cá nhân. */}
+        <Route
+          path="/profile/theme-studio"
+          element={<Feature name="Theme Studio"><ThemeStudioPage /></Feature>}
+        />
         <Route path="/notifications" element={<Feature name="Thông báo"><NotificationsPage /></Feature>} />
 
         {/* --- Khu quản trị --- */}

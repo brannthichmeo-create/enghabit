@@ -1,56 +1,28 @@
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useT } from '../i18n/language';
+import { useTheme } from '../theme/ThemeProvider';
+import type { ModeChoice } from '../theme/themes';
 
 /**
- * Chọn chế độ giao diện: Sáng / Tối / Theo hệ thống.
+ * Chọn chế độ giao diện: Sáng / Tối / Theo hệ thống, kèm lối vào Theme Studio.
  *
- * Ba trạng thái chứ không phải hai: "theo hệ thống" là mặc định và KHÔNG đặt
- * thuộc tính nào lên thẻ <html>, để CSS media query tự quyết. Chọn tay mới ghi
- * data-theme, và selector trong index.css cho lựa chọn tay thắng cài đặt hệ thống.
+ * Ba trạng thái chứ không phải hai: "theo hệ thống" là mặc định và đi theo cài đặt
+ * của hệ điều hành. Trạng thái nằm ở `ThemeProvider` — nút này chỉ là một cách bấm.
  */
 
-type ThemeChoice = 'light' | 'dark' | 'system';
-
-const STORAGE_KEY = 'enghabit-theme';
-
-const OPTIONS: { value: ThemeChoice; icon: typeof Sun; label: string }[] = [
+const OPTIONS: { value: ModeChoice; icon: typeof Sun; label: string }[] = [
   { value: 'light', icon: Sun, label: 'Sáng' },
   { value: 'dark', icon: Moon, label: 'Tối' },
   { value: 'system', icon: Monitor, label: 'Theo hệ thống' },
 ];
 
-function readStored(): ThemeChoice {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : 'system';
-  } catch {
-    // Trình duyệt chặn lưu (chế độ ẩn danh) — cứ theo hệ thống
-    return 'system';
-  }
-}
-
-export function applyTheme(choice: ThemeChoice): void {
-  const root = document.documentElement;
-  if (choice === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', choice);
-}
-
 export function ThemeToggle(): JSX.Element {
   const t = useT();
-  const [choice, setChoice] = useState<ThemeChoice>(readStored);
+  const { mode: choice, setMode: setChoice, resolvedMode, theme } = useTheme();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    applyTheme(choice);
-    try {
-      if (choice === 'system') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, choice);
-    } catch {
-      /* không lưu được thì vẫn áp dụng cho phiên hiện tại */
-    }
-  }, [choice]);
 
   // Bấm ra ngoài hoặc nhấn Esc thì đóng menu
   useEffect(() => {
@@ -71,7 +43,10 @@ export function ThemeToggle(): JSX.Element {
     };
   }, [open]);
 
-  const current = OPTIONS.find((o) => o.value === choice) ?? OPTIONS[2]!;
+  // Theme ép chế độ (Chibi Dark) thì lựa chọn đã lưu không còn nói đúng thứ đang hiện —
+  // biểu tượng và dấu chọn đi theo chế độ thật.
+  const shown: ModeChoice = theme === 'chibi-dark' ? resolvedMode : choice;
+  const current = OPTIONS.find((o) => o.value === shown) ?? OPTIONS[2]!;
   const CurrentIcon = current.icon;
 
   return (
@@ -93,7 +68,7 @@ export function ThemeToggle(): JSX.Element {
         >
           {OPTIONS.map((option) => {
             const Icon = option.icon;
-            const selected = option.value === choice;
+            const selected = option.value === shown;
 
             return (
               <button
@@ -114,17 +89,20 @@ export function ThemeToggle(): JSX.Element {
               </button>
             );
           })}
+
+          <div className="my-1 border-t border-line" />
+          <Link
+            to="/profile/theme-studio"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-soft transition-colors hover:bg-sunken"
+          >
+            <Palette className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1 text-left">{t('Theme Studio')}</span>
+          </Link>
         </div>
       )}
     </div>
   );
 }
 
-/**
- * Áp chế độ đã lưu NGAY khi app khởi động.
- *
- * Gọi trước khi React render để tránh nháy sáng một nhịp rồi mới đổi sang tối.
- */
-export function initTheme(): void {
-  applyTheme(readStored());
-}

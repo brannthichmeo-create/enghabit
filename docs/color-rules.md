@@ -313,6 +313,34 @@ Hai file ảnh giữ nguyên, **không cần chạy lại** `fe/scripts/make-wor
 
 ---
 
+## Bảng màu Chibi và Theme Studio
+
+Từ khi có Theme Studio, app có **năm theme** (`fe/src/shared/theme/themes.ts`): Chibi Pastel
+(mặc định), Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển (bảng xanh dương pastel ở mục trên).
+Bốn theme Chibi dùng chung **một bảng màu Chibi** có bản sáng và bản tối; chúng khác nhau ở
+nét riêng (`data-skin`): bố cục lưới, nền chuyển sắc, độ trong của thẻ, bóng đổ.
+
+`fe/scripts/check-contrast.mjs` đo **sáu cột**: Cổ điển sáng/tối, Chibi sáng/tối và Chibi Glass
+sáng/tối. Mọi hàng trong bảng phải đạt ở cả sáu cột.
+
+Ba quyết định đã chốt bằng số đo, đừng đổi bằng cảm tính:
+
+- **`--brand` của Chibi là `#9677F5`, không phải Lavender `#A78BFA` của bản thiết kế.** `#A78BFA`
+  chỉ đạt 2.72:1 trên thẻ trắng, vi phạm R6. Nó vẫn có mặt: làm `--brand-hover`.
+- **Nút chính SÁNG lên khi rê chuột (`--brand-hover`), không đậm xuống `--brand-strong`.**
+  Chữ trên nút là `--on-brand` (tối); đặt lên `--brand-strong` chỉ còn 1.97:1 — đây là lỗi
+  thật của theme Cổ điển trước đây, sửa cùng đợt này.
+- **Hồng phấn, xanh baby, xanh bạc hà (`--blush`, `--sky`, `--mint`) chỉ để trang trí.** Làm chữ
+  trên nền trắng chúng chỉ đạt khoảng 1.7–2:1.
+
+**Glass đo trên màu THẬT của thẻ.** Thẻ (`bg-surface`) đục 70% (sáng) / 62% (tối) đè lên nền
+chuyển sắc, nên script trộn màu thẻ với điểm nền KHÓ ĐỌC nhất (tối nhất ở chế độ sáng, sáng
+nhất ở chế độ tối) rồi mới đo. Đổi màu nền chuyển sắc trong `index.css` thì phải sửa cả
+`GLASS_STOPS_*` trong script. Hai token Glass phải lệch khỏi Chibi thường vì lý do này:
+`--on-page-muted` ở cả hai chế độ.
+
+---
+
 ## Cách đo
 
 ```js

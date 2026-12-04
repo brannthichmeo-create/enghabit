@@ -3,8 +3,16 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Font, bo góc và bóng thẻ đọc từ token của theme (index.css) — theme Chibi đổi
+      // sang font tròn nét và góc bo lớn hơn mà không component nào phải sửa class.
+      // Giá trị của theme Cổ điển bằng đúng mặc định của Tailwind.
       fontFamily: {
-        sans: ['Inter var', 'Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
+        sans: ['var(--font-sans)'],
+      },
+      borderRadius: {
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+        '2xl': 'var(--radius-2xl)',
       },
       colors: {
         // Màu ngữ nghĩa theo VAI TRÒ. Component dùng các tên này thay vì slate-*,
@@ -42,7 +50,19 @@ export default {
           strong: 'rgb(var(--brand-strong) / <alpha-value>)',
           soft: 'rgb(var(--brand-soft) / <alpha-value>)',
           vivid: 'rgb(var(--brand-vivid) / <alpha-value>)',
+          // Nền nút chính khi rê chuột — sáng hơn brand một bậc, chữ on-brand vẫn đọc được
+          hover: 'rgb(var(--brand-hover) / <alpha-value>)',
         },
+        // Màu TRANG TRÍ của theme (hoa giấy, đốm nền, nền băng chào). Không dùng làm chữ.
+        blush: {
+          DEFAULT: 'rgb(var(--blush) / <alpha-value>)',
+          soft: 'rgb(var(--blush-soft) / <alpha-value>)',
+        },
+        sky: {
+          DEFAULT: 'rgb(var(--sky) / <alpha-value>)',
+          soft: 'rgb(var(--sky-soft) / <alpha-value>)',
+        },
+        mint: 'rgb(var(--mint) / <alpha-value>)',
         accent: {
           DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
           ink: 'rgb(var(--accent-ink) / <alpha-value>)',
@@ -80,8 +100,9 @@ export default {
       boxShadow: {
         // Bóng nhẹ, nhiều lớp — tránh cảm giác "hộp nổi" thô của shadow mặc định.
         // Nền tối gần như không thấy bóng nên chế độ đó dựa vào viền để tách lớp.
-        card: '0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06)',
-        'card-hover': '0 4px 8px rgb(16 24 40 / 0.06), 0 2px 4px rgb(16 24 40 / 0.04)',
+        // Giá trị nằm ở token --shadow-card* vì mỗi theme một kiểu bóng (xem index.css).
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
       },
       keyframes: {
         'slide-up': { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'none' } },
@@ -100,6 +121,28 @@ export default {
           '33%': { transform: 'translate(-35px, 30px) scale(1.08)' },
           '66%': { transform: 'translate(30px, -20px) scale(0.94)' },
         },
+        // Chuyển trang: mờ dần lên kèm nhích nhẹ. KHÔNG giữ trạng thái cuối (không `both`):
+        // transform còn sót lại trên khung trang sẽ nhốt mọi hộp thoại `fixed` bên trong.
+        'page-in': { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },
+        // Hộp thoại mở ra: phóng nhẹ từ 96% kèm mờ dần
+        'scale-in': { from: { opacity: '0', transform: 'scale(0.96)' }, to: { opacity: '1', transform: 'none' } },
+        // Đáp án đúng: nảy lên một nhịp
+        pop: {
+          '0%': { transform: 'scale(1)' },
+          '45%': { transform: 'scale(1.04)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        // Đáp án sai: lắc ngang ngắn — đủ để thấy, không đủ để chóng mặt
+        shake: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%, 60%': { transform: 'translateX(-5px)' },
+          '40%, 80%': { transform: 'translateX(5px)' },
+        },
+        // Thông báo nổi trượt vào từ mép phải, rời đi bằng mờ dần kèm trượt ngược ra
+        'toast-in': { from: { opacity: '0', transform: 'translateX(24px)' }, to: { opacity: '1', transform: 'none' } },
+        'toast-out': { from: { opacity: '1', transform: 'none' }, to: { opacity: '0', transform: 'translateX(24px)' } },
+        // Thanh tiến độ chạy từ 0 tới giá trị lúc vừa hiện
+        'bar-grow': { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
         // Nhịp đập nhẹ cho biểu tượng ngọn lửa streak
         'pulse-soft': {
           '0%, 100%': { opacity: '1', transform: 'scale(1)' },
@@ -113,6 +156,13 @@ export default {
         'drift-a': 'drift-a 18s ease-in-out infinite',
         'drift-b': 'drift-b 22s ease-in-out infinite',
         'pulse-soft': 'pulse-soft 2.4s ease-in-out infinite',
+        'page-in': 'page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'scale-in': 'scale-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'toast-in': 'toast-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'toast-out': 'toast-out 200ms ease-in forwards',
+        pop: 'pop 320ms cubic-bezier(0.3, 0, 0.3, 1)',
+        shake: 'shake 360ms ease-in-out',
+        'bar-grow': 'bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
       },
     },
   },

@@ -279,7 +279,9 @@ container, not at random.
   never used for a merely-negative informational state (that's a `danger` Badge instead).
 - **Ghost:** no fill or border at rest, `content-muted` text, background appears only on
   hover (`hover:bg-sunken`) — used for icon-only or low-emphasis actions.
-- **Hover/Focus/Loading/Disabled:** hover darkens the fill one step (never lightens);
+- **Hover/Focus/Loading/Disabled:** hover LIGHTENS the primary fill one step
+  (`brand-hover`) and lifts the button 1px; press scales it to 97%. It never darkens to
+  `brand-strong`: the dark `on-brand` label drops to 1.97:1 there;
   `:focus-visible` gets the shared 2px Sky-Blue-Strong outline, not a component-local ring;
   `loading` swaps the icon for a spinner and disables the control; `disabled` drops to 50%
   opacity with a not-allowed cursor.
@@ -321,6 +323,31 @@ container, not at random.
   count is truthy — collapses to a bare dot when the sidebar itself is collapsed.
 - **Mobile:** the sidebar becomes a `shadow-xl` slide-in drawer over a `bg-black/50
   backdrop-blur-sm` scrim, closing on outside click, Escape, or navigation.
+
+## Themes (Theme Studio)
+
+Everything above describes the **Classic** theme. The app now ships five themes, chosen in
+Theme Studio (`/profile/theme-studio`) and applied by `ThemeProvider` as three attributes on
+`<html>` (`data-theme`, `data-palette`, `data-skin`). Components never branch on the theme
+name; every difference lives in tokens in `fe/src/index.css`.
+
+- **Chibi Pastel** (default), **Chibi Bento**, **Chibi Glass** share the Chibi palette and
+  follow the user's light/dark choice; **Chibi Dark** is always dark; **Classic** is the
+  palette documented above.
+- **Chibi palette:** Lavender brand `#9677F5`, Deep Navy text `#263253`, page `#F5F3FF`;
+  dark mode on deep indigo `#16142B`. Soft Pink / Baby Blue / Mint are decoration only.
+- **Chibi typography:** Nunito (rounded, full Vietnamese diacritics) replaces Inter through
+  `--font-sans`. Same hierarchy and sizes as above.
+- **Chibi shapes:** radii step up one notch (`rounded-lg` 12px, `xl` 18px, `2xl` 24px; Bento
+  22/28px) and `shadow-card` becomes a soft lavender-tinted shadow. Borders stay mandatory.
+- **Bento** re-flows the Overview into a 12-column tile grid with CSS only (`.dash-grid`).
+- **Glass** uses a soft gradient page and translucent cards, WITHOUT `backdrop-filter` on
+  cards: dialogs render in place, and a filtered ancestor would trap them.
+- **Mascot:** `ChibiMascot` is the app's own character (seven moods), distinct from the shop
+  mascots learners buy. It appears in the Overview greeting, empty states, quiz feedback,
+  session results and the 404 page.
+- **Motion:** buttons lift/press, interactive cards lift, pages fade in, modals scale in,
+  toasts slide in/out, progress bars fill on mount. All of it stops under reduced motion.
 
 ## Do's and Don'ts
 

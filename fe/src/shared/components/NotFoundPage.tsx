@@ -4,6 +4,7 @@ import { UserRole } from '@enghabit/shared';
 import { useCurrentUser } from '../../features/auth/auth.store';
 import { useT } from '../i18n/language';
 import { Button, Card } from './ui';
+import { ChibiMascot } from './ChibiMascot';
 import { useBreadcrumbTail } from './Breadcrumb';
 
 /**
@@ -35,8 +36,11 @@ export function NotFoundPage(): JSX.Element {
 
   return (
     <Card className="mx-auto max-w-lg text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sunken">
-        <Compass className="h-7 w-7 text-content-muted" aria-hidden />
+      <div className="relative mx-auto mb-2 w-fit">
+        <ChibiMascot mood="thinking" size="lg" />
+        <span className="absolute -right-2 bottom-4 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface surface-solid shadow-sm">
+          <Compass className="h-4 w-4 text-brand-strong" aria-hidden />
+        </span>
       </div>
 
       <p className="text-4xl font-bold tabular-nums tracking-tight text-content">404</p>

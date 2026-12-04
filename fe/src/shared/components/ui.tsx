@@ -2,6 +2,7 @@ import { Eye, EyeOff, Loader2, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { useT } from '../i18n/language';
+import { ChibiMascot, type MascotMood } from './ChibiMascot';
 
 /**
  * Bộ UI cơ bản dùng chung cho mọi feature.
@@ -12,7 +13,9 @@ type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type ButtonSize = 'sm' | 'md';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-strong shadow-sm',
+  // Rê chuột thì nền SÁNG lên (brand-hover), không đậm xuống brand-strong: chữ on-brand
+  // tối trên brand-strong chỉ còn 1.97:1 ở chế độ sáng.
+  primary: 'bg-brand text-on-brand hover:bg-brand-hover shadow-sm hover:shadow-md',
   secondary: 'bg-surface text-content-soft border border-line hover:bg-sunken',
   danger: 'bg-danger text-on-fill hover:bg-danger/85',
   ghost: 'text-content-muted hover:bg-sunken hover:text-content',
@@ -45,7 +48,7 @@ export function Button({
     <button
       {...props}
       disabled={disabled ?? loading}
-      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`ui-press inline-flex items-center justify-center rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -68,9 +71,7 @@ export function Card({
 }): JSX.Element {
   return (
     <div
-      className={`rounded-xl border border-line bg-surface p-5 shadow-card ${
-        interactive ? 'transition-shadow hover:shadow-card-hover' : ''
-      } ${className}`}
+      className={`rounded-xl border border-line bg-surface p-5 shadow-card ${interactive ? 'ui-lift' : ''} ${className}`}
     >
       {children}
     </div>
@@ -238,23 +239,43 @@ export function ErrorState({
   );
 }
 
+/**
+ * Trạng thái rỗng: linh vật Chibi kèm biểu tượng của nội dung đang thiếu.
+ *
+ * Linh vật làm khoảng trống bớt lạnh, còn biểu tượng (nằm trong bong bóng cạnh linh vật)
+ * vẫn nói rõ CÁI GÌ đang rỗng — bỏ biểu tượng thì mọi trạng thái rỗng trông như nhau.
+ * `mascot={false}` cho chỗ chật (trong ngăn kéo, bảng thả xuống) chỉ cần biểu tượng.
+ */
 export function EmptyState({
   icon: Icon,
   title,
   description,
   action,
+  mascot = 'thinking',
 }: {
   icon?: LucideIcon;
   title: string;
   description?: string;
   action?: ReactNode;
+  mascot?: MascotMood | false;
 }): JSX.Element {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-14 text-center">
-      {Icon && (
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-sunken">
-          <Icon className="h-5 w-5 text-content-muted" aria-hidden />
+    <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
+      {mascot ? (
+        <div className="relative mx-auto mb-3 w-fit">
+          <ChibiMascot mood={mascot} size="md" />
+          {Icon && (
+            <span className="absolute -right-3 top-1 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface surface-solid shadow-sm">
+              <Icon className="h-4 w-4 text-brand-strong" aria-hidden />
+            </span>
+          )}
         </div>
+      ) : (
+        Icon && (
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-sunken">
+            <Icon className="h-5 w-5 text-content-muted" aria-hidden />
+          </div>
+        )
       )}
       <p className="font-medium text-content-soft">{title}</p>
       {description && <p className="mx-auto mt-1 max-w-sm text-sm text-content-muted">{description}</p>}
@@ -340,8 +361,10 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
     >
+      {/* `animate-bar-grow`: lần đầu hiện thì thanh chạy từ 0 lên, các lần đổi sau
+          thì `transition` của `width` lo. */}
       <div
-        className={`h-full rounded-full transition-all duration-500 ${done ? 'bg-success' : 'bg-brand'}`}
+        className={`h-full origin-left animate-bar-grow rounded-full transition-[width] duration-500 ${done ? 'bg-success' : 'bg-brand'}`}
         style={{ width: `${clamped}%` }}
       />
     </div>

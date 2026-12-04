@@ -9,6 +9,7 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  Palette,
   Save,
   Shield,
   Sparkles,
@@ -31,6 +32,9 @@ import {
 } from '../../../shared/components/ui';
 import { Avatar } from '../../../shared/components/Sidebar';
 import { AvatarPicker } from './AvatarPicker';
+import { ThemeThumbnail } from './ThemeStudioPage';
+import { useTheme } from '../../../shared/theme/ThemeProvider';
+import { findTheme } from '../../../shared/theme/themes';
 import { EquippedMascot } from '../../shop/components/EquippedMascot';
 import { useToast } from '../../../shared/components/Toast';
 import { useCurrentUser } from '../../auth/auth.store';
@@ -168,6 +172,10 @@ export function ProfilePage(): JSX.Element {
         <PasswordForm />
       </div>
 
+      <div className="mt-6">
+        <AppearanceCard />
+      </div>
+
       {/*
         Cài đặt nhắc nhở đặt ở đây chứ không ở trang Thông báo: giờ nhắc gắn với múi
         giờ ngay phía trên trong cùng trang này, và đây là chỗ chứa mọi thiết lập của
@@ -182,6 +190,39 @@ export function ProfilePage(): JSX.Element {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Giao diện đang dùng, kèm lối vào Theme Studio. Dùng chung cho hai vai trò: chọn giao
+ * diện là cài đặt của tài khoản trên máy này, không phải tính năng học.
+ */
+function AppearanceCard(): JSX.Element {
+  const t = useT();
+  const { theme } = useTheme();
+  const current = findTheme(theme);
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-4">
+        <ThemeThumbnail id={theme} />
+        <div className="min-w-0 flex-1">
+          <h2 className="flex items-center gap-2 font-semibold text-content">
+            <Palette className="h-4 w-4 shrink-0 text-brand-strong" aria-hidden />
+            {t('Giao diện')}
+          </h2>
+          <p className="mt-0.5 text-sm text-content-soft">{t('Đang dùng: {name}', { name: t(current.name) })}</p>
+          <p className="mt-0.5 text-xs text-content-muted">{t(current.description)}</p>
+        </div>
+        <Link
+          to="/profile/theme-studio"
+          className="ui-press inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover"
+        >
+          <Palette className="h-4 w-4" aria-hidden />
+          {t('Mở Theme Studio')}
+        </Link>
+      </div>
+    </Card>
   );
 }
 

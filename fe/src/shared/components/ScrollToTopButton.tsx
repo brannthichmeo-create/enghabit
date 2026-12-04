@@ -69,7 +69,7 @@ export function ScrollToTopButton({ focusTargetId }: { focusTargetId: string }):
         giờ nổi lên trên chúng; ngang sidebar cố định nhưng hai thứ ở hai góc khác nhau.
         Nền `bg-surface` + `border-line` như một thẻ, nên chữ dùng bộ token `content*`.
       */
-      className={`fixed bottom-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-content-soft shadow-lg transition-[opacity,transform,visibility] duration-200 hover:border-brand hover:text-content focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 motion-reduce:transition-none sm:bottom-6 sm:right-6 ${
+      className={`fixed bottom-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface surface-solid text-content-soft shadow-lg transition-[opacity,transform,visibility] duration-200 hover:border-brand hover:text-content focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 motion-reduce:transition-none sm:bottom-6 sm:right-6 ${
         visible ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0'
       }`}
     >

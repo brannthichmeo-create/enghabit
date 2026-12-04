@@ -92,6 +92,7 @@ export function HabitsPage(): JSX.Element {
       {habits.data?.length === 0 && (
         <EmptyState
           icon={ListChecks}
+          mascot="encouraging"
           title={t('Chưa có thói quen nào')}
           description={t('Bắt đầu với một thói quen nhỏ và cụ thể, ví dụ: học 10 từ vựng mỗi ngày.')}
           action={
@@ -336,7 +337,7 @@ function AutoHabitAction({ habit, today }: { habit: Habit; today: LocalDate }): 
   return (
     <Link
       to={isReview ? '/review' : '/learn'}
-      className="inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-strong"
+      className="inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand shadow-sm ui-press hover:bg-brand-hover"
     >
       {isReview ? t('Ôn ngay') : t('Học ngay')}
     </Link>
@@ -429,7 +430,7 @@ function WeekStrip({
               title={label}
               className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                 level === HabitDayLevel.FULL
-                  ? 'bg-brand text-on-brand hover:bg-brand-strong'
+                  ? 'bg-brand text-on-brand hover:bg-brand-hover'
                   : level === HabitDayLevel.MINIMUM
                     ? 'border-2 border-brand text-brand-strong hover:bg-brand/10'
                     : scheduled
