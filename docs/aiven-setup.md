@@ -6,6 +6,10 @@ Hướng dẫn từng bước đưa database của ENG//HABIT lên Aiven — t�
 Tài liệu này chỉ nói về **database**. Phần deploy backend (Render) và frontend (Vercel)
 xem [deployment.md](deployment.md).
 
+> **Chỉ dùng cho production.** Từ 04/12/2026 máy dev chạy hoàn toàn bằng MySQL của XAMPP
+> (README.md > Bước 4); không còn database dev `enghabit_dev` trên Aiven. Máy dev không
+> trỏ `DATABASE_URL` vào Aiven.
+
 ---
 
 ## 0. Biết trước 6 giới hạn của gói free
