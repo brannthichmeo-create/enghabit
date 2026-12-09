@@ -83,10 +83,10 @@ function BrandPanel(): JSX.Element {
       </div>
 
       <div className="relative px-10">
-        <h2 className="max-w-sm animate-enter-up text-3xl font-bold leading-tight text-on-brand [animation-delay:80ms]">
+        <h2 className="max-w-sm animate-enter-up text-3xl font-bold leading-tight text-on-accent [animation-delay:80ms]">
           {t('Học tiếng Anh đều đặn, mỗi ngày một chút')}
         </h2>
-        <p className="mt-3 max-w-sm animate-enter-up text-sm leading-relaxed text-on-brand/80 [animation-delay:140ms]">
+        <p className="mt-3 max-w-sm animate-enter-up text-sm leading-relaxed text-on-accent/80 [animation-delay:140ms]">
           {t('Vấn đề không nằm ở thiếu tài liệu, mà ở việc duy trì. ENG//HABIT giúp bạn biến việc học thành thói quen và thấy rõ mình đang tiến bộ.')}
         </p>
 
@@ -101,8 +101,8 @@ function BrandPanel(): JSX.Element {
                 <item.icon className="h-4 w-4 text-brand-strong" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-semibold text-on-brand">{t(item.title)}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-on-brand/75">{t(item.description)}</p>
+                <p className="text-sm font-semibold text-on-accent">{t(item.title)}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-on-accent/75">{t(item.description)}</p>
               </div>
             </li>
           ))}
@@ -110,7 +110,7 @@ function BrandPanel(): JSX.Element {
       </div>
 
       <div className="relative p-10">
-        <p className="animate-enter-up text-xs text-on-brand/70 [animation-delay:520ms]">
+        <p className="animate-enter-up text-xs text-on-accent/70 [animation-delay:520ms]">
           {t('Ứng dụng hỗ trợ xây dựng và duy trì thói quen học tiếng Anh')}
         </p>
       </div>

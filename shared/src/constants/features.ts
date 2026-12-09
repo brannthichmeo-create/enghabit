@@ -28,6 +28,7 @@ export const FeatureKey = {
   REWARDS: 'REWARDS',
   SHOP: 'SHOP',
   CALENDAR: 'CALENDAR',
+  AI_ASSISTANT: 'AI_ASSISTANT',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 
@@ -158,6 +159,17 @@ export const FEATURES: readonly FeatureDefinition[] = [
     label: 'Lịch',
     description: 'Quản lý lịch cá nhân theo ngày, tuần, tháng và năm.',
     routes: ['/calendar'],
+  },
+  /*
+    Trợ lý AI chỉ ĐỌC dữ liệu của các tính năng khác, không ghi gì vào chúng — nên không
+    dependsOn ai cả. Công cụ của trợ lý tự lọc theo cờ: tắt Mục tiêu thì trợ lý không còn
+    công cụ đọc mục tiêu, và không giới thiệu một màn hình người học không mở được.
+  */
+  {
+    key: FeatureKey.AI_ASSISTANT,
+    label: 'Trợ lý AI',
+    description: 'Trợ lý học tập: giải đáp tiếng Anh, hướng dẫn dùng ứng dụng và phân tích tiến độ của chính người học.',
+    routes: ['/assistant'],
   },
 ];
 

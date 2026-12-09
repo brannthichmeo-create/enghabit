@@ -123,6 +123,11 @@ export function toStudySetSummary(topic: Topic, cardCount: number): StudySetSumm
     level: topic.level,
     visibility: StudySetVisibility.PUBLIC,
     cardCount,
+    // API quản trị không gửi kèm từ xem trước; quản trị viên không học nên không có tiến độ.
+    previewWords: [],
+    learnedCount: null,
+    coverUrl: topic.coverUrl,
+    coverCrop: topic.coverCrop,
     author: { id: null, name: null, isSystem: true },
     // Quản trị viên là người soạn bộ này — thẻ xem trước hiện nhãn "Công khai" như với chủ bộ.
     isOwner: true,

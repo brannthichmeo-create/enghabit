@@ -8,6 +8,7 @@ import type {
   ReportStudySetInput,
   StudySetCard,
   StudySetCardInput,
+  StudySetCoverInput,
   StudySetDetail,
   StudySetSearchInput,
   StudySetSummary,
@@ -40,6 +41,17 @@ export async function createSet(input: CreateStudySetInput): Promise<StudySetSum
 
 export async function updateSet(setId: number, input: UpdateStudySetInput): Promise<StudySetSummary> {
   const { data } = await apiClient.patch<StudySetSummary>(`/library/sets/${setId}`, input);
+  return data;
+}
+
+/** Ảnh bìa và hai vùng cắt — không có `imageDataUrl` là chỉ chỉnh vùng cắt (xem `SetCover`). */
+export async function updateCover(setId: number, input: StudySetCoverInput): Promise<StudySetSummary> {
+  const { data } = await apiClient.put<StudySetSummary>(`/library/sets/${setId}/cover`, input);
+  return data;
+}
+
+export async function removeCover(setId: number): Promise<StudySetSummary> {
+  const { data } = await apiClient.delete<StudySetSummary>(`/library/sets/${setId}/cover`);
   return data;
 }
 

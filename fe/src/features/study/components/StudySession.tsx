@@ -284,7 +284,7 @@ function FlashcardView({
                 key={item.rating}
                 onClick={() => rate(item.rating)}
                 disabled={submit.isPending}
-                className={`ui-press flex flex-col items-center rounded-xl px-2 py-3 text-on-fill hover:brightness-95 disabled:opacity-50 ${item.className}`}
+                className={`ui-press ui-button flex flex-col items-center rounded-xl px-2 py-3 text-on-fill hover:brightness-95 disabled:opacity-50 ${item.className}`}
               >
                 <span className="text-sm font-medium">{t(item.label)}</span>
                 <span className="mt-0.5 text-xs">{t(item.hint)}</span>

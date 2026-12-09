@@ -7,6 +7,10 @@ import { ChibiMascot, type MascotMood } from './ChibiMascot';
 /**
  * Bộ UI cơ bản dùng chung cho mọi feature.
  * Đặt ở shared/ vì dùng ở >= 2 feature — không copy style vào từng feature.
+ *
+ * Các class `ui-button`, `ui-control`, `ui-badge` không mang style nào: chúng là móc để
+ * theme đổi dáng control bằng CSS (vd viền đậm của Neo Brutal) mà component không phải
+ * rẽ nhánh theo tên theme.
  */
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -48,7 +52,7 @@ export function Button({
     <button
       {...props}
       disabled={disabled ?? loading}
-      className={`ui-press inline-flex items-center justify-center rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`ui-press ui-button ui-button-${variant} inline-flex items-center justify-center rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -140,7 +144,7 @@ export function Field({
 }
 
 const CONTROL_CLASS =
-  'mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10';
+  'ui-control mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>): JSX.Element {
   return <input {...props} className={`${CONTROL_CLASS} ${props.className ?? ''}`} />;
@@ -326,7 +330,7 @@ export function Badge({
 }): JSX.Element {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone]}`}
+      className={`ui-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone]}`}
     >
       {Icon && <Icon className="h-3 w-3" aria-hidden />}
       {children}

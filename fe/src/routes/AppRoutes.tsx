@@ -8,8 +8,10 @@ import { DashboardPage } from '../features/statistics/components/DashboardPage';
 import { ReportPage } from '../features/statistics/components/ReportPage';
 import { HabitsPage } from '../features/habits/components/HabitsPage';
 import { GoalsPage } from '../features/goals/components/GoalsPage';
-import { TodosPage } from '../features/todos/components/TodosPage';
-import { CalendarPage } from '../features/calendar/components/CalendarPage';
+// TẠM ẨN: Việc cần làm, Trợ lý AI, Lịch, Quản lý tính năng — bỏ comment để bật lại
+// import { TodosPage } from '../features/todos/components/TodosPage';
+// import { AssistantPage } from '../features/ai/components/AssistantPage';
+// import { CalendarPage } from '../features/calendar/components/CalendarPage';
 import { LibraryPage } from '../features/library/components/LibraryPage';
 import { StudySetDetailPage } from '../features/library/components/StudySetDetailPage';
 import { LearnPage } from '../features/study/components/LearnPage';
@@ -29,7 +31,7 @@ import { AdminContentSetPage } from '../features/admin/components/AdminContentSe
 import { AdminRequestsPage } from '../features/admin/components/AdminRequestsPage';
 import { AdminStudySetsPage } from '../features/admin/components/AdminStudySetsPage';
 import { AdminShopPage } from '../features/admin/components/AdminShopPage';
-import { AdminFeaturesPage } from '../features/feature-flags/components/AdminFeaturesPage';
+// import { AdminFeaturesPage } from '../features/feature-flags/components/AdminFeaturesPage';
 import { ForgotPasswordPage } from '../features/auth/components/ForgotPasswordPage';
 import { GroupsPage } from '../features/groups/components/GroupsPage';
 import { GroupDetailPage } from '../features/groups/components/GroupDetailPage';
@@ -66,8 +68,11 @@ export function AppRoutes(): JSX.Element {
         <Route path="/report" element={<Gated flag={FeatureKey.REPORT} name="Báo cáo"><ReportPage /></Gated>} />
         <Route path="/habits" element={<Gated flag={FeatureKey.HABITS} name="Thói quen"><HabitsPage /></Gated>} />
         <Route path="/goals" element={<Gated flag={FeatureKey.GOALS} name="Mục tiêu"><GoalsPage /></Gated>} />
+        {/* TẠM ẨN: Việc cần làm, Trợ lý AI, Lịch
         <Route path="/todos" element={<Gated flag={FeatureKey.TODO} name="Việc cần làm"><TodosPage /></Gated>} />
+        <Route path="/assistant" element={<Gated flag={FeatureKey.AI_ASSISTANT} name="Trợ lý AI"><AssistantPage /></Gated>} />
         <Route path="/calendar" element={<Gated flag={FeatureKey.CALENDAR} name="Lịch"><CalendarPage /></Gated>} />
+        */}
         <Route path="/library" element={<Gated flag={FeatureKey.VOCABULARY} name="Thư viện"><LibraryPage /></Gated>} />
         <Route
           path="/library/:id"
@@ -125,7 +130,9 @@ export function AppRoutes(): JSX.Element {
         <Route path="/admin/study-sets" element={<Admin name="Kiểm duyệt bộ thẻ"><AdminStudySetsPage /></Admin>} />
         <Route path="/admin/shop" element={<Admin name="Quản lý cửa hàng"><AdminShopPage /></Admin>} />
         <Route path="/admin/requests" element={<Admin name="Quản lý yêu cầu"><AdminRequestsPage /></Admin>} />
+        {/* TẠM ẨN: Quản lý tính năng
         <Route path="/admin/features" element={<Admin name="Quản lý tính năng"><AdminFeaturesPage /></Admin>} />
+        */}
         <Route
           path="/admin/announcements"
           element={<Admin name="Gửi thông báo"><AnnouncementPage /></Admin>}

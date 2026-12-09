@@ -30,8 +30,11 @@ describe('mã câu hỏi', () => {
 
   it('mã bị sửa một ký tự thì bị từ chối', () => {
     const token = encodeQuestionToken(PAYLOAD);
-    const last = token.at(-1) === 'A' ? 'B' : 'A';
-    expect(() => decodeQuestionToken(`${token.slice(0, -1)}${last}`, 7)).toThrow();
+    // Sửa ký tự Ở GIỮA, không sửa ký tự cuối: ký tự base64url cuối có thể chỉ mang các bit
+    // đệm bị bỏ khi giải mã — đổi nó không đổi byte nào và test đỏ ngẫu nhiên.
+    const mid = Math.floor(token.length / 2);
+    const swapped = token[mid] === 'A' ? 'B' : 'A';
+    expect(() => decodeQuestionToken(`${token.slice(0, mid)}${swapped}${token.slice(mid + 1)}`, 7)).toThrow();
   });
 
   it('chuỗi rác bị từ chối', () => {

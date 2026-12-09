@@ -24,6 +24,7 @@ Các feature FE còn lại (habits, goals, admin) đã có sẵn API backend và
 - Dùng xu mua vật phẩm trang trí trong cửa hàng (`/shop`), xem số dư và lịch sử thu chi trong ví (`/wallet`), giữ vật phẩm đã thích và đã mua trong kho (`/inventory`) rồi chọn một vật phẩm mỗi loại để hiển thị
 - Xem bảng xếp hạng theo tuần/tháng/toàn thời gian, biết mình đứng thứ mấy trong số người học
 - Lập nhóm lớp, đăng bài nội bộ, nhắc nhau bằng `@`, dùng chung kho tài liệu của nhóm và học các bộ thẻ trưởng nhóm chia sẻ
+- Hỏi **Trợ lý AI** (`/assistant` và khung chat nổi): giải đáp tiếng Anh, hướng dẫn dùng app, phân tích tiến độ thật của chính mình
 - Nhận thông báo nhắc nhở học hàng ngày (theo giờ local, timezone riêng mỗi user), cảnh báo chuỗi sắp đứt, chúc mừng đạt mục tiêu — xem trong chuông thông báo và trang `/notifications`
 
 ### Thư viện, Học và Ôn tập (module `library` + `study`)
@@ -54,11 +55,50 @@ trước khi sửa. Thay cho module `lessons` (gỡ 12/09/2026) và màn `/flash
 - **Kiểm duyệt như nhóm lớp:** người học báo cáo bộ công khai, quản trị viên chặn (bắt buộc
   lý do) hoặc bỏ qua ở `/admin/study-sets`. Không có xoá bộ thẻ phía quản trị. Bộ "Hệ
   thống" không nhận báo cáo và không bị chặn. Chống báo cáo trùng bằng unique `pendingKey`.
+- **Mỗi bộ trong danh sách mang `previewWords` (3 từ đầu) và `learnedCount`** (số thẻ người xem
+  đã có lịch ôn) để vẽ ảnh xem trước và nhãn tiến độ trên thẻ. `learnedCount` đếm bằng MỘT
+  `groupBy` cho cả trang (`learnedCountBySet`), không truy vấn theo từng bộ. Bộ lọc
+  `progress` (`NEW`/`LEARNING`/`DONE`) của tab Khám phá chạy ở BE, tab Của tôi lọc tại chỗ —
+  cả hai cùng nghĩa "đã học = có dòng `user_vocab_progress`". Thẻ hiện ba mức Chưa học /
+  Đang học / Đã học bằng nhãn một dòng (`whitespace-nowrap`), số thẻ đã học nằm trong `title`.
+- **Ảnh bìa bộ thẻ** (`study_set_covers`, blob riêng như `user_avatars`) do TÁC GIẢ tải lên:
+  chủ bộ ở `/library/sets/:id/cover`, quản trị viên với bộ "Hệ thống" ở
+  `/admin/topics/:id/cover` (ghi nhật ký, chỉ ghi "có ảnh/không có ảnh"). Logic chung ở
+  `library/library.cover.ts`. **Endpoint đọc ảnh CẦN token**, khác ảnh vật phẩm cửa hàng: bộ
+  riêng tư cũng có ảnh bìa, mở công khai là ai đoán id cũng xem được. Vì vậy FE tải bằng
+  `useAuthedImageSrc` (Blob → object URL), không gắn `coverUrl` thẳng vào `<img>`.
+  Lưu **một ảnh gốc** (FE thu nhỏ cạnh dài ≤ 1280px, BE kiểm bằng `parseStudySetCoverDataUrl`,
+  500KB, không SVG) cùng **hai vùng cắt độc lập** `detail_crop` (màn chi tiết, khung 3:1) và
+  `card_crop` (thẻ ở danh sách, khung 5:2), tính theo % ảnh gốc và vẽ bằng CSS (`CoverImage`).
+  Không lưu ảnh đã cắt — như vậy thì không chỉnh lại vùng cắt được. Tỉ lệ khung nằm ở
+  `STUDY_SET_COVER_ASPECT` (shared) và `COVER_FRAME_CLASS` (FE); đổi một bên phải đổi bên kia.
+  `res.send` blob phải bọc `Buffer.from`: Prisma 6 trả `Uint8Array` và Express gửi nó thành JSON.
 - Cờ tính năng giữ khoá cũ để không mất trạng thái đã lưu: `VOCABULARY` = Thư viện,
   `FLASHCARDS` = Ôn tập, thêm `LEARN` = Học. `/study` kiểm tra cờ theo `source` trong service.
 
 `NotificationType.MISTAKES_PENDING` vẫn còn trong enum nhưng **không ai sinh ra nữa**. Giữ
 lại vì các thông báo CŨ đã gửi đang mang giá trị đó; bỏ khỏi enum là chúng không đọc được.
+
+### Trợ lý AI (module `ai`)
+
+Agent có công cụ, không phải chatbot trả lời soạn sẵn. Đặc tả và cấu hình đầy đủ ở
+**`docs/tro-ly-ai.md`** — đọc trước khi sửa. Cờ `AI_ASSISTANT` (quản trị viên bật/tắt);
+`LLM_PROVIDER=none` (mặc định) thì trợ lý trả 503 "chưa sẵn sàng", không làm sập server.
+
+Năm quyết định bắt buộc giữ:
+
+- **Danh tính chỉ đến từ access token.** Công cụ nhận `ctx.userId`; schema đối số luôn
+  `.strict()` và không có trường id người dùng nào — `tool-registry.test.ts` soi điều này
+  trên toàn bộ công cụ thật.
+- **Công cụ gọi service có sẵn** của module tương ứng (đi qua đúng lớp kiểm quyền, vd
+  `readableSetWhere`), gắn `requires` theo cờ tính năng. Không công cụ nào nhận SQL hay mã.
+- **Số liệu do backend lấy sẵn** trước khi hỏi mô hình khi câu hỏi cần tiến độ
+  (`plannedPrefetch`), và kết quả công cụ có trường `tomTat` tính sẵn — mô hình nhỏ hay tự
+  đặt ra con số.
+- **Kho tri thức là `be/knowledge/*.md`** (đã duyệt, đi theo git); bảng `ai_knowledge_chunks`
+  chỉ là chỉ mục, đồng bộ lúc khởi động. Không nạp nội dung người dùng soạn vào đó.
+- **Không ghi `ActivityLog`**, ghi nhớ dài hạn chỉ khi người học yêu cầu và xoá được ở
+  `/assistant`. Câu trả lời hiển thị bằng `MarkdownMessage` — không `dangerouslySetInnerHTML`.
 
 ### Nhóm lớp (mọi người dùng)
 
@@ -246,7 +286,7 @@ enghabit/
 Bên trong `be/src/modules/<feature>/`: `routes.ts → controller.ts → service.ts → schema.ts`.
 Bên trong `fe/src/features/<feature>/`: `components/`, `hooks/`, `api.ts`, `types.ts`.
 
-Tên feature/module phải **giống hệt nhau giữa `fe` và `be`** (`auth`, `goals`, `habits`, `todos`, `library`, `study`, `statistics`, `notifications`, `rewards`, `shop`, `leaderboard`, `feature-flags`, `admin`) — không đổi tên tuỳ tiện giữa hai phía.
+Tên feature/module phải **giống hệt nhau giữa `fe` và `be`** (`auth`, `goals`, `habits`, `todos`, `library`, `study`, `statistics`, `notifications`, `rewards`, `shop`, `leaderboard`, `feature-flags`, `ai`, `admin`) — không đổi tên tuỳ tiện giữa hai phía.
 
 **Hai quy ước bắt buộc khi scaffold:**
 
@@ -526,9 +566,39 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
 - **`--brand` (`#6090CF`) chỉ đạt 3.29:1 trên nền trắng** — không dùng làm chữ. Link trong thẻ dùng
   `--brand-strong`, link trên nền hệ thống dùng `--on-page-link`. Đây đã là bậc sáng nhất còn đạt
   3:1 để làm nền nút; pastel nhạt hơn sẽ khiến nút chìm vào thẻ.
-- **Panel đăng nhập luôn sáng ở cả hai chế độ**, nên chữ trên đó dùng `--on-brand` (tối ở cả hai
-  chế độ), tuyệt đối không dùng `--ink` — token này lật theo chế độ và sẽ thành chữ sáng trên nền
-  sáng (1.47:1).
+- **Panel đăng nhập luôn sáng ở cả hai chế độ**, nên chữ trên đó dùng `--on-accent` (tối ở mọi
+  theme, mọi chế độ), tuyệt đối không dùng `--ink` — token này lật theo chế độ và sẽ thành chữ
+  sáng trên nền sáng (1.47:1).
+
+### Nút và chữ trên nền đặc
+
+Mỗi theme đổi GIÁ TRỊ token, nên chữ trên nền đặc phải dùng token đi cặp với nền đó — token
+đi cặp đổi cùng nhịp với nền ở mọi theme và đã được đo trong `check-contrast.mjs`. Ghép lệch
+(vd `bg-brand text-content`) vẫn đọc được ở theme đang mở lúc viết code, rồi thành chữ sáng
+trên nền sáng ở theme khác.
+
+| Nền đặc | Chữ bắt buộc | Ghi chú |
+|---|---|---|
+| `bg-brand`, `bg-brand-hover` | `text-on-brand` | Theme tự chọn sáng/tối: Neo Brutal sáng là chữ TRẮNG |
+| `bg-accent`, `bg-rank-silver`, `bg-rank-bronze`, `bg-brand-vivid` | `text-on-accent` | Luôn tối — nền vàng/kim loại/panel sáng ở mọi theme |
+| `bg-success`, `bg-danger`, `bg-brand-strong`, `bg-accent-ink` | `text-on-fill` | |
+| `bg-content`, `bg-ink` (nền đảo màu) | `text-surface` | |
+| `bg-*-soft`, `bg-surface`, `bg-sunken` | chữ thường (`content*`, `brand-strong`, `success`…) | |
+
+Bốn quy tắc khi làm nút hay giao diện mới:
+
+- **Không dùng màu Tailwind cố định** (`text-white`, `bg-blue-500`…) trên nền màu. Lớp phủ tối
+  `bg-black/50` sau hộp thoại là ngoại lệ duy nhất.
+- **`--on-brand` và `--on-accent` là HAI token.** Đừng gộp lại: gộp là ép mọi theme dùng nút màu
+  sáng, vì chữ trên nền vàng phải tối.
+- **`--brand-hover` đi theo hướng giữ `--on-brand` đạt 4.5:1**: chữ tối thì nền sáng lên khi rê
+  chuột, chữ trắng thì nền ĐẬM xuống (Neo Brutal sáng). Không có một chiều cố định.
+- **Ưu tiên `<Button>`.** Nút tự viết tay có nền đặc phải mang class `ui-button` (móc để theme đổi
+  dáng nút, vd viền và bóng khối của Neo Brutal) — thiếu móc là nút đó lệch dáng với cả app.
+
+`pnpm --filter @enghabit/fe check:colors` soát cả bảng trên lẫn móc `ui-button`
+(`fe/scripts/check-fill-text.mjs`), rồi chạy bảng tương phản. Thêm theme mới thì phải khai đủ
+`--on-brand`, `--on-accent`, `--on-fill` trong khối token của nó.
 - Thang màu biểu đồ (`--series-*`) và thang lịch hoạt động là hai bộ riêng, đã qua kiểm tra
   phân biệt cho người mù màu và tính đơn điệu độ sáng. Không hoán đổi thứ tự.
 - **Tên hệ thống hiển thị là `ENG//HABIT`**, luôn dùng qua component `Wordmark`, không tự chèn thẻ
@@ -546,9 +616,9 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
 
 ### Giao diện (theme) và Theme Studio
 
-Năm theme — Chibi Pastel (mặc định), Chibi Bento, Chibi Glass, Chibi Dark, Cổ điển — chọn ở
-`/profile/theme-studio`, lưu localStorage (`enghabit-skin` + `enghabit-theme` cho sáng/tối).
-Năm quy tắc bắt buộc giữ:
+Bảy theme — **Quán cà phê** (mặc định), Neo Brutal, Chibi Pastel, Chibi Bento, Chibi Glass,
+Chibi Dark, Cổ điển — chọn ở `/profile/theme-studio`, lưu localStorage (`enghabit-skin` + `enghabit-theme`
+cho sáng/tối). Năm quy tắc bắt buộc giữ:
 
 - **Component KHÔNG rẽ nhánh theo tên theme.** `ThemeProvider` (`fe/src/shared/theme/`) đặt
   ba thuộc tính `data-theme`/`data-palette`/`data-skin` lên `<html>`; mọi khác biệt (màu, font,
@@ -558,14 +628,38 @@ Năm quy tắc bắt buộc giữ:
   cách đặt ba thuộc tính lên một `div` mà không đụng theme đã lưu. Đừng viết lại token theo
   kiểu `:root[data-theme=…]`, và khối token Chibi giữ specificity (0,2,0) để thắng khối
   `@media` chế độ tối của theme Cổ điển.
-- **Thêm theme = một dòng ở `THEMES` + một khối token + chạy `check-contrast.mjs`** (đo sáu
-  cột: Cổ điển, Chibi, Glass × sáng/tối). Không sửa component nào.
+- **Thêm theme = một dòng ở `THEMES` + một khối token + chạy `check-contrast.mjs`** (đo mười
+  hai cột: Cổ điển, Chibi, Glass, Quán cà phê, Neo Brutal × sáng/tối, cộng hai thanh bên tối
+  là quầy gỗ và Phthalo). Không sửa component nào. Theme đổi DÁNG control (viền, bóng) thì bám
+  vào móc trung tính `ui-button`/`ui-control`/`ui-badge`/`shadow-card`/`app-sidebar`, không
+  thêm prop theo theme cho component.
 - **Không đặt `backdrop-filter` hay `transform` còn sót lại lên vùng có thể chứa hộp thoại.**
   Hộp thoại render tại chỗ (không portal); tổ tiên có filter/transform sẽ nhốt nó trong khung.
   Vì vậy Glass không làm nhoè thẻ, `page-in` không giữ trạng thái cuối, và `.ui-lift` bỏ nhấc
   thẻ khi bên trong có `[role='dialog']`.
 - **Lớp nổi đè lên nội dung (menu thả xuống, hộp thoại, toast) dùng `bg-surface surface-solid`**
   để luôn đặc trong theme Glass — trong mờ ở đó là chữ hai lớp chồng lên nhau.
+
+**Theme Quán cà phê** (`palette`/`skin` = `cafe`) có ba thứ các theme khác không có:
+
+- **Thanh bên là quầy gỗ, tối ở cả hai chế độ.** Token "trên nền hệ thống" được ghi đè ngay
+  trên phần tử `.app-sidebar`, nên mọi `text-on-page*` bên trong tự đổi bậc. KHÔNG ghi đè
+  `--brand-soft`/`--brand-strong` ở đó: hộp chọn ngôn ngữ/giao diện mở trong ngăn kéo và vẽ
+  `text-brand-strong` trên nền sáng.
+- **Hình nền là SVG tự vẽ** trong `fe/public/cafe/` (vân gỗ, hạt nhiễu, hoạ tiết giấy dán
+  tường) — không tải ảnh từ trang ngoài, cùng lý do với ảnh linh vật cửa hàng.
+- **Cảnh nền động `AmbientScene`** (bụi sáng, đèn treo, tách cà phê bốc khói) luôn được vẽ
+  trong `AppLayout` nhưng `display: none` trừ khi skin bật nó trong CSS. Nó `fixed` +
+  `z-index: -1` và là anh em của nội dung, không bao giờ là tổ tiên — transform của nó
+  không nhốt được hộp thoại. Giảm chuyển động thì bụi và khói biến mất, đèn và tách đứng yên.
+
+**Theme Neo Brutal** (`brutal`): ba màu xanh Periwinkle `#7997E6`, Atlantis `#206ABC`,
+Phthalo Blue `#0E155E` (vai trò từng màu ghi ở `docs/color-rules.md`), vàng `#FFD23F` là điểm
+nhấn bổ sắc duy nhất. Viền `--edge` dày 2px và bóng khối lệch 4px chỉ áp lên thẻ
+(`shadow-card`) và control; đường kẻ bên trong thẻ vẫn là `--line` mảnh. Thanh bên Phthalo tối
+ở cả hai chế độ, tách khỏi mép màn hình thành khối bo góc từ `lg`. Đây là theme duy nhất có
+chữ TRẮNG trên nút chính (chế độ sáng) — nên `--brand-hover` đậm xuống thay vì sáng lên.
+Periwinkle không bao giờ làm chữ hay nền cho chữ trắng (2.84:1 trên trắng).
 
 Linh vật `ChibiMascot` (bảy biểu cảm) là nhân vật của ứng dụng, KHÁC linh vật mua ở Cửa hàng
 (`EquippedMascot`). Biểu cảm phải nói đúng sự thật: ăn mừng chỉ khi kết quả tốt, không chọn
@@ -588,9 +682,11 @@ ngay lúc code — màn hình vẫn chạy, chỉ sai lệch dần so với ph�
 4. **Nhãn thống nhất**: tên màn hình ở `Sidebar`, ở `TRAILS` và ở `name` của route phải
    **giống hệt nhau** — một màn hình chỉ có một tên, và chỉ cần một khoá dịch.
 5. **Màu**: chữ trong thẻ dùng `content*`, chữ trên nền hệ thống dùng `on-page*`
-   (xem `docs/color-rules.md`).
-6. **Chạy kiểm tra**: `pnpm --filter @enghabit/fe check:i18n` và `pnpm --filter @enghabit/fe typecheck`.
-   CI cũng chạy đúng hai lệnh này nên thiếu bản dịch là build đỏ.
+   (xem `docs/color-rules.md`). **Chữ trên nền đặc (nút, huy hiệu, băng) dùng ĐÚNG token đi
+   cặp với nền** — bảng ở mục "Nút và chữ trên nền đặc" bên dưới.
+6. **Chạy kiểm tra**: `pnpm --filter @enghabit/fe check:i18n`, `pnpm --filter @enghabit/fe check:colors`
+   và `pnpm --filter @enghabit/fe typecheck`. CI chạy cả ba nên thiếu bản dịch hay ghép lệch
+   màu là build đỏ.
 
 - Tạo tính năng mới luôn tạo đủ cặp `be/src/modules/<feature>` và `fe/src/features/<feature>` theo đúng khuôn mẫu đã có sẵn — không tự sáng tạo cấu trúc riêng cho 1 feature.
 - Mọi hành động học tập của user phải ghi vào `ActivityLog`; streak/thống kê không được tính từ nguồn khác.
@@ -639,7 +735,7 @@ ngay lúc code — màn hình vẫn chạy, chỉ sai lệch dần so với ph�
 - Query param kiểu boolean **không dùng `z.coerce.boolean()`**: query string luôn là chuỗi và `Boolean('false') === true`, nên bộ lọc sẽ luôn bật. Dùng `z.preprocess` so khớp `'true'`/`'1'` (xem `notificationQuerySchema`).
 - Mọi route `/admin/*` bắt buộc đi qua role-guard middleware.
 - **Và ngược lại: module học tập chặn `requireRole(UserRole.USER)` ngay ở tầng router** —
-  `rewards`, `shop`, `library`, `study`, `habits`, `goals`, `todos`, `statistics`, cùng
+  `rewards`, `shop`, `library`, `study`, `habits`, `goals`, `todos`, `statistics`, `ai`, cùng
   `/notifications/settings`. Ngoại lệ trong `shop`: đường ảnh vật phẩm cố ý công khai,
   vì thẻ `<img>` không gửi được token (xem mục Cửa hàng). Ẩn trên giao diện là chưa đủ: token admin gọi thẳng API vẫn
   điểm danh lấy xu hay ghi `ActivityLog` được. `/topics` giờ ngược lại — chỉ quản trị viên
@@ -710,12 +806,14 @@ Chạy từ thư mục gốc:
 | `pnpm test` | Test toàn workspace |
 | `pnpm --filter @enghabit/shared test` | Chỉ test `shared` (streak, SM-2) |
 | `pnpm --filter @enghabit/be typecheck` | Typecheck backend |
+| `pnpm --filter @enghabit/fe check:colors` | **Soát chữ trên nền đặc dùng đúng token đi cặp** + bảng tương phản của mọi theme — chạy sau mỗi lần thêm nút/huy hiệu hoặc đổi màu (CI cũng chạy) |
 | `pnpm --filter @enghabit/fe check:i18n` | **Soát câu chưa có bản dịch tiếng Anh** — chạy sau mỗi lần thêm chữ mới lên giao diện (CI cũng chạy lệnh này) |
 | `pnpm db:migrate` | `prisma migrate dev` — tạo & áp migration |
 | `pnpm db:seed` | Nạp dữ liệu mẫu (idempotent) |
 | `pnpm --filter @enghabit/be db:seed-shop` | Nạp danh mục cửa hàng (20 linh vật) vào DB đang trỏ tới. Thường KHÔNG phải chạy tay: `startCommand` của Render đã chạy nó mỗi lần khởi động |
 | `pnpm db:studio` | Prisma Studio xem/sửa dữ liệu |
 | `pnpm --filter @enghabit/be db:generate` | Generate lại Prisma Client sau khi sửa schema |
+| `pnpm --filter @enghabit/be db:ai-index` | Đồng bộ kho tri thức của Trợ lý AI (`be/knowledge/`) vào bảng chỉ mục. Server cũng tự chạy lúc khởi động |
 | `pnpm --filter @enghabit/be db:recompute-streak` | **Tính lại streak từ ActivityLog** khi số liệu sai (thêm `-- <userId>` để chạy cho 1 user) |
 
 Chạy một test cụ thể: `pnpm --filter @enghabit/shared exec vitest run src/streak/streak.test.ts`

@@ -46,3 +46,15 @@ export class ConflictError extends AppError {
     super(409, message, 'CONFLICT');
   }
 }
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = 'Bạn thao tác quá nhanh, hãy thử lại sau ít phút') {
+    super(429, message, 'TOO_MANY_REQUESTS');
+  }
+}
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message = 'Dịch vụ tạm thời không sẵn sàng', code = 'SERVICE_UNAVAILABLE') {
+    super(503, message, code);
+  }
+}

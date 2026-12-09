@@ -6,8 +6,8 @@
  * bằng ba thuộc tính đặt trên một phần tử (thường là `<html>`):
  *
  *   data-theme   = light | dark      — chế độ sáng/tối đã quyết xong
- *   data-palette = classic | chibi   — bảng màu, font, độ bo góc
- *   data-skin    = pastel | bento | glass | dark — nét riêng của từng theme
+ *   data-palette = classic | chibi | cafe | brutal — bảng màu, font, độ bo góc
+ *   data-skin    = pastel | bento | glass | dark | cafe | brutal — nét riêng của từng theme
  *
  * Bộ giá trị cho từng tổ hợp nằm trong `fe/src/index.css`. Vì selector là thuộc tính
  * chứ không phải `:root`, đặt ba thuộc tính này lên MỘT `div` là cả nhánh bên trong
@@ -17,7 +17,7 @@
  * `node fe/scripts/check-contrast.mjs`. Không component nào phải sửa.
  */
 
-export type ThemeId = 'chibi-pastel' | 'chibi-bento' | 'chibi-glass' | 'chibi-dark' | 'classic';
+export type ThemeId = 'cafe' | 'brutal' | 'chibi-pastel' | 'chibi-bento' | 'chibi-glass' | 'chibi-dark' | 'classic';
 
 /** Lựa chọn sáng/tối của người dùng. `system` = theo hệ điều hành. */
 export type ModeChoice = 'light' | 'dark' | 'system';
@@ -29,8 +29,8 @@ export interface ThemeDefinition {
   /** Tên hiển thị — câu gốc tiếng Việt, dịch ở chỗ hiển thị bằng `t()`. */
   name: string;
   description: string;
-  palette: 'classic' | 'chibi';
-  skin?: 'pastel' | 'bento' | 'glass' | 'dark';
+  palette: 'classic' | 'chibi' | 'cafe' | 'brutal';
+  skin?: 'pastel' | 'bento' | 'glass' | 'dark' | 'cafe' | 'brutal';
   /**
    * Theme ép một chế độ cố định. Bỏ trống nghĩa là theme theo lựa chọn sáng/tối của
    * người dùng (Pastel, Bento, Glass đều có bản tối dùng bảng màu Chibi Dark).
@@ -38,9 +38,23 @@ export interface ThemeDefinition {
   forcedMode?: ResolvedMode;
 }
 
-export const DEFAULT_THEME: ThemeId = 'chibi-pastel';
+export const DEFAULT_THEME: ThemeId = 'cafe';
 
 export const THEMES: readonly ThemeDefinition[] = [
+  {
+    id: 'cafe',
+    name: 'Quán cà phê',
+    description: 'Nâu espresso, caramel và đồng thau. Quầy gỗ, đèn treo ấm và tách cà phê còn bốc khói.',
+    palette: 'cafe',
+    skin: 'cafe',
+  },
+  {
+    id: 'brutal',
+    name: 'Neo Brutal',
+    description: 'Viền đậm, bóng đổ khối, ba sắc xanh Periwinkle, Atlantis, Phthalo điểm vàng tươi. Thanh bên xanh Phthalo, chữ tiêu đề dày.',
+    palette: 'brutal',
+    skin: 'brutal',
+  },
   {
     id: 'chibi-pastel',
     name: 'Chibi Pastel',

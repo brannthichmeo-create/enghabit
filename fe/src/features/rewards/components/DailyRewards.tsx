@@ -80,7 +80,7 @@ function CheckInRow({ claimed, reward }: { claimed: boolean; reward: number }): 
               })
             }
             disabled={checkIn.isPending}
-            className="rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-ink transition-colors hover:brightness-95 disabled:opacity-60"
+            className="ui-button rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-ink transition-colors hover:brightness-95 disabled:opacity-60"
           >
             {t('Nhận xu')}
           </button>

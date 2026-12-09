@@ -53,7 +53,8 @@ const SANG = {
   brandStrong: '#1E4E8C',
   brandSoft: '#E8F1FC',
   brandVivid: '#A8C9EC',
-  onBrand: '#0F1B2E',       // chữ trên nền thương hiệu — tối ở cả hai chế độ
+  onBrand: '#0F1B2E',
+  onAccent: '#0F1B2E',       // chữ trên nền thương hiệu — tối ở cả hai chế độ
 
   accent: '#EAB22D',
   accentInk: '#7D5900',
@@ -105,6 +106,7 @@ const TOI = {
   brandSoft: '#1C2A3D',
   brandVivid: '#A8C9EC',
   onBrand: '#0F1B2E',
+  onAccent: '#0F1B2E',
 
   accent: '#EAB22D',
   accentInk: '#E8C16A',
@@ -160,6 +162,7 @@ const CHIBI_SANG = {
   brandVivid: '#C9B8FD',
   brandHover: '#A78BFA',
   onBrand: '#1E1B3A',
+  onAccent: '#1E1B3A',
 
   accent: '#F5B83D',
   accentInk: '#8A5A00',
@@ -208,6 +211,7 @@ const CHIBI_TOI = {
   brandVivid: '#C9B8FD',
   brandHover: '#CBBCFC',
   onBrand: '#1E1B3A',
+  onAccent: '#1E1B3A',
 
   accent: '#F5B83D',
   accentInk: '#F7CF7A',
@@ -257,6 +261,244 @@ const GLASS_TOI = {
   surface: blend('#211E3B', glassPageToi, 0.62),
 };
 
+// ---------------------------------------------------------------------------
+// Bảng màu Quán cà phê — khớp khối [data-palette='cafe'][data-theme=…] và
+// [data-skin='cafe'] .app-sidebar trong fe/src/index.css.
+//
+// Nền hệ thống chuyển sắc (quầng đèn + dải dọc): đo ở điểm khó đọc nhất — điểm TỐI nhất
+// của bản sáng (cuối dải dọc), điểm SÁNG nhất của bản tối (dưới quầng đèn).
+// ---------------------------------------------------------------------------
+
+const CAFE_SANG = {
+  page: '#E2D0B8',          // điểm tối nhất của nền latte (thân là #E8D9C4)
+  surface: '#FFFBF5',       // bọt sữa
+  surfaceRaised: '#FFFBF5',
+  sunken: '#F5ECDF',
+  hover: '#DCC8AE',
+  line: '#ECDFCD',
+  lineStrong: '#D4BEA3',
+  lineControl: '#917461',
+  lineOnPage: '#D6C1A6',
+
+  text: '#2B1A12',          // espresso
+  textSoft: '#5A4032',
+  textMuted: '#75594A',
+
+  onPage: '#2B1A12',
+  onPageSoft: '#4E3628',
+  onPageMuted: '#664A3A',
+  onPageLink: '#7A3A10',
+
+  brand: '#B9824C',         // caramel
+  brandStrong: '#6E4420',   // quế
+  brandSoft: '#F3E6D6',
+  brandVivid: '#E2C29A',
+  brandHover: '#C99560',
+  onBrand: '#241309',
+  onAccent: '#241309',
+
+  accent: '#C9973A',        // đồng thau
+  accentInk: '#7A5510',
+  accentSoft: '#F7ECD6',
+
+  success: '#3F6B3B',
+  successSoft: '#E9F1E4',
+  danger: '#A3392A',
+  dangerSoft: '#FAEAE5',
+  onFill: '#FFFFFF',
+
+  rankSilver: '#A5AFBB',
+  rankSilverSoft: '#EFE5D8',
+  rankBronze: '#BF7A3A',
+  rankBronzeSoft: '#F6E4DA',
+
+  blushSoft: '#F6E4DA',
+  skySoft: '#EFE5D8',
+
+  cal: ['#EFE4D6', '#E2C9A6', '#C99B68', '#A0693A', '#6B3F1E'],
+};
+
+const CAFE_TOI = {
+  page: '#3F2A1B',          // điểm sáng nhất, dưới quầng đèn (thân là #1B120D)
+  surface: '#2A1D16',       // mocha
+  surfaceRaised: '#33241B',
+  sunken: '#221711',
+  hover: '#3F2A1B',
+  line: '#3D2C21',
+  lineStrong: '#56402F',
+  lineControl: '#9C8170',
+  lineOnPage: '#3A291E',
+
+  text: '#F3E7D7',
+  textSoft: '#D2BCA5',
+  textMuted: '#B39A83',
+
+  onPage: '#F3E7D7',
+  onPageSoft: '#D2BCA5',
+  onPageMuted: '#B39A83',
+  onPageLink: '#E8B985',
+
+  brand: '#D9A066',
+  brandStrong: '#ECC594',
+  brandSoft: '#3A2919',
+  brandVivid: '#E2C29A',
+  brandHover: '#E6B27E',
+  onBrand: '#24160E',
+  onAccent: '#24160E',
+
+  accent: '#D9A84A',
+  accentInk: '#E8C47A',
+  accentSoft: '#3A2D14',
+
+  success: '#8DBF85',
+  successSoft: '#1F2B1C',
+  danger: '#E8897A',
+  dangerSoft: '#3A1E19',
+  onFill: '#1B120D',
+
+  rankSilver: '#C4CCD5',
+  rankSilverSoft: '#2B2A30',
+  rankBronze: '#BF7A3A',
+  rankBronzeSoft: '#352A22',
+
+  blushSoft: '#3A231F',
+  skySoft: '#2E2A22',
+
+  cal: ['#241913', '#3E2A1C', '#6A4426', '#A86B38', '#E0A262'],
+};
+
+/*
+ * Quầy gỗ: thanh bên của theme Quán cà phê, tối ở cả hai chế độ. Chỉ các cặp "trên nền
+ * hệ thống" có nghĩa với cột này — các cặp trong thẻ lặp lại số của Café S. Nền đo ở
+ * bản SÁNG hơn của gỗ (#2A1B13, chế độ sáng) vì chữ trên đó là chữ sáng.
+ */
+const QUAY_GO = {
+  ...CAFE_SANG,
+  page: '#2A1B13',
+  hover: '#3D2A1E',
+  lineOnPage: '#4A3427',
+  onPage: '#F3E7D7',
+  onPageSoft: '#DCC6AF',
+  onPageMuted: '#B89E87',
+  onPageLink: '#E8C08E',
+};
+
+// ---------------------------------------------------------------------------
+// Bảng màu Neo Brutal (Periwinkle #7997E6, Atlantis #206ABC, Phthalo #0E155E) — khớp
+// khối [data-palette='brutal'][data-theme=…] và [data-skin='brutal'] .app-sidebar trong
+// fe/src/index.css. Nền phẳng, không chuyển sắc.
+// ---------------------------------------------------------------------------
+
+const BRUTAL_SANG = {
+  page: '#EEF1FC',
+  surface: '#FFFFFF',
+  surfaceRaised: '#FFFFFF',
+  sunken: '#F3F5FD',
+  hover: '#DDE3F8',
+  line: '#DCE2F5',
+  lineStrong: '#0E155E',
+  lineControl: '#5A6595',
+  lineOnPage: '#C9D2F0',
+
+  text: '#0E155E',          // Phthalo
+  textSoft: '#353D7A',
+  textMuted: '#555D8E',
+
+  onPage: '#0E155E',
+  onPageSoft: '#353D7A',
+  onPageMuted: '#515A8B',
+  onPageLink: '#185A9E',
+
+  brand: '#206ABC',         // Atlantis — đủ đậm cho chữ TRẮNG
+  brandStrong: '#185A9E',
+  brandSoft: '#E1E9FA',
+  brandVivid: '#7997E6',    // Periwinkle — chỉ làm nền cho chữ Phthalo
+  brandHover: '#1A5AA3',    // ĐẬM xuống khi rê chuột, vì chữ trên nút là chữ trắng
+  onBrand: '#FFFFFF',
+  onAccent: '#0E155E',
+
+  accent: '#FFD23F',
+  accentInk: '#7A5800',
+  accentSoft: '#FFF3C4',
+
+  success: '#1E7A45',
+  successSoft: '#E2F4E8',
+  danger: '#C0392B',
+  dangerSoft: '#FDE9E6',
+  onFill: '#FFFFFF',
+
+  rankSilver: '#A5AFBB',
+  rankSilverSoft: '#EEF1F6',
+  rankBronze: '#BF7A3A',
+  rankBronzeSoft: '#F8EBDD',
+
+  blushSoft: '#FFE8EF',
+  skySoft: '#E6EBFB',
+
+  cal: ['#E6EBFB', '#C3D0F5', '#7997E6', '#206ABC', '#0E155E'],
+};
+
+const BRUTAL_TOI = {
+  page: '#090D33',
+  surface: '#121947',
+  surfaceRaised: '#182052',
+  sunken: '#0D1340',
+  hover: '#1A2260',
+  line: '#252E6B',
+  lineStrong: '#8FA4EC',
+  lineControl: '#8792C8',
+  lineOnPage: '#252E6B',
+
+  text: '#EDF0FC',
+  textSoft: '#C2C9EE',
+  textMuted: '#9AA3D6',
+
+  onPage: '#EDF0FC',
+  onPageSoft: '#C2C9EE',
+  onPageMuted: '#9AA3D6',
+  onPageLink: '#A9BCF3',
+
+  brand: '#7997E6',         // R17: nền tối dùng Periwinkle, nên chữ trên nút đổi sang Phthalo
+  brandStrong: '#B4C4F5',
+  brandSoft: '#1E2A6E',
+  brandVivid: '#A9BCF3',
+  brandHover: '#93ACEE',
+  onBrand: '#0E155E',
+  onAccent: '#0E155E',
+
+  accent: '#FFD23F',
+  accentInk: '#FFE07A',
+  accentSoft: '#3A3214',
+
+  success: '#7FD3A0',
+  successSoft: '#173022',
+  danger: '#F08A7E',
+  dangerSoft: '#3A1D1A',
+  onFill: '#090D33',
+
+  rankSilver: '#C4CCD5',
+  rankSilverSoft: '#2A2F3A',
+  rankBronze: '#BF7A3A',
+  rankBronzeSoft: '#352A20',
+
+  blushSoft: '#3A2230',
+  skySoft: '#1E2463',
+
+  cal: ['#141B4D', '#1E2A6E', '#206ABC', '#7997E6', '#C3D0F5'],
+};
+
+/* Thanh bên Phthalo — như cột Quầy gỗ, chỉ các hàng "trên nền hệ thống" có nghĩa. */
+const NAVY = {
+  ...BRUTAL_SANG,
+  page: '#0E155E',
+  hover: '#1F2A80',
+  lineOnPage: '#2C3890',
+  onPage: '#EEF1FC',
+  onPageSoft: '#C9D0F2',
+  onPageMuted: '#A3ADE0',
+  onPageLink: '#A9BCF3',
+};
+
 const PALETTES = [
   ['Sáng', SANG],
   ['Tối', TOI],
@@ -264,6 +506,12 @@ const PALETTES = [
   ['Chibi T', CHIBI_TOI],
   ['Glass S', GLASS_SANG],
   ['Glass T', GLASS_TOI],
+  ['Café S', CAFE_SANG],
+  ['Café T', CAFE_TOI],
+  ['Quầy gỗ', QUAY_GO],
+  ['Brutal S', BRUTAL_SANG],
+  ['Brutal T', BRUTAL_TOI],
+  ['Navy', NAVY],
 ];
 
 // ---------------------------------------------------------------------------
@@ -281,9 +529,11 @@ const PAIRS = [
   ['brand-strong / surface', 'Liên kết trong thẻ', (p) => [p.brandStrong, p.surface], 4.5],
   ['brand-strong / brand-soft', 'Chữ trên nền thương hiệu nhạt', (p) => [p.brandStrong, p.brandSoft], 4.5],
   ['on-brand / brand', 'Chữ trên nút chính', (p) => [p.onBrand, p.brand], 4.5],
-  ['on-brand / brand-vivid', 'Chữ trên panel đăng nhập', (p) => [p.onBrand, p.brandVivid], 4.5],
+  ['on-accent / brand-vivid', 'Chữ trên panel đăng nhập', (p) => [p.onAccent, p.brandVivid], 4.5],
   ['success / surface', 'Chữ trạng thái thành công', (p) => [p.success, p.surface], 4.5],
   ['danger / surface', 'Chữ trạng thái lỗi', (p) => [p.danger, p.surface], 4.5],
+  ['surface / ink', 'Chữ trong tooltip (nền đảo màu)', (p) => [p.surface, p.ink ?? p.text], 4.5],
+  ['success / success-soft', 'Huy hiệu xanh, viên đếm Thư viện', (p) => [p.success, p.successSoft], 4.5],
   ['accent-ink / surface', 'Chữ màu nhấn', (p) => [p.accentInk, p.surface], 4.5],
   ['accent-ink / accent-soft', 'Chữ nhấn trên nền nhấn nhạt', (p) => [p.accentInk, p.accentSoft], 4.5],
   ['on-fill / success', 'Chữ trên nền thành công', (p) => [p.onFill, p.success], 4.5],
@@ -304,9 +554,9 @@ const PAIRS = [
   // token mới. Trước khi có hàng này, cặp on-brand/accent CHƯA từng được đo — hoá ra
   // chỉ đạt 1.59:1 ở chế độ tối vì badge cũ dùng `--ink` (đổi theo chế độ) thay vì
   // `--on-brand` (cố định); đây là lỗi thật được phát hiện và sửa nhờ thêm hàng này.
-  ['on-brand / accent', 'Chữ trên huy hiệu hạng nhất', (p) => [p.onBrand, p.accent], 4.5],
-  ['on-brand / rank-silver', 'Chữ trên huy hiệu hạng nhì', (p) => [p.onBrand, p.rankSilver], 4.5],
-  ['on-brand / rank-bronze', 'Chữ trên huy hiệu hạng ba', (p) => [p.onBrand, p.rankBronze], 4.5],
+  ['on-accent / accent', 'Chữ trên nền vàng nhấn', (p) => [p.onAccent, p.accent], 4.5],
+  ['on-accent / rank-silver', 'Chữ trên huy hiệu hạng nhì', (p) => [p.onAccent, p.rankSilver], 4.5],
+  ['on-accent / rank-bronze', 'Chữ trên huy hiệu hạng ba', (p) => [p.onAccent, p.rankBronze], 4.5],
   ['text-muted / rank-silver-soft', 'Chữ mờ trên thẻ hạng nhì', (p) => [p.textMuted, p.rankSilverSoft], 4.5],
   ['text-muted / rank-bronze-soft', 'Chữ mờ trên thẻ hạng ba', (p) => [p.textMuted, p.rankBronzeSoft], 4.5],
 
@@ -328,7 +578,7 @@ const PAIRS = [
 let fail = 0;
 const WIDTH = 62 + PALETTES.length * 9 + 9;
 console.log('\n' + '═'.repeat(WIDTH));
-console.log('BẢNG ĐỐI CHIẾU TƯƠNG PHẢN — Cổ điển (Sáng/Tối), Chibi (S/T), Chibi Glass (S/T)');
+console.log('BẢNG ĐỐI CHIẾU TƯƠNG PHẢN — Cổ điển (Sáng/Tối), Chibi (S/T), Chibi Glass (S/T), Quán cà phê (S/T, quầy gỗ), Neo Brutal (S/T, navy)');
 console.log('═'.repeat(WIDTH));
 console.log('Cặp màu'.padEnd(30) + 'Dùng ở đâu'.padEnd(32) + PALETTES.map(([n]) => n.padStart(9)).join('') + '  Ngưỡng');
 console.log('─'.repeat(WIDTH));
@@ -346,7 +596,7 @@ for (const [name, use, pick, min] of PAIRS) {
 
 // R24 — thang lịch hoạt động phải có độ sáng biến thiên đơn điệu
 console.log('\n' + '─'.repeat(WIDTH));
-for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass'))) {
+for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass') && n !== 'Quầy gỗ' && n !== 'Navy')) {
   const l = p.cal.map(lum);
   const tang = l.every((v, i) => i === 0 || v > l[i - 1]);
   const giam = l.every((v, i) => i === 0 || v < l[i - 1]);
@@ -365,7 +615,7 @@ process.exitCode = fail === 0 ? 0 : 1;
 
 // In sẵn dạng kênh màu để dán vào index.css (R5)
 if (process.argv.includes('--css')) {
-  for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass'))) {
+  for (const [che, p] of PALETTES.filter(([n]) => !n.startsWith('Glass') && n !== 'Quầy gỗ' && n !== 'Navy')) {
     console.log(`\n/* ---- ${che} ---- */`);
     for (const [k, v] of Object.entries(p)) {
       if (k === 'cal') { p.cal.forEach((c, i) => console.log(`--cal-${i}: ${c};`)); continue; }

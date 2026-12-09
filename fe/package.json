@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "check:i18n": "node scripts/check-translations.mjs"
+    "check:i18n": "node scripts/check-translations.mjs",
+    "check:colors": "node scripts/check-fill-text.mjs && node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@enghabit/shared": "workspace:*",

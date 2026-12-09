@@ -203,7 +203,7 @@ export function ThemeThumbnail({ id, className = '' }: { id: ThemeId; className?
       aria-hidden
     >
       {/* Thanh điều hướng thu nhỏ */}
-      <div className="flex w-4 flex-col gap-1 rounded-md bg-page pt-1">
+      <div className="app-sidebar flex w-4 flex-col gap-1 rounded-md bg-page pt-1">
         <span className="mx-auto h-1.5 w-1.5 rounded-full bg-brand" />
         <span className="mx-auto h-1 w-2 rounded-full bg-line-strong" />
         <span className="mx-auto h-1 w-2 rounded-full bg-line-strong" />

@@ -9,13 +9,16 @@ import { useToast } from '../../../shared/components/Toast';
 import { VOCAB_LEVEL_LABELS } from '../../../shared/lib/labels';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { CardFormView, StudySetFormDialog } from '../../library/components/StudySetForms';
+import { SetCover } from '../../library/components/SetCover';
 import {
   useCreateVocabulary,
   useDeleteTopic,
   useDeleteVocabulary,
+  useRemoveTopicCover,
   useTopic,
   useTopicVocabulary,
   useUpdateTopic,
+  useUpdateTopicCover,
   useUpdateVocabulary,
 } from '../admin.hooks';
 import type { Topic, Vocabulary } from '../admin.api';
@@ -70,6 +73,8 @@ function Detail({
   const confirm = useConfirm();
   const updateTopic = useUpdateTopic();
   const deleteTopic = useDeleteTopic();
+  const updateCover = useUpdateTopicCover();
+  const removeCover = useRemoveTopicCover();
   const [editing, setEditing] = useState(false);
 
   const cardCount = cards?.length ?? 0;
@@ -126,6 +131,22 @@ function Detail({
           {t('Mọi người học thấy bộ này trong Thư viện. Thêm, sửa hay xoá thẻ ở đây là bên đó đổi theo ngay.')}
         </p>
       </div>
+
+      <SetCover
+        coverUrl={topic.coverUrl}
+        coverCrop={topic.coverCrop}
+        editable
+        saving={updateCover.isPending}
+        removing={removeCover.isPending}
+        onSave={async (input) => {
+          await updateCover.mutateAsync({ id: topic.id, input });
+          toast.success(t('Đã cập nhật ảnh bìa'));
+        }}
+        onRemove={async () => {
+          await removeCover.mutateAsync(topic.id);
+          toast.success(t('Đã gỡ ảnh bìa'));
+        }}
+      />
 
       <Cards topicId={topic.id} cards={cards} loading={cardsLoading} />
 

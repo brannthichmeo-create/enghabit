@@ -4,6 +4,7 @@ import { asyncHandler } from '../../common/middlewares/async-handler.js';
 import { requireAuth, requireRole } from '../../common/middlewares/auth-guard.js';
 import { BadRequestError } from '../../common/errors/app-error.js';
 import * as topicService from './topic.service.js';
+import { sendCover } from '../library/library.cover.js';
 
 /**
  * Đọc bộ thẻ "Hệ thống" cho màn Nội dung học tập của quản trị viên.
@@ -33,6 +34,14 @@ topicRoutes.get(
   '/:id/vocabulary',
   asyncHandler(async (req, res) => {
     res.json(await topicService.listVocabularyByTopic(parseId(req.params.id)));
+  }),
+);
+
+// Ảnh bìa bộ "Hệ thống". Ghi ở /admin/topics/:id/cover (module admin).
+topicRoutes.get(
+  '/:id/cover',
+  asyncHandler(async (req, res) => {
+    sendCover(res, await topicService.getTopicCover(parseId(req.params.id)));
   }),
 );
 

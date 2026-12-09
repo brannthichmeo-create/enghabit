@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+  <!-- Hoạ tiết giấy dán tường quán cà phê: hạt cà phê, tách, lá latte. Chỉ là nét mảnh rất mờ. -->
+  <g fill="none" stroke="#e8c9a4" stroke-opacity="0.045" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-28 46 52)"><ellipse cx="46" cy="52" rx="10" ry="14" /><path d="M46 38c-5 9 5 19 0 28" /></g>
+    <g transform="rotate(32 198 196)"><ellipse cx="198" cy="196" rx="10" ry="14" /><path d="M198 182c-5 9 5 19 0 28" /></g>
+    <g transform="rotate(64 214 58)"><ellipse cx="214" cy="58" rx="7" ry="10" /><path d="M214 48c-3 6 3 14 0 20" /></g>
+    <path d="M128 92h30v12a15 15 0 0 1-30 0z" />
+    <path d="M158 96h4a5 5 0 0 1 0 10h-4" />
+    <path d="M122 120h42" />
+    <path d="M136 84c-3-4 3-7 0-11M146 84c-3-4 3-7 0-11" />
+    <path d="M62 214c-12-8-13-19-5-21 4-1 5 2 5 4 0-2 1-5 5-4 8 2 7 13-5 21z" />
+    <path d="M62 193v-6" />
+    <circle cx="104" cy="182" r="1.6" /><circle cx="236" cy="128" r="1.6" /><circle cx="22" cy="140" r="1.6" />
+  </g>
+</svg>

@@ -10,7 +10,8 @@ import { useToast } from '../../../shared/components/Toast';
 import { VOCAB_LEVEL_LABELS } from '../../../shared/lib/labels';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { useFeature } from '../../feature-flags/feature-flag.hooks';
-import { useDeleteCard, useDeleteStudySet, useStudySet } from '../library.hooks';
+import { useDeleteCard, useDeleteStudySet, useRemoveSetCover, useStudySet, useUpdateSetCover } from '../library.hooks';
+import { SetCover } from './SetCover';
 import { authorLabel } from './StudySetCard';
 import { CardForm, ReportStudySetModal, StudySetFormModal } from './StudySetForms';
 
@@ -61,6 +62,8 @@ function Detail({ set }: { set: StudySetDetail }): JSX.Element {
   const learnEnabled = useFeature(FeatureKey.LEARN);
   const reviewEnabled = useFeature(FeatureKey.FLASHCARDS);
   const deleteSet = useDeleteStudySet();
+  const updateCover = useUpdateSetCover();
+  const removeCover = useRemoveSetCover();
 
   const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -128,6 +131,22 @@ function Detail({ set }: { set: StudySetDetail }): JSX.Element {
           {set.isOwner && <Badge tone={isPublic ? 'green' : 'slate'}>{isPublic ? t('Công khai') : t('Riêng tư')}</Badge>}
         </div>
       </div>
+
+      <SetCover
+        coverUrl={set.coverUrl}
+        coverCrop={set.coverCrop}
+        editable={set.isOwner}
+        saving={updateCover.isPending}
+        removing={removeCover.isPending}
+        onSave={async (input) => {
+          await updateCover.mutateAsync({ setId: set.id, input });
+          toast.success(t('Đã cập nhật ảnh bìa'));
+        }}
+        onRemove={async () => {
+          await removeCover.mutateAsync(set.id);
+          toast.success(t('Đã gỡ ảnh bìa'));
+        }}
+      />
 
       {set.block && (
         <Card className="border-danger/40">

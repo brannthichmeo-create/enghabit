@@ -6,6 +6,7 @@ import {
   importStudySetSchema,
   reportStudySetSchema,
   studySetCardSchema,
+  studySetCoverSchema,
   studySetSearchSchema,
   updateStudySetCardSchema,
   updateStudySetSchema,
@@ -30,6 +31,11 @@ libraryRoutes.post('/sets', validateBody(createStudySetSchema), asyncHandler(con
 libraryRoutes.post('/sets/import', validateBody(importStudySetSchema), asyncHandler(controller.importSet));
 libraryRoutes.patch('/sets/:id', validateBody(updateStudySetSchema), asyncHandler(controller.update));
 libraryRoutes.delete('/sets/:id', asyncHandler(controller.remove));
+
+// Ảnh bìa: đọc theo quyền đọc bộ thẻ, ghi chỉ chủ bộ thẻ (kiểm trong service).
+libraryRoutes.get('/sets/:id/cover', asyncHandler(controller.getCover));
+libraryRoutes.put('/sets/:id/cover', validateBody(studySetCoverSchema), asyncHandler(controller.updateCover));
+libraryRoutes.delete('/sets/:id/cover', asyncHandler(controller.removeCover));
 
 libraryRoutes.post('/sets/:id/cards', validateBody(studySetCardSchema), asyncHandler(controller.addCard));
 libraryRoutes.post(

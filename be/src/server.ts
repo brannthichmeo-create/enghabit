@@ -5,6 +5,7 @@ import { assertDatabaseConnection, disconnectPrisma } from './lib/prisma.js';
 import { startReminderJob } from './jobs/reminder.job.js';
 import { startStreakFreezeJob } from './jobs/streak-freeze.job.js';
 import { ensurePublicIds } from './modules/friends/friends.service.js';
+import { syncKnowledge } from './modules/ai/rag/knowledge.service.js';
 
 async function main(): Promise<void> {
   // Kiểm tra DB trước khi mở cổng — fail sớm với thông báo rõ ràng.
@@ -16,6 +17,15 @@ async function main(): Promise<void> {
   const server = app.listen(env.PORT, () => {
     logger.info(`API đang chạy tại http://localhost:${env.PORT} (${env.NODE_ENV})`);
   });
+
+  /*
+    Đồng bộ kho tri thức của trợ lý AI SAU khi đã mở cổng và không chờ: lỗi ở đây (tệp
+    hỏng, mô hình embedding chưa chạy) chỉ làm trợ lý thiếu tài liệu, không được làm cả
+    API ngừng phục vụ — cùng lý do với cờ --soft của seed-shop.
+  */
+  void syncKnowledge()
+    .then((r) => logger.info(r, '[ai] Đã đồng bộ kho tri thức'))
+    .catch((error: unknown) => logger.warn({ err: (error as Error).message }, '[ai] Không đồng bộ được kho tri thức'));
 
   if (env.ENABLE_REMINDER_JOB) startReminderJob();
 

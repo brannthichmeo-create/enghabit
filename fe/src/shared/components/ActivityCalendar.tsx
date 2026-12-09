@@ -117,7 +117,7 @@ export function ActivityCalendarChart({ data }: { data: CalendarData }): JSX.Ele
         </p>
         <Link
           to="/learn"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand ui-press hover:bg-brand-hover"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand ui-press ui-button hover:bg-brand-hover"
         >
           {t('Học ngay')}
         </Link>

@@ -71,6 +71,8 @@ export default {
         ink: 'rgb(var(--ink) / <alpha-value>)',
         'on-fill': 'rgb(var(--on-fill) / <alpha-value>)',
         'on-brand': 'rgb(var(--on-brand) / <alpha-value>)',
+        // Chữ trên nền vàng nhấn, huy hiệu hạng, panel đăng nhập — tách khỏi on-brand (xem index.css)
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         success: {
           DEFAULT: 'rgb(var(--success) / <alpha-value>)',
           soft: 'rgb(var(--success-soft) / <alpha-value>)',

@@ -6,6 +6,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import type {
+  StudySetCoverInput,
   AdminGroupDetail,
   AdminShopItemView,
   AdminShopTypeView,
@@ -211,6 +212,14 @@ export function useCreateTopic(): UseMutationResult<Topic, Error, CreateTopicInp
 
 export function useUpdateTopic(): UseMutationResult<Topic, Error, { id: number; input: UpdateTopicInput }> {
   return useContentMutation(({ id, input }) => adminApi.updateTopic(id, input));
+}
+
+export function useUpdateTopicCover(): UseMutationResult<Topic, Error, { id: number; input: StudySetCoverInput }> {
+  return useContentMutation(({ id, input }) => adminApi.updateTopicCover(id, input));
+}
+
+export function useRemoveTopicCover(): UseMutationResult<Topic, Error, number> {
+  return useContentMutation(adminApi.removeTopicCover);
 }
 
 export function useDeleteTopic(): UseMutationResult<void, Error, number> {

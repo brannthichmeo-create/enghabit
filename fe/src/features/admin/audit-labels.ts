@@ -82,6 +82,7 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   typeId: 'Loại',
   price: 'Giá',
   image: 'Ảnh',
+  coverCrop: 'Vùng cắt ảnh bìa',
   recipients: 'Số người nhận',
   audience: 'Người nhận',
   link: 'Đường dẫn',
@@ -158,6 +159,7 @@ export function formatAuditValue(field: string, value: AuditValue, t: TranslateF
   if (value === null) return '—';
 
   if (field === 'image') return value ? t('Có ảnh') : t('Không có ảnh');
+  if (field === 'coverCrop') return t('Đã chỉnh');
   if (typeof value === 'boolean') return value ? t('Có') : t('Không');
   if (field === 'price' && typeof value === 'number') return t('{n} xu', { n: value.toLocaleString(locale) });
   if (typeof value === 'number') return value.toLocaleString(locale);

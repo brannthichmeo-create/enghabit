@@ -13,6 +13,7 @@ import {
   createShopItemSchema,
   createShopTypeSchema,
   createTopicSchema,
+  studySetCoverSchema,
   createVocabularySchema,
   featureKeyParamSchema,
   updateFeatureFlagSchema,
@@ -32,6 +33,7 @@ import {
   type CreateShopItemInput,
   type CreateShopTypeInput,
   type CreateTopicInput,
+  type StudySetCoverInput,
   type CreateVocabularyInput,
   type RejectResetRequestInput,
   type UpdateShopItemInput,
@@ -275,6 +277,23 @@ adminRoutes.delete(
   asyncHandler(async (req, res) => {
     await topicService.deleteTopic(parseId(req.params.id), currentUser(req).id);
     res.status(204).send();
+  }),
+);
+
+adminRoutes.put(
+  '/topics/:id/cover',
+  validateBody(studySetCoverSchema),
+  asyncHandler(async (req, res) => {
+    res.json(
+      await topicService.updateTopicCover(parseId(req.params.id), req.body as StudySetCoverInput, currentUser(req).id),
+    );
+  }),
+);
+
+adminRoutes.delete(
+  '/topics/:id/cover',
+  asyncHandler(async (req, res) => {
+    res.json(await topicService.removeTopicCover(parseId(req.params.id), currentUser(req).id));
   }),
 );
 

@@ -15,6 +15,7 @@ import type {
   ReportStudySetInput,
   StudySetCard,
   StudySetCardInput,
+  StudySetCoverInput,
   StudySetDetail,
   StudySetSearchInput,
   StudySetSummary,
@@ -85,6 +86,18 @@ export function useUpdateStudySet(): UseMutationResult<
   { setId: number; input: UpdateStudySetInput }
 > {
   return useLibraryMutation(({ setId, input }) => libraryApi.updateSet(setId, input));
+}
+
+export function useUpdateSetCover(): UseMutationResult<
+  StudySetSummary,
+  Error,
+  { setId: number; input: StudySetCoverInput }
+> {
+  return useLibraryMutation(({ setId, input }) => libraryApi.updateCover(setId, input));
+}
+
+export function useRemoveSetCover(): UseMutationResult<StudySetSummary, Error, number> {
+  return useLibraryMutation(libraryApi.removeCover);
 }
 
 export function useDeleteStudySet(): UseMutationResult<void, Error, number> {

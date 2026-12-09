@@ -216,7 +216,7 @@ function AppearanceCard(): JSX.Element {
         </div>
         <Link
           to="/profile/theme-studio"
-          className="ui-press inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover"
+          className="ui-press ui-button inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover"
         >
           <Palette className="h-4 w-4" aria-hidden />
           {t('Mở Theme Studio')}

@@ -40,6 +40,11 @@ jobs:
       - name: Kiểm tra bản dịch
         run: pnpm --filter @enghabit/fe check:i18n
 
+      # Chữ ghép lệch với nền đặc vẫn đọc được ở theme đang mở lúc viết code, rồi thành
+      # chữ sáng trên nền sáng ở theme khác — không vỡ build, chỉ máy soát được.
+      - name: Kiểm tra cặp màu nền / chữ
+        run: pnpm --filter @enghabit/fe check:colors
+
       - name: Test
         run: pnpm test
 

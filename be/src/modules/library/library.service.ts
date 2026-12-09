@@ -1,6 +1,8 @@
 import {
   MIN_CARDS_FOR_MULTIPLE_CHOICE,
   NotificationType,
+  STUDY_SET_PREVIEW_WORDS,
+  StudySetProgressFilter,
   UserRole,
   UserStatus,
   cardImportKey,
@@ -14,6 +16,7 @@ import {
   type ReportStudySetInput,
   type StudySetCard,
   type StudySetCardInput,
+  type StudySetCoverInput,
   type StudySetDetail,
   type StudySetSearchInput,
   type StudySetSummary,
@@ -26,6 +29,15 @@ import { BadRequestError, ConflictError, NotFoundError } from '../../common/erro
 import { isUniqueViolation } from '../../common/utils/prisma-error.js';
 import { createNotification } from '../notifications/notification.service.js';
 import { summarizeProgress } from '../study/study.service.js';
+import {
+  COVER_STAMP_INCLUDE,
+  LIBRARY_COVER_BASE,
+  coverCropsFor,
+  coverUrlFor,
+  getCover,
+  removeCover,
+  saveCover,
+} from './library.cover.js';
 import {
   SET_NOT_FOUND,
   findOwnedSet,
@@ -43,11 +55,56 @@ import {
 const SUMMARY_INCLUDE = {
   owner: { select: { id: true, name: true } },
   _count: { select: { vocabularies: true } },
+  // Vài từ đầu bộ cho ảnh xem trước. Trang chi tiết ghi đè khoá này bằng toàn bộ thẻ —
+  // `toSummary` chỉ lấy vài phần tử đầu nên chạy được với cả hai.
+  vocabularies: { select: { word: true }, orderBy: { id: 'asc' }, take: STUDY_SET_PREVIEW_WORDS },
+  ...COVER_STAMP_INCLUDE,
 } satisfies Prisma.TopicInclude;
 
 type SetWithSummary = Prisma.TopicGetPayload<{ include: typeof SUMMARY_INCLUDE }>;
 
-function toSummary(set: SetWithSummary, viewerId: number): StudySetSummary {
+/**
+ * Số thẻ người xem đã học trong từng bộ — MỘT truy vấn cho cả trang, không truy vấn
+ * theo từng bộ. "Đã học" = thẻ có dòng `user_vocab_progress` của người này, cùng định
+ * nghĩa với `summarizeProgress` ở trang chi tiết.
+ */
+async function learnedCountBySet(userId: number, setIds: number[]): Promise<Map<number, number>> {
+  if (setIds.length === 0) return new Map();
+  const rows = await prisma.vocabulary.groupBy({
+    by: ['topicId'],
+    where: { topicId: { in: setIds }, progress: { some: { userId } } },
+    _count: { _all: true },
+  });
+  return new Map(rows.map((row) => [row.topicId, row._count._all]));
+}
+
+async function toSummaries(sets: SetWithSummary[], viewerId: number): Promise<StudySetSummary[]> {
+  const learned = await learnedCountBySet(
+    viewerId,
+    sets.map((set) => set.id),
+  );
+  return sets.map((set) => toSummary(set, viewerId, learned.get(set.id) ?? 0));
+}
+
+/** Điều kiện lọc theo tiến độ của người xem (xem `StudySetProgressFilter`). */
+function progressWhere(userId: number, filter: StudySetProgressFilter): Prisma.TopicWhereInput {
+  const learnedByViewer: Prisma.VocabularyWhereInput = { progress: { some: { userId } } };
+  switch (filter) {
+    case StudySetProgressFilter.NEW:
+      return { vocabularies: { none: learnedByViewer } };
+    case StudySetProgressFilter.LEARNING:
+      return {
+        AND: [
+          { vocabularies: { some: learnedByViewer } },
+          { vocabularies: { some: { progress: { none: { userId } } } } },
+        ],
+      };
+    case StudySetProgressFilter.DONE:
+      return { vocabularies: { some: {}, every: learnedByViewer } };
+  }
+}
+
+function toSummary(set: SetWithSummary, viewerId: number, learnedCount: number): StudySetSummary {
   const isOwner = set.ownerId === viewerId;
 
   return {
@@ -57,6 +114,10 @@ function toSummary(set: SetWithSummary, viewerId: number): StudySetSummary {
     level: set.level,
     visibility: set.visibility,
     cardCount: set._count.vocabularies,
+    previewWords: set.vocabularies.slice(0, STUDY_SET_PREVIEW_WORDS).map((card) => card.word),
+    learnedCount,
+    coverUrl: coverUrlFor(LIBRARY_COVER_BASE, set.id, set.cover),
+    coverCrop: coverCropsFor(set.cover),
     author:
       set.ownerId === null
         ? { id: null, name: null, isSystem: true }
@@ -108,6 +169,8 @@ export async function searchPublicSets(
       ...(query.search
         ? [{ OR: [{ name: { contains: query.search } }, { description: { contains: query.search } }] }]
         : []),
+      ...(query.level ? [{ level: query.level }] : []),
+      ...(query.progress ? [progressWhere(userId, query.progress)] : []),
     ],
   };
 
@@ -123,7 +186,7 @@ export async function searchPublicSets(
   ]);
 
   return {
-    items: sets.map((set) => toSummary(set, userId)),
+    items: await toSummaries(sets, userId),
     total,
     page: query.page,
     pageSize: query.pageSize,
@@ -137,7 +200,7 @@ export async function listMySets(userId: number): Promise<StudySetSummary[]> {
     include: SUMMARY_INCLUDE,
     orderBy: { updatedAt: 'desc' },
   });
-  return sets.map((set) => toSummary(set, userId));
+  return toSummaries(sets, userId);
 }
 
 export async function getSetDetail(userId: number, timezone: string, setId: number): Promise<StudySetDetail> {
@@ -170,7 +233,7 @@ export async function getSetDetail(userId: number, timezone: string, setId: numb
         });
 
   return {
-    ...toSummary(set, userId),
+    ...toSummary(set, userId, progress.length),
     cards: set.vocabularies.map(toCard),
     progress: summarizeProgress(set.vocabularies.length, progress, todayLocalDate(timezone)),
     canMultipleChoice: set.vocabularies.length >= MIN_CARDS_FOR_MULTIPLE_CHOICE,
@@ -195,7 +258,7 @@ function newSetData(userId: number, input: CreateStudySetInput): Prisma.TopicUnc
 
 export async function createSet(userId: number, input: CreateStudySetInput): Promise<StudySetSummary> {
   const set = await prisma.topic.create({ data: newSetData(userId, input), include: SUMMARY_INCLUDE });
-  return toSummary(set, userId);
+  return toSummary(set, userId, 0);
 }
 
 /**
@@ -218,7 +281,35 @@ export async function updateSet(userId: number, setId: number, input: UpdateStud
     },
     include: SUMMARY_INCLUDE,
   });
-  return toSummary(set, userId);
+  const [summary] = await toSummaries([set], userId);
+  return summary as StudySetSummary;
+}
+
+// ---------------------------------------------------------------------------
+// Ảnh bìa — chủ bộ thẻ tải lên; ai đọc được bộ thì xem được ảnh
+// ---------------------------------------------------------------------------
+
+export async function getSetCover(userId: number, setId: number): ReturnType<typeof getCover> {
+  await findReadableSet(userId, setId);
+  return getCover(setId);
+}
+
+export async function updateSetCover(userId: number, setId: number, input: StudySetCoverInput): Promise<StudySetSummary> {
+  await findOwnedSet(userId, setId);
+  await saveCover(setId, input);
+  return reloadSummary(userId, setId);
+}
+
+export async function removeSetCover(userId: number, setId: number): Promise<StudySetSummary> {
+  await findOwnedSet(userId, setId);
+  await removeCover(setId);
+  return reloadSummary(userId, setId);
+}
+
+async function reloadSummary(userId: number, setId: number): Promise<StudySetSummary> {
+  const set = await prisma.topic.findUniqueOrThrow({ where: { id: setId }, include: SUMMARY_INCLUDE });
+  const [summary] = await toSummaries([set], userId);
+  return summary as StudySetSummary;
 }
 
 /** Xoá bộ thẻ kéo theo thẻ, tiến độ và lịch sử ôn (cascade). ActivityLog giữ nguyên. */
@@ -301,7 +392,7 @@ export async function importNewSet(userId: number, input: ImportStudySetInput): 
     return tx.topic.findUniqueOrThrow({ where: { id: created.id }, include: SUMMARY_INCLUDE });
   });
 
-  return { set: toSummary(set, userId), created: fresh.length, skipped: input.cards.length - fresh.length };
+  return { set: toSummary(set, userId, 0), created: fresh.length, skipped: input.cards.length - fresh.length };
 }
 
 async function findOwnedCard(userId: number, cardId: number): Promise<Vocabulary> {

@@ -1,8 +1,9 @@
 import {
   Activity,
+  // Bot, // TẠM ẨN: Trợ lý AI
   Bell,
   BookOpen,
-  CalendarDays,
+  // CalendarDays, // TẠM ẨN: Lịch
   ChartColumn,
   ChevronLeft,
   Flag,
@@ -13,7 +14,7 @@ import {
   LayoutDashboard,
   Megaphone,
   ListChecks,
-  ListTodo,
+  // ListTodo, // TẠM ẨN: Việc cần làm
   PackageOpen,
   Store,
   Wallet,
@@ -21,7 +22,7 @@ import {
   MessagesSquare,
   UsersRound,
   Target,
-  ToggleRight,
+  // ToggleRight, // TẠM ẨN: Quản lý tính năng
   Trophy,
   Users,
   type LucideIcon,
@@ -34,7 +35,7 @@ import { useLogout } from '../../features/auth/auth.hooks';
 import { useDueCount } from '../../features/study/study.hooks';
 import { useLevel } from '../../features/statistics/statistics.hooks';
 import { useUnreadCount } from '../../features/notifications/notification.hooks';
-import { remainingCount, useTodayLocalDate, useTodos } from '../../features/todos/todo.hooks';
+// import { remainingCount, useTodayLocalDate, useTodos } from '../../features/todos/todo.hooks'; // TẠM ẨN
 import { useMyFrameUrl } from '../../features/shop/shop.hooks';
 import { useT } from '../i18n/language';
 import { apiUrl } from '../lib/config';
@@ -90,8 +91,9 @@ export function Sidebar({
 
   // Cùng khoá cache với bảng thả xuống trên thanh trên cùng và với trang /todos, nên
   // con số ở ba chỗ không bao giờ lệch nhau và cả ba chỉ tốn MỘT request.
-  const todoEnabled = useFeatureQueryEnabled(FeatureKey.TODO);
-  const todos = useTodos(useTodayLocalDate(), isLearner && todoEnabled);
+  // TẠM ẨN: Việc cần làm
+  // const todoEnabled = useFeatureQueryEnabled(FeatureKey.TODO);
+  // const todos = useTodos(useTodayLocalDate(), isLearner && todoEnabled);
 
   const isAdmin = !isLearner;
 
@@ -114,14 +116,16 @@ export function Sidebar({
     [
       { to: '/habits', label: 'Thói quen', icon: ListChecks, flag: FeatureKey.HABITS },
       { to: '/goals', label: 'Mục tiêu', icon: Target, flag: FeatureKey.GOALS },
-      {
-        to: '/todos',
-        label: 'Việc cần làm',
-        icon: ListTodo,
-        badge: remainingCount(todos.data),
-        flag: FeatureKey.TODO,
-      },
+      // TẠM ẨN: Việc cần làm
+      // {
+      //   to: '/todos',
+      //   label: 'Việc cần làm',
+      //   icon: ListTodo,
+      //   badge: remainingCount(todos.data),
+      //   flag: FeatureKey.TODO,
+      // },
       { to: '/report', label: 'Báo cáo', icon: ChartColumn, flag: FeatureKey.REPORT },
+      // TẠM ẨN: { to: '/assistant', label: 'Trợ lý AI', icon: Bot, flag: FeatureKey.AI_ASSISTANT },
     ],
     flags,
   );
@@ -135,7 +139,7 @@ export function Sidebar({
   */
   const personalItems: NavItem[] = visibleItems(
     [
-      { to: '/calendar', label: 'Lịch', icon: CalendarDays, flag: FeatureKey.CALENDAR },
+      // TẠM ẨN: { to: '/calendar', label: 'Lịch', icon: CalendarDays, flag: FeatureKey.CALENDAR },
       { to: '/shop', label: 'Cửa hàng', icon: Store, flag: FeatureKey.SHOP },
       { to: '/inventory', label: 'Kho vật phẩm', icon: PackageOpen, flag: FeatureKey.SHOP },
       { to: '/wallet', label: 'Ví của tôi', icon: Wallet, flag: FeatureKey.SHOP },
@@ -153,7 +157,7 @@ export function Sidebar({
     // Nhãn phải GIỐNG HỆT `name` của route và nhãn trong TRAILS (xem CLAUDE.md) —
     // một màn hình chỉ có một tên, và chỉ cần một khoá dịch.
     { to: '/admin/requests', label: 'Quản lý yêu cầu', icon: Inbox },
-    { to: '/admin/features', label: 'Quản lý tính năng', icon: ToggleRight },
+    // TẠM ẨN: { to: '/admin/features', label: 'Quản lý tính năng', icon: ToggleRight },
     // Diễn đàn mở cho cả hai vai trò — quản trị viên vào để trả lời và kiểm duyệt.
     { to: '/admin/groups', label: 'Quản lý nhóm', icon: UsersRound },
     { to: '/admin/study-sets', label: 'Kiểm duyệt bộ thẻ', icon: Flag },
@@ -162,8 +166,12 @@ export function Sidebar({
   ];
 
   return (
-    /* Nền hệ thống, không phải nền thẻ — sidebar là một phần của khung app */
-    <div className="flex h-full flex-col bg-page">
+    /*
+      Nền hệ thống, không phải nền thẻ — sidebar là một phần của khung app.
+      `app-sidebar` là móc cho theme đổi riêng token của thanh bên (quầy gỗ của theme
+      Quán cà phê), không phải để component rẽ nhánh theo theme.
+    */
+    <div className="app-sidebar flex h-full flex-col bg-page">
       <div className={`flex items-center px-4 py-4 ${collapsed ? 'justify-center px-2' : ''}`}>
         {/*
           `aria-label` là BẮT BUỘC, không phải cho đẹp: lúc thu gọn, `Logo` chỉ còn một
@@ -497,7 +505,7 @@ export function Avatar({
           // số trần không có ngữ cảnh. Cấp độ đã có nhãn đầy đủ ở thanh trên cùng.
           <span
             aria-hidden
-            className="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-surface bg-accent px-1 text-[10px] font-bold leading-[14px] text-on-brand"
+            className="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-surface bg-accent px-1 text-[10px] font-bold leading-[14px] text-on-accent"
           >
             {level}
           </span>

@@ -29,6 +29,7 @@ import { groupRoutes } from './modules/groups/group.routes.js';
 import { communityRoutes } from './modules/community/community.routes.js';
 import { calendarRoutes } from './modules/calendar/calendar.routes.js';
 import { friendsRoutes } from './modules/friends/friends.routes.js';
+import { aiRoutes } from './modules/ai/ai.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -126,6 +127,11 @@ export function createApp(): Express {
   api.use('/community', requireAuth, requireFeature(FeatureKey.COMMUNITY, { adminBypass: true }), communityRoutes);
   api.use('/groups', requireAuth, requireFeature(FeatureKey.GROUPS), groupRoutes);
   api.use('/calendar', requireAuth, requireFeature(FeatureKey.CALENDAR), calendarRoutes);
+  /*
+    Trợ lý AI: tắt ở /admin/features là toàn bộ /ai trả 404, kể cả hội thoại cũ — bật lại
+    là thấy lại, không xoá gì (cùng nguyên tắc "tắt là đảo ngược được").
+  */
+  api.use('/ai', requireAuth, requireFeature(FeatureKey.AI_ASSISTANT), aiRoutes);
 
   app.use('/api/v1', api);
 

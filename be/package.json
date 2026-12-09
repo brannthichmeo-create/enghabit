@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-shop": "tsx src/scripts/seed-shop.ts",
-    "db:recompute-streak": "tsx prisma/scripts/recompute-streak.ts"
+    "db:recompute-streak": "tsx prisma/scripts/recompute-streak.ts",
+    "db:ai-index": "tsx src/scripts/ai-index.ts"
   },
   "dependencies": {
     "@enghabit/shared": "workspace:*",

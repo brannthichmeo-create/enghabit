@@ -34,8 +34,9 @@ const TRAILS: Record<string, Crumb[]> = {
   '/inventory': [{ label: 'Kho vật phẩm' }],
   '/habits': [{ label: 'Thói quen' }],
   '/goals': [{ label: 'Mục tiêu' }],
-  '/todos': [{ label: 'Việc cần làm' }],
-  '/calendar': [{ label: 'Lịch' }],
+  // TẠM ẨN: '/todos': [{ label: 'Việc cần làm' }],
+  // TẠM ẨN: '/assistant': [{ label: 'Trợ lý AI' }],
+  // TẠM ẨN: '/calendar': [{ label: 'Lịch' }],
   '/community': [{ label: 'Cộng đồng' }],
   '/groups': [{ label: 'Nhóm lớp' }],
   '/profile': [{ label: 'Trang cá nhân' }],
@@ -51,7 +52,7 @@ const TRAILS: Record<string, Crumb[]> = {
   '/admin/study-sets': [{ label: 'Kiểm duyệt bộ thẻ' }],
   '/admin/shop': [{ label: 'Quản lý cửa hàng' }],
   '/admin/requests': [{ label: 'Quản lý yêu cầu' }],
-  '/admin/features': [{ label: 'Quản lý tính năng' }],
+  // TẠM ẨN: '/admin/features': [{ label: 'Quản lý tính năng' }],
 };
 
 /**

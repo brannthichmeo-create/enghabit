@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { StudySetReportStatus, StudySetVisibility, VocabLevel } from '../constants/enums.js';
 import { CARD_IMPORT_MAX_ROWS, STUDY_SET_SEARCH_MAX_LENGTH } from '../study/study.js';
+import { base64ByteLength } from '../encoding/base64.js';
 
 /**
  * Thư viện bộ thẻ.
@@ -24,6 +25,82 @@ export type CreateStudySetInput = z.infer<typeof createStudySetSchema>;
 
 export const updateStudySetSchema = createStudySetSchema.partial();
 export type UpdateStudySetInput = z.infer<typeof updateStudySetSchema>;
+
+/**
+ * Ảnh bìa (ảnh minh hoạ) của bộ thẻ — do chính tác giả bộ thẻ tải lên.
+ *
+ * Lưu MỘT ảnh gốc (đã thu nhỏ ở client, cạnh dài tối đa `STUDY_SET_COVER_MAX_EDGE`) cùng
+ * HAI vùng cắt độc lập: một cho màn chi tiết bộ thẻ, một cho thẻ ở màn danh sách. Hai màn
+ * có khung khác tỉ lệ nên một vùng cắt chung sẽ cắt mất mặt người ở màn này hoặc màn kia.
+ * Vùng cắt tính theo PHẦN TRĂM ảnh gốc và vẽ bằng CSS — không lưu hai ảnh đã cắt, vì
+ * lưu ảnh đã cắt thì không chỉnh lại được vùng cắt mà không tải lại ảnh gốc.
+ */
+export const STUDY_SET_COVER_MAX_EDGE = 1280;
+export const STUDY_SET_COVER_MAX_BYTES = 500_000;
+
+/** Tỉ lệ khung (rộng / cao) của từng chế độ hiển thị. FE vẽ khung theo đúng hai số này. */
+export const STUDY_SET_COVER_ASPECT = {
+  /** Băng ảnh ở đầu màn chi tiết bộ thẻ. */
+  detail: 3,
+  /** Đầu thẻ ở lưới danh sách (Thư viện, chọn bộ để học, Nội dung học tập). */
+  card: 2.5,
+} as const;
+export type StudySetCoverView = keyof typeof STUDY_SET_COVER_ASPECT;
+
+/** Định dạng nhận. Không nhận SVG: SVG chạy được script, hiển thị lại cho người khác là XSS. */
+export const ALLOWED_STUDY_SET_COVER_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+const percent = z.number().min(0).max(100);
+
+/** Vùng cắt, tính theo % chiều rộng/cao của ảnh gốc (cùng dạng `croppedArea` của react-easy-crop). */
+export const coverCropSchema = z
+  .object({ x: percent, y: percent, width: percent.positive(), height: percent.positive() })
+  .strict()
+  .refine((area) => area.x + area.width <= 100.5 && area.y + area.height <= 100.5, {
+    message: 'Vùng cắt nằm ngoài ảnh',
+  });
+export type CoverCrop = z.infer<typeof coverCropSchema>;
+
+/** `null` ở một chế độ = cắt giữa (ảnh lưu trước khi có tính năng cắt). */
+export interface StudySetCoverCrops {
+  detail: CoverCrop | null;
+  card: CoverCrop | null;
+}
+
+/**
+ * Lưu ảnh bìa. `imageDataUrl` bỏ trống nghĩa là chỉ chỉnh lại vùng cắt của ảnh đang có.
+ */
+export const studySetCoverSchema = z
+  .object({
+    imageDataUrl: z.string().min(1).optional(),
+    detailCrop: coverCropSchema,
+    cardCrop: coverCropSchema,
+  })
+  .strict();
+export type StudySetCoverInput = z.infer<typeof studySetCoverSchema>;
+
+export type ParsedCoverImage =
+  | { ok: true; mimeType: (typeof ALLOWED_STUDY_SET_COVER_MIME)[number]; base64: string; byteLength: number }
+  | { ok: false; reason: string };
+
+const COVER_DATA_URL = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/;
+
+/** Kiểm tra ảnh bìa — FE gọi trước khi gửi để báo lỗi ngay, BE gọi lại vì API gọi thẳng được. */
+export function parseStudySetCoverDataUrl(dataUrl: string): ParsedCoverImage {
+  const match = COVER_DATA_URL.exec(dataUrl.trim());
+  if (!match) return { ok: false, reason: 'Ảnh không đúng định dạng' };
+  const [, mimeType, base64] = match as unknown as [string, string, string];
+
+  if (!ALLOWED_STUDY_SET_COVER_MIME.includes(mimeType as (typeof ALLOWED_STUDY_SET_COVER_MIME)[number])) {
+    return { ok: false, reason: 'Chỉ nhận ảnh JPG, PNG hoặc WebP' };
+  }
+  const byteLength = base64ByteLength(base64);
+  if (byteLength === 0) return { ok: false, reason: 'Ảnh rỗng' };
+  if (byteLength > STUDY_SET_COVER_MAX_BYTES) {
+    return { ok: false, reason: `Ảnh quá lớn (tối đa ${Math.round(STUDY_SET_COVER_MAX_BYTES / 1000)}KB)` };
+  }
+  return { ok: true, mimeType: mimeType as (typeof ALLOWED_STUDY_SET_COVER_MIME)[number], base64, byteLength };
+}
 
 /** Một thẻ. Không có audio — xem mục "Không làm" của đặc tả. */
 export const studySetCardSchema = z.object({
@@ -69,6 +146,23 @@ export interface ImportStudySetResult extends ImportStudySetCardsResult {
   set: StudySetSummary;
 }
 
+/**
+ * Lọc bộ thẻ theo tiến độ CỦA NGƯỜI ĐANG XEM:
+ *   - NEW      chưa học thẻ nào trong bộ;
+ *   - LEARNING đã học ít nhất một thẻ nhưng chưa hết;
+ *   - DONE     mọi thẻ trong bộ đều đã có lịch ôn.
+ * "Đã học" = thẻ có dòng `user_vocab_progress`, cùng định nghĩa với `learnedCount`.
+ */
+export const StudySetProgressFilter = {
+  NEW: 'NEW',
+  LEARNING: 'LEARNING',
+  DONE: 'DONE',
+} as const;
+export type StudySetProgressFilter = (typeof StudySetProgressFilter)[keyof typeof StudySetProgressFilter];
+
+/** Số từ đầu bộ gửi kèm mỗi bộ thẻ để vẽ ảnh xem trước trên thẻ ở danh sách. */
+export const STUDY_SET_PREVIEW_WORDS = 3;
+
 export const studySetSearchSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
@@ -78,6 +172,8 @@ export const studySetSearchSchema = z.object({
     .trim()
     .max(STUDY_SET_SEARCH_MAX_LENGTH, `Từ khoá tối đa ${STUDY_SET_SEARCH_MAX_LENGTH} ký tự`)
     .optional(),
+  level: z.nativeEnum(VocabLevel).optional(),
+  progress: z.nativeEnum(StudySetProgressFilter).optional(),
 });
 export type StudySetSearchInput = z.infer<typeof studySetSearchSchema>;
 
@@ -108,6 +204,21 @@ export interface StudySetSummary {
   level: VocabLevel;
   visibility: StudySetVisibility;
   cardCount: number;
+  /** Vài từ đầu bộ (theo thứ tự soạn) — chỉ để vẽ ảnh xem trước, không phải danh sách thẻ. */
+  previewWords: string[];
+  /**
+   * Số thẻ người đang xem đã học (có lịch ôn). `null` khi không áp dụng — màn quản trị
+   * không học nên không có tiến độ.
+   */
+  learnedCount: number | null;
+  /**
+   * Ảnh bìa GỐC do tác giả tải lên, hoặc `null` khi chưa có (thẻ vẽ ảnh xem trước từ chữ).
+   * Đường dẫn DƯỚI GỐC API, mang `?v=<updatedAt>` để cache được lâu. Phải tải kèm token
+   * (bộ riêng tư cũng có ảnh), nên FE đọc bằng `apiClient` chứ không gắn thẳng vào `<img>`.
+   */
+  coverUrl: string | null;
+  /** Hai vùng cắt của ảnh bìa; `null` khi chưa có ảnh. */
+  coverCrop: StudySetCoverCrops | null;
   author: StudySetAuthor;
   isOwner: boolean;
   createdAt: string;

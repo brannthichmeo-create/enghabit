@@ -5,6 +5,7 @@ import {
   type ImportStudySetCardsInput,
   type ImportStudySetInput,
   type ReportStudySetInput,
+  type StudySetCoverInput,
   type StudySetCardInput,
   type UpdateStudySetCardInput,
   type UpdateStudySetInput,
@@ -13,6 +14,7 @@ import { currentUser } from '../../common/middlewares/auth-guard.js';
 import { getValidatedQuery } from '../../common/middlewares/validate.js';
 import { BadRequestError } from '../../common/errors/app-error.js';
 import * as libraryService from './library.service.js';
+import { sendCover } from './library.cover.js';
 
 function parseId(value: string | undefined): number {
   const id = Number(value);
@@ -46,6 +48,20 @@ export async function update(req: Request, res: Response): Promise<void> {
 export async function remove(req: Request, res: Response): Promise<void> {
   await libraryService.deleteSet(currentUser(req).id, parseId(req.params.id));
   res.status(204).send();
+}
+
+export async function getCover(req: Request, res: Response): Promise<void> {
+  sendCover(res, await libraryService.getSetCover(currentUser(req).id, parseId(req.params.id)));
+}
+
+export async function updateCover(req: Request, res: Response): Promise<void> {
+  res.json(
+    await libraryService.updateSetCover(currentUser(req).id, parseId(req.params.id), req.body as StudySetCoverInput),
+  );
+}
+
+export async function removeCover(req: Request, res: Response): Promise<void> {
+  res.json(await libraryService.removeSetCover(currentUser(req).id, parseId(req.params.id)));
 }
 
 export async function addCard(req: Request, res: Response): Promise<void> {

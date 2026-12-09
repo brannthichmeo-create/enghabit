@@ -7,7 +7,10 @@ import { useLevel, useStreak } from '../../features/statistics/statistics.hooks'
 import { useRewards } from '../../features/rewards/rewards.hooks';
 import { useFeatureQueryEnabled } from '../../features/feature-flags/feature-flag.hooks';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
-import { TodoPopover } from '../../features/todos/components/TodoPopover';
+// TẠM ẨN: Việc cần làm (TodoPopover) và Trợ lý AI (AssistantWidget)
+// import { TodoPopover } from '../../features/todos/components/TodoPopover';
+// import { AssistantWidget } from '../../features/ai/components/AssistantWidget';
+import { AmbientScene } from './AmbientScene';
 import { useT } from '../i18n/language';
 import { useBodyScrollLock, useDialogFocus } from '../lib/focus-trap';
 import { Breadcrumb, BreadcrumbProvider } from './Breadcrumb';
@@ -82,6 +85,9 @@ function AppShell(): JSX.Element {
 
   return (
     <div className="min-h-screen">
+      {/* Cảnh nền động — nằm dưới mọi nội dung, chỉ theme có skin hỗ trợ mới hiện (xem index.css) */}
+      <AmbientScene />
+
       {/*
         Lối tắt bỏ qua thanh điều hướng, là phần tử focus được ĐẦU TIÊN của trang.
 
@@ -194,7 +200,7 @@ function AppShell(): JSX.Element {
               {/* Việc cần làm đứng TRƯỚC chuông: nó là việc của chính người dùng, mở ra
                   để bấm tích chứ không rời màn hình đang mở. Tự ẩn với quản trị viên và
                   khi tính năng đã tắt. */}
-              <TodoPopover />
+              {/* TẠM ẨN: <TodoPopover /> */}
               <NotificationBell />
               <div className="hidden lg:block">
                 <LanguageSwitcher />
@@ -222,6 +228,8 @@ function AppShell(): JSX.Element {
       </div>
 
       <ScrollToTopButton focusTargetId={MAIN_CONTENT_ID} />
+      {/* Nút trợ lý nổi ngay trên nút "Lên đầu trang". Tự ẩn với quản trị viên và khi tính năng tắt. */}
+      {/* TẠM ẨN: <AssistantWidget /> */}
     </div>
   );
 }

@@ -23,6 +23,8 @@ import type {
   AdminUserRow,
   CreateTopicInput,
   CreateVocabularyInput,
+  StudySetCoverCrops,
+  StudySetCoverInput,
   StudySetVisibility,
   UpdateTopicInput,
   UpdateVocabularyInput,
@@ -48,6 +50,9 @@ export interface Topic {
   level: VocabLevel;
   /** Bộ "Hệ thống" luôn công khai — backend ghi tường minh lúc tạo, không sửa được. */
   visibility: StudySetVisibility;
+  /** Ảnh bìa (dưới gốc API, cần token) — xem `StudySetSummary.coverUrl`. */
+  coverUrl: string | null;
+  coverCrop: StudySetCoverCrops | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -157,6 +162,16 @@ export async function createTopic(input: CreateTopicInput): Promise<Topic> {
 
 export async function updateTopic(id: number, input: UpdateTopicInput): Promise<Topic> {
   const { data } = await apiClient.patch<Topic>(`/admin/topics/${id}`, input);
+  return data;
+}
+
+export async function updateTopicCover(id: number, input: StudySetCoverInput): Promise<Topic> {
+  const { data } = await apiClient.put<Topic>(`/admin/topics/${id}/cover`, input);
+  return data;
+}
+
+export async function removeTopicCover(id: number): Promise<Topic> {
+  const { data } = await apiClient.delete<Topic>(`/admin/topics/${id}/cover`);
   return data;
 }
 

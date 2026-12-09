@@ -238,6 +238,8 @@ model User {
   equippedShopItems   UserEquippedItem[]
   createdShopItems    ShopItem[]           @relation("ShopItemCreatedBy")
   createdTopics       Topic[]              @relation("TopicCreatedBy")
+  aiConversations     AiConversation[]
+  aiMemories          AiLearnerMemory[]
   ownedTopics         Topic[]              @relation("TopicOwner")
   blockedTopics       Topic[]              @relation("TopicBlockedBy")
   cardReviews         CardReview[]
@@ -636,11 +638,34 @@ model Topic {
   vocabularies Vocabulary[]
   reports      StudySetReport[]
   groupShares  GroupStudySet[]
+  cover        StudySetCover?
 
   @@index([level])
   @@index([ownerId])
   @@index([visibility, blockedAt])
   @@map("topics")
+}
+
+/// Ảnh bìa của bộ thẻ, do tác giả tải lên. Bảng riêng (như `user_avatars`) để đọc danh
+/// sách bộ thẻ không kéo theo blob — danh sách chỉ hỏi `updated_at` để dựng `?v=`.
+model StudySetCover {
+  topicId Int   @id @map("topic_id")
+  topic   Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  /// Ảnh GỐC đã thu nhỏ ở client (cạnh dài ≤ 1280px). MEDIUMBLOB đủ cho ngưỡng 500KB.
+  data Bytes @db.MediumBlob
+
+  /// Vùng cắt cho màn chi tiết và cho thẻ ở danh sách — `{x,y,width,height}` theo % ảnh
+  /// gốc, chỉnh độc lập. Null (ảnh lưu trước khi có tính năng cắt) = cắt giữa.
+  detailCrop Json? @map("detail_crop")
+  cardCrop   Json? @map("card_crop")
+
+  /// image/jpeg | image/png | image/webp — cần để đặt Content-Type khi trả ảnh.
+  mimeType String @map("mime_type") @db.VarChar(30)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("study_set_covers")
 }
 
 model Vocabulary {
@@ -1419,4 +1444,106 @@ model UserEquippedItem {
   @@index([itemId])
   @@index([typeId])
   @@map("user_equipped_items")
+}
+
+// ---------------------------------------------------------------------------
+// Trợ lý AI (module `ai`) — xem docs/tro-ly-ai.md
+// ---------------------------------------------------------------------------
+
+/// Một cuộc hội thoại với trợ lý. Bộ nhớ NGẮN HẠN của trợ lý chính là các tin nhắn
+/// trong đây; xoá hội thoại là xoá hẳn, không giữ bản sao nào.
+model AiConversation {
+  id Int @id @default(autoincrement())
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Lấy từ câu hỏi đầu tiên, cắt ngắn. Không gọi mô hình để đặt tên — thêm một lượt
+  /// gọi chỉ để có cái tiêu đề là tốn thời gian của người dùng.
+  title String @db.VarChar(120)
+
+  messages AiMessage[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id Int @id @default(autoincrement())
+
+  conversationId Int            @map("conversation_id")
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  /// USER | ASSISTANT. Kết quả công cụ KHÔNG lưu thành tin nhắn: mỗi lượt hỏi gọi lại
+  /// công cụ để có số liệu mới nhất, không trả lời bằng số liệu cũ của hôm qua.
+  role String @db.VarChar(16)
+
+  content String @db.Text
+
+  /// JSON: AiIntent[], AiSource[], AiToolUsage[], string[] — chỉ để hiển thị lại.
+  intents     Json?
+  sources     Json?
+  toolUsage   Json? @map("tool_usage")
+  suggestions Json?
+
+  isPartial Boolean @default(false) @map("is_partial")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([conversationId, id])
+  @@map("ai_messages")
+}
+
+/// Bộ nhớ DÀI HẠN: điều người học TỰ yêu cầu trợ lý ghi nhớ (trình độ, mục tiêu, sở
+/// thích học). Không bao giờ tự suy ra từ hội thoại — một câu đùa "tôi dốt tiếng Anh lắm"
+/// không được thành sự thật về người đó. Người học xem và xoá được ở màn Trợ lý AI.
+model AiLearnerMemory {
+  id Int @id @default(autoincrement())
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// LEVEL | GOAL | INTEREST | PREFERENCE (AiMemoryKind ở shared).
+  kind    String @db.VarChar(20)
+  content String @db.VarChar(300)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("ai_learner_memories")
+}
+
+/// Đoạn tài liệu của kho tri thức (RAG). Nguồn sự thật là các tệp Markdown trong
+/// be/knowledge — bảng này chỉ là bản chỉ mục, đồng bộ lại mỗi lần khởi động: tệp sửa
+/// thì đoạn đổi `content_hash`, tệp xoá thì đoạn bị xoá. Không ai sửa tay bảng này.
+model AiKnowledgeChunk {
+  id Int @id @default(autoincrement())
+
+  /// Tên tệp nguồn, vd `huong-dan/on-tap.md`.
+  docId    String @map("doc_id") @db.VarChar(150)
+  docTitle String @map("doc_title") @db.VarChar(200)
+  /// SYSTEM_GUIDE | FAQ | GRAMMAR | VOCABULARY | LEARNING_METHOD
+  category String @db.VarChar(30)
+  /// Màn hình liên quan trong ứng dụng, nếu có.
+  route    String? @db.VarChar(100)
+
+  /// Tiêu đề mục chứa đoạn này, để trích nguồn chính xác tới mục.
+  heading String @db.VarChar(200)
+  content String @db.Text
+  /// sha256 của nội dung — chống trùng và biết đoạn nào đổi để tính lại embedding.
+  contentHash String @map("content_hash") @db.Char(64)
+
+  /// Vector embedding (JSON mảng số). Null khi máy chủ chưa cấu hình mô hình embedding —
+  /// lúc đó tìm kiếm chỉ dùng BM25.
+  embedding      Json?
+  embeddingModel String? @map("embedding_model") @db.VarChar(100)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([docId, contentHash])
+  @@index([category])
+  @@map("ai_knowledge_chunks")
 }

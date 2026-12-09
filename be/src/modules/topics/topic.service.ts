@@ -1,8 +1,24 @@
-import { AdminAction, StudySetVisibility, type CreateTopicInput, type UpdateTopicInput } from '@enghabit/shared';
-import type { Topic, Vocabulary } from '@prisma/client';
+import {
+  AdminAction,
+  StudySetVisibility,
+  type CreateTopicInput,
+  type StudySetCoverCrops,
+  type StudySetCoverInput,
+  type UpdateTopicInput,
+} from '@enghabit/shared';
+import type { StudySetCover, Topic, Vocabulary } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 import { NotFoundError } from '../../common/errors/app-error.js';
 import { createdFields, diffFields, recordAdminAction } from '../admin/admin-audit.service.js';
+import {
+  ADMIN_COVER_BASE,
+  COVER_STAMP_INCLUDE,
+  coverCropsFor,
+  coverUrlFor,
+  getCover,
+  removeCover,
+  saveCover,
+} from '../library/library.cover.js';
 
 /**
  * Bộ thẻ "Hệ thống" — do quản trị viên soạn ở /admin/content.
@@ -11,21 +27,73 @@ import { createdFields, diffFields, recordAdminAction } from '../admin/admin-aud
  * `library`; quản trị viên không sửa được chúng, chỉ chặn được qua kiểm duyệt.
  */
 
-export async function listTopics(): Promise<(Topic & { vocabularyCount: number })[]> {
+/** Bộ "Hệ thống" kèm đường dẫn ảnh bìa (dưới `/topics`, chỉ quản trị viên đọc). */
+export type TopicWithCover = Topic & { coverUrl: string | null; coverCrop: StudySetCoverCrops | null };
+
+export async function listTopics(): Promise<(TopicWithCover & { vocabularyCount: number })[]> {
   const topics = await prisma.topic.findMany({
     where: { ownerId: null },
     orderBy: { name: 'asc' },
-    include: { _count: { select: { vocabularies: true } } },
+    include: { _count: { select: { vocabularies: true } }, ...COVER_STAMP_INCLUDE },
   });
 
-  return topics.map(({ _count, ...topic }) => ({ ...topic, vocabularyCount: _count.vocabularies }));
+  return topics.map(({ _count, cover, ...topic }) => ({
+    ...topic,
+    coverUrl: coverUrlFor(ADMIN_COVER_BASE, topic.id, cover),
+    coverCrop: coverCropsFor(cover),
+    vocabularyCount: _count.vocabularies,
+  }));
 }
 
 /** Tìm bộ "Hệ thống". Bộ của người học trả 404 như thể không tồn tại với khu quản trị. */
-export async function getTopic(topicId: number): Promise<Topic> {
-  const topic = await prisma.topic.findFirst({ where: { id: topicId, ownerId: null } });
-  if (!topic) throw new NotFoundError('Không tìm thấy chủ đề');
-  return topic;
+export async function getTopic(topicId: number): Promise<TopicWithCover> {
+  const found = await prisma.topic.findFirst({ where: { id: topicId, ownerId: null }, include: COVER_STAMP_INCLUDE });
+  if (!found) throw new NotFoundError('Không tìm thấy chủ đề');
+  const { cover, ...topic } = found;
+  return { ...topic, coverUrl: coverUrlFor(ADMIN_COVER_BASE, topic.id, cover), coverCrop: coverCropsFor(cover) };
+}
+
+export async function getTopicCover(topicId: number): Promise<StudySetCover> {
+  await getTopic(topicId);
+  return getCover(topicId);
+}
+
+/**
+ * Đổi ảnh bìa bộ "Hệ thống". Ảnh là blob kiểm tra riêng nên ghi bằng lệnh riêng, nhật ký
+ * ghi ngay sau (như ảnh vật phẩm cửa hàng) — và chỉ ghi "có ảnh/không có ảnh", không ghi blob.
+ */
+export async function updateTopicCover(
+  topicId: number,
+  input: StudySetCoverInput,
+  actorId: number,
+): Promise<TopicWithCover> {
+  const topic = await getTopic(topicId);
+  const hadCover = await saveCover(topicId, input);
+  await recordAdminAction({
+    actorId,
+    action: AdminAction.TOPIC_UPDATED,
+    targetId: topicId,
+    targetLabel: topic.name,
+    // Không ghi toạ độ vùng cắt — chỉ ghi là đã chỉnh, như ảnh chỉ ghi "có ảnh".
+    changes: input.imageDataUrl
+      ? { image: { from: hadCover, to: true } }
+      : { coverCrop: { from: null, to: true } },
+  });
+  return getTopic(topicId);
+}
+
+export async function removeTopicCover(topicId: number, actorId: number): Promise<TopicWithCover> {
+  const topic = await getTopic(topicId);
+  if (await removeCover(topicId)) {
+    await recordAdminAction({
+      actorId,
+      action: AdminAction.TOPIC_UPDATED,
+      targetId: topicId,
+      targetLabel: topic.name,
+      changes: { image: { from: true, to: false } },
+    });
+  }
+  return getTopic(topicId);
 }
 
 export async function listVocabularyByTopic(topicId: number): Promise<Vocabulary[]> {

@@ -236,7 +236,7 @@ nền hệ thống SÁNG `#E7EFFA`. Chạy lại sau mỗi lần đổi màu b�
 | `brand-strong` / `surface` | Liên kết trong thẻ | 8.32:1 ✓ | 9.40:1 ✓ | 4.5 |
 | `brand-strong` / `brand-soft` | Chữ trên nền thương hiệu nhạt | 7.30:1 ✓ | 9.04:1 ✓ | 4.5 |
 | `on-brand` / `brand` | Chữ trên nút chính | 5.25:1 ✓ | 8.41:1 ✓ | 4.5 |
-| `on-brand` / `brand-vivid` | Chữ trên panel đăng nhập | 10.05:1 ✓ | 10.05:1 ✓ | 4.5 |
+| `on-accent` / `brand-vivid` | Chữ trên panel đăng nhập | 10.05:1 ✓ | 10.05:1 ✓ | 4.5 |
 | `success` / `surface` | Chữ trạng thái thành công | 5.23:1 ✓ | 6.12:1 ✓ | 4.5 |
 | `danger` / `surface` | Chữ trạng thái lỗi | 6.02:1 ✓ | 5.29:1 ✓ | 4.5 |
 | `accent-ink` / `surface` | Chữ màu nhấn | 6.36:1 ✓ | 8.81:1 ✓ | 4.5 |
@@ -249,9 +249,9 @@ nền hệ thống SÁNG `#E7EFFA`. Chạy lại sau mỗi lần đổi màu b�
 | `surface` / `page` | Thẻ nổi trên nền hệ thống | 1.16:1 | 1.15:1 | — |
 | Ảnh tên / `page` | ENG//HABIT trên nền hệ thống | 12.38:1 ✓ | 11.02:1 ✓ | 3 |
 | Ảnh tên navy / `brand-vivid` | ENG//HABIT trên panel đăng nhập | 8.35:1 ✓ | 8.35:1 ✓ | 3 |
-| `on-brand` / `accent` | Chữ trên huy hiệu hạng nhất | 8.96:1 ✓ | 8.96:1 ✓ | 4.5 |
-| `on-brand` / `rank-silver` | Chữ trên huy hiệu hạng nhì | 7.77:1 ✓ | 10.64:1 ✓ | 4.5 |
-| `on-brand` / `rank-bronze` | Chữ trên huy hiệu hạng ba | 4.55:1 ✓ | 4.55:1 ✓ | 4.5 |
+| `on-accent` / `accent` | Chữ trên huy hiệu hạng nhất | 8.96:1 ✓ | 8.96:1 ✓ | 4.5 |
+| `on-accent` / `rank-silver` | Chữ trên huy hiệu hạng nhì | 7.77:1 ✓ | 10.64:1 ✓ | 4.5 |
+| `on-accent` / `rank-bronze` | Chữ trên huy hiệu hạng ba | 4.55:1 ✓ | 4.55:1 ✓ | 4.5 |
 | `text-muted` / `rank-silver-soft` | Chữ mờ trên thẻ hạng nhì | 4.64:1 ✓ | 4.54:1 ✓ | 4.5 |
 | `text-muted` / `rank-bronze-soft` | Chữ mờ trên thẻ hạng ba | 4.55:1 ✓ | 4.94:1 ✓ | 4.5 |
 | `accent` / `surface` | Viền thẻ hạng nhất (mốc đối chiếu) | 1.93:1 | 7.83:1 | — |
@@ -315,13 +315,15 @@ Hai file ảnh giữ nguyên, **không cần chạy lại** `fe/scripts/make-wor
 
 ## Bảng màu Chibi và Theme Studio
 
-Từ khi có Theme Studio, app có **năm theme** (`fe/src/shared/theme/themes.ts`): Chibi Pastel
-(mặc định), Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển (bảng xanh dương pastel ở mục trên).
+Từ khi có Theme Studio, app có **bảy theme** (`fe/src/shared/theme/themes.ts`): Quán cà phê
+(mặc định, xem mục riêng bên dưới), Neo Brutal, Chibi Pastel, Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển
+(bảng xanh dương pastel ở mục trên).
 Bốn theme Chibi dùng chung **một bảng màu Chibi** có bản sáng và bản tối; chúng khác nhau ở
 nét riêng (`data-skin`): bố cục lưới, nền chuyển sắc, độ trong của thẻ, bóng đổ.
 
-`fe/scripts/check-contrast.mjs` đo **sáu cột**: Cổ điển sáng/tối, Chibi sáng/tối và Chibi Glass
-sáng/tối. Mọi hàng trong bảng phải đạt ở cả sáu cột.
+`fe/scripts/check-contrast.mjs` đo **mười hai cột**: Cổ điển sáng/tối, Chibi sáng/tối, Chibi Glass
+sáng/tối, Quán cà phê sáng/tối, quầy gỗ, Neo Brutal sáng/tối và thanh bên Phthalo (cột "Navy"). Mọi hàng trong bảng phải
+đạt ở cả mười hai cột.
 
 Ba quyết định đã chốt bằng số đo, đừng đổi bằng cảm tính:
 
@@ -338,6 +340,69 @@ chuyển sắc, nên script trộn màu thẻ với điểm nền KHÓ ĐỌC nh
 nhất ở chế độ tối) rồi mới đo. Đổi màu nền chuyển sắc trong `index.css` thì phải sửa cả
 `GLASS_STOPS_*` trong script. Hai token Glass phải lệch khỏi Chibi thường vì lý do này:
 `--on-page-muted` ở cả hai chế độ.
+
+## Bảng màu Quán cà phê
+
+Bốn vật liệu của một quán cà phê, mỗi vật liệu một vai trò: tường latte (`--page`, có quầng đèn
+treo và hoạ tiết mờ), giấy menu màu bọt sữa (`--surface` `#FFFBF5`), quầy gỗ óc chó (thanh bên,
+luôn tối) và caramel/đồng thau (nút, huy hiệu). Chữ là nâu espresso `#2B1A12`, không đen thuần.
+
+- **Nền chuyển sắc nên đo ở điểm khó đọc nhất**, như Glass: bản sáng đo trên `#E2D0B8` (cuối
+  dải dọc), bản tối trên `#3F2A1B` (dưới quầng đèn). Đổi nền trong `index.css` thì sửa cả hai
+  điểm này trong `CAFE_SANG`/`CAFE_TOI` của script.
+- **Cột "Quầy gỗ" chỉ có nghĩa với các hàng "trên nền hệ thống".** Các hàng trong thẻ lặp lại
+  số của Café S, vì thanh bên chỉ ghi đè token `--page`, `--hover`, `--on-page*`.
+- **`--brand` caramel `#B9824C` đạt 3.20:1 trên thẻ** — bậc sáng nhất còn qua R6, cùng lý do với
+  `#6090CF` của Cổ điển.
+
+## Bảng màu Neo Brutal
+
+Ba màu xanh, chia theo tỉ lệ 60-30-10: nền và thẻ trung tính ngả xanh (60), ba màu xanh cho
+nút, viền, thanh bên (30), vàng `#FFD23F` là điểm nhấn bổ sắc duy nhất (10).
+
+| Màu | Vai trò ở chế độ sáng | Vai trò ở chế độ tối |
+|---|---|---|
+| Phthalo Blue `#0E155E` | Chữ (16.31:1), viền `--edge`, bóng khối, thanh bên, ô lịch đậm nhất | Chữ trên nút chính và trên Periwinkle |
+| Atlantis `#206ABC` | Nút chính, chữ trắng 5.46:1 | Ô lịch bậc giữa |
+| Periwinkle `#7997E6` | `--brand-vivid` (băng nổi bật), ô lịch bậc giữa | Nút chính, chữ Phthalo 5.73:1 |
+
+Nền giấy `#EEF1FC`, thẻ trắng viền `--edge` dày 2px và bóng khối đặc lệch 4px, hàng lối tắt
+`--sky-soft` `#E6EBFB`. Thanh bên Phthalo tối ở cả hai chế độ (cột "Navy" của script; chế độ
+tối đậm thêm thành `#060A2B`). Chế độ tối dùng nền `#090D33` và thẻ `#121947`, cùng họ Phthalo,
+không dùng xám trung tính.
+
+- **Chữ trên nút chính là TRẮNG ở chế độ sáng** (5.46:1) — theme duy nhất làm vậy. Chữ Phthalo
+  trên Atlantis chỉ 2.99:1. Vì thế `--brand-hover` ĐẬM xuống (`#1A5AA3`, 6.92:1) chứ không sáng
+  lên như các theme chữ tối. Ở chế độ tối nút lên Periwinkle và chữ trên nút đổi lại thành
+  Phthalo (5.73:1); hover sáng lên `#93ACEE` (7.28:1).
+- **Periwinkle không làm chữ và không làm nền cho chữ trắng**: trên thẻ trắng nó chỉ đạt
+  2.84:1. Ở chế độ sáng nó chỉ xuất hiện làm nền cho chữ Phthalo (`--on-accent`).
+- **Liên kết dùng `#185A9E`**, đậm hơn Atlantis một bậc: 7.01:1 trên thẻ, 5.76:1 trên
+  `--brand-soft`. Atlantis làm chữ trên nền nhạt chỉ còn khoảng 4.5:1, sát ngưỡng.
+- **`--edge` không thay `--line`.** Viền đậm chỉ ở thẻ và control; kẻ đậm mọi đường phân cách là
+  biến giao diện thành giấy kẻ ô. Ở chế độ tối viền chuyển Periwinkle sáng `#8FA4EC`, bóng khối
+  vẫn đen.
+- **`--line-strong` của Neo Brutal bằng `--edge`** để các khối tự vẽ (ảnh xem trước bộ thẻ, ô
+  ngày, viên đếm) cùng nét đậm với thẻ.
+
+## Cặp nền đặc / chữ
+
+Chữ trên nền đặc dùng token đi cặp với nền, không dùng chữ thường và không dùng màu cố định:
+
+| Nền đặc | Chữ |
+|---|---|
+| `brand`, `brand-hover` | `on-brand` — theme tự chọn sáng hay tối |
+| `accent`, `rank-silver`, `rank-bronze`, `brand-vivid` | `on-accent` — luôn tối |
+| `success`, `danger`, `brand-strong`, `accent-ink` | `on-fill` |
+| `content`, `ink` (nền đảo màu) | `surface` |
+
+`--on-brand` và `--on-accent` từng là MỘT token (`--on-brand` gánh cả nền vàng và huy hiệu). Hệ
+quả: không theme nào đặt được chữ trắng trên nút xanh đậm mà không biến chữ trên nền vàng thành
+trắng trên vàng (1.6:1). Tách ra từ đợt thêm Neo Brutal xanh dương; giá trị `--on-accent` của các
+theme cũ bằng đúng `--on-brand` cũ nên không đổi gì trên màn hình.
+
+`fe/scripts/check-fill-text.mjs` soát bảng này trên toàn bộ `fe/src` (lệnh `check:colors`, CI
+chạy). Nó cũng bắt nút tự viết tay có nền đặc mà thiếu móc `ui-button`.
 
 ---
 

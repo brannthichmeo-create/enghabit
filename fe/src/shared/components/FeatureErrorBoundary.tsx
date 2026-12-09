@@ -49,7 +49,7 @@ class ErrorBoundaryView extends Component<Props, State> {
         </p>
         <button
           onClick={() => this.setState({ error: null })}
-          className="mt-3 rounded-lg bg-danger px-4 py-1.5 text-sm font-medium text-on-fill hover:bg-danger/85"
+          className="ui-button mt-3 rounded-lg bg-danger px-4 py-1.5 text-sm font-medium text-on-fill hover:bg-danger/85"
         >
           {t('Thử lại')}
         </button>
