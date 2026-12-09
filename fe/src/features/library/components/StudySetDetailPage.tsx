@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Ban, Flag, GraduationCap, Library, Pencil, Share2, Trash2, Zap } from 'lucide-react';
-import { FeatureKey, StudySetVisibility, type StudySetCard, type StudySetDetail } from '@enghabit/shared';
+import { ArrowLeft, Ban, Flag, GraduationCap, Library, Pencil, Puzzle, Share2, Trash2, Zap } from 'lucide-react';
+import { FeatureKey, MATCH_MIN_PAIRS, StudySetVisibility, type StudySetCard, type StudySetDetail } from '@enghabit/shared';
 import { getErrorMessage } from '../../../shared/lib/api-client';
 import { Badge, Button, Card, EmptyState, PageHeader, SkeletonList } from '../../../shared/components/ui';
 import { useBreadcrumbTail } from '../../../shared/components/Breadcrumb';
@@ -171,6 +171,17 @@ function Detail({ set }: { set: StudySetDetail }): JSX.Element {
           {reviewEnabled && (
             <Button variant="secondary" icon={Zap} disabled={!hasCards} onClick={() => navigate(`/review?cram=${set.id}`)}>
               {t('Ôn nhanh')}
+            </Button>
+          )}
+          {reviewEnabled && (
+            <Button
+              variant="secondary"
+              icon={Puzzle}
+              disabled={set.cardCount < MATCH_MIN_PAIRS}
+              title={set.cardCount < MATCH_MIN_PAIRS ? t('Cần ít nhất {n} thẻ.', { n: MATCH_MIN_PAIRS }) : undefined}
+              onClick={() => navigate(`/review/match?set=${set.id}`)}
+            >
+              {t('Nối từ')}
             </Button>
           )}
           {isPublic && !set.block && (

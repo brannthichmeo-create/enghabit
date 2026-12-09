@@ -2,6 +2,8 @@ import {
   ActivityType,
   ChoiceDirection,
   FeatureKey,
+  MATCH_DECK_MAX,
+  MATCH_MIN_PAIRS,
   MIN_CARDS_FOR_MULTIPLE_CHOICE,
   RATING_QUALITY,
   StudyGroup,
@@ -17,6 +19,7 @@ import {
   isPassingQuality,
   isWeakCard,
   pickDirection,
+  pickMatchPairs,
   qualityForMultipleChoice,
   reviewCard,
   shuffle,
@@ -26,6 +29,7 @@ import {
   type ChoiceCard,
   type FinishSessionResult,
   type LocalDate,
+  type MatchDeck,
   type Paginated,
   type ReviewHistoryQueryInput,
   type ReviewQuality,
@@ -475,6 +479,35 @@ export async function finishSession(userId: number, timezone: string, sessionKey
   }
 
   return { logged: true, answered, correct };
+}
+
+// ---------------------------------------------------------------------------
+// Trò chơi Nối từ
+// ---------------------------------------------------------------------------
+
+/**
+ * Bộ cặp cho một lượt Nối từ.
+ *
+ * Trò chơi thuộc Ôn tập nên đi theo cờ `FLASHCARDS`. Như Cram Mode, nó KHÔNG ghi gì cả:
+ * không SRS, không `card_reviews`, không `ActivityLog` — chơi lại một bộ nhỏ là cày được
+ * XP và chuỗi ngày vô hạn. Vì không có gì để gian lận, đáp án đi kèm bộ cặp và client tự
+ * chấm; quyền đọc vẫn qua `readableSetWhere` như mọi lối vào bộ thẻ khác.
+ */
+export async function getMatchDeck(userId: number, setId: number): Promise<MatchDeck> {
+  await assertSourceEnabled(StudySource.REVIEW);
+  const set = await findReadableSet(userId, setId);
+
+  const cards = await prisma.vocabulary.findMany({
+    where: { topicId: set.id },
+    select: { id: true, word: true, meaning: true, phonetic: true },
+  });
+
+  const pairs = pickMatchPairs(cards, MATCH_DECK_MAX);
+  if (pairs.length < MATCH_MIN_PAIRS) {
+    throw new BadRequestError(`Bộ thẻ cần ít nhất ${MATCH_MIN_PAIRS} cặp từ không trùng nhau để chơi Nối từ`);
+  }
+
+  return { setId: set.id, setName: set.name, pairs };
 }
 
 // ---------------------------------------------------------------------------

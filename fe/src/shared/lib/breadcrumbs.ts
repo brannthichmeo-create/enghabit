@@ -27,6 +27,7 @@ const TRAILS: Record<string, Crumb[]> = {
   '/library': [{ label: 'Thư viện' }],
   '/learn': [{ label: 'Học' }],
   '/review': [{ label: 'Ôn tập' }],
+  '/review/match': [{ label: 'Ôn tập', to: '/review' }, { label: 'Nối từ' }],
   '/leaderboard': [{ label: 'Bảng xếp hạng' }],
   '/friends': [{ label: 'Bạn bè' }],
   '/shop': [{ label: 'Cửa hàng' }],

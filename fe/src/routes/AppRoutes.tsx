@@ -16,6 +16,7 @@ import { LibraryPage } from '../features/library/components/LibraryPage';
 import { StudySetDetailPage } from '../features/library/components/StudySetDetailPage';
 import { LearnPage } from '../features/study/components/LearnPage';
 import { ReviewPage } from '../features/study/components/ReviewPage';
+import { MatchGamePage } from '../features/study/components/MatchGamePage';
 import { LeaderboardPage } from '../features/leaderboard/components/LeaderboardPage';
 import { ShopPage } from '../features/shop/components/ShopPage';
 import { WalletPage } from '../features/shop/components/WalletPage';
@@ -80,6 +81,10 @@ export function AppRoutes(): JSX.Element {
         />
         <Route path="/learn" element={<Gated flag={FeatureKey.LEARN} name="Học"><LearnPage /></Gated>} />
         <Route path="/review" element={<Gated flag={FeatureKey.FLASHCARDS} name="Ôn tập"><ReviewPage /></Gated>} />
+        <Route
+          path="/review/match"
+          element={<Gated flag={FeatureKey.FLASHCARDS} name="Nối từ"><MatchGamePage /></Gated>}
+        />
         <Route
           path="/leaderboard"
           element={<Gated flag={FeatureKey.LEADERBOARD} name="Bảng xếp hạng"><LeaderboardPage /></Gated>}

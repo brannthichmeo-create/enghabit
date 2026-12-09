@@ -18,7 +18,7 @@ Các feature FE còn lại (habits, goals, admin) đã có sẵn API backend và
 - Tạo và quản lý thói quen học tập (hằng ngày, N lần/tuần, theo thứ), có lượng mỗi lần và mức tối thiểu cho ngày bận; thói quen tự tích (việc ngoài app) hoặc tự động hoàn thành khi học trong app; gắn thói quen vào mục tiêu
 - Ghi danh sách việc cần làm trong ngày (`/todos`), đánh dấu xong ngay trên thanh trên cùng mà không rời màn hình đang mở
 - Khám phá bộ thẻ công khai, tự tạo bộ thẻ riêng tư/công khai, chia sẻ và báo cáo vi phạm (`/library`)
-- Học một bộ thẻ bằng flashcard hoặc trắc nghiệm (`/learn`), ôn thẻ tới hạn/quá hạn/yếu theo SM-2 (`/review`)
+- Học một bộ thẻ bằng flashcard hoặc trắc nghiệm (`/learn`), ôn thẻ tới hạn/quá hạn/yếu theo SM-2 (`/review`), chơi **Nối từ** có giới hạn giờ (`/review/match`)
 - Xem chuỗi ngày học liên tiếp (streak), tỷ lệ hoàn thành thói quen, thống kê theo ngày/tuần/tháng
 - Điểm danh mỗi ngày nhận xu, làm ba nhiệm vụ ngày, mua vật phẩm giữ chuỗi để không mất streak khi lỡ nghỉ một hôm
 - Dùng xu mua vật phẩm trang trí trong cửa hàng (`/shop`), xem số dư và lịch sử thu chi trong ví (`/wallet`), giữ vật phẩm đã thích và đã mua trong kho (`/inventory`) rồi chọn một vật phẩm mỗi loại để hiển thị
@@ -50,6 +50,11 @@ trước khi sửa. Thay cho module `lessons` (gỡ 12/09/2026) và màn `/flash
   hiển thị "Số phiên học mỗi tuần"). Không đổi tên enum: `activity_logs` còn dữ liệu cũ.
 - **Cram Mode không ghi gì cả** — không SRS, không `card_reviews`, không `ActivityLog`.
   Ghi vào là cày được XP và streak vô hạn.
+- **Trò chơi Nối từ (`/review/match`) cũng không ghi gì cả**, cùng lý do. Vì thế nó là
+  ngoại lệ của "đáp án không rời server": `GET /study/match` trả cả từ lẫn nghĩa và client
+  tự chấm — không có gì để gian lận. Thêm ghi XP/SRS cho trò chơi thì phải chuyển chấm
+  về server trước. Một lượt không có hai cặp trùng từ/nghĩa (`pickMatchPairs`), vì chấm
+  theo id. Luật điểm ở `shared/study/match-game.ts`; đặc tả mục 4.7 của tài liệu trên.
 - **`card_reviews` chỉ phục vụ lịch sử và độ chính xác.** Streak, XP, thống kê ngày vẫn
   đọc `ActivityLog` — đếm hoạt động từ `card_reviews` là tạo nguồn số liệu thứ hai.
 - **Kiểm duyệt như nhóm lớp:** người học báo cáo bộ công khai, quản trị viên chặn (bắt buộc

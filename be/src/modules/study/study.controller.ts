@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import {
+  matchDeckQuerySchema,
   reviewHistoryQuerySchema,
   type FinishSessionInput,
   type StudyQuestionsInput,
@@ -38,6 +39,11 @@ export async function dueCount(req: Request, res: Response): Promise<void> {
 export async function stats(req: Request, res: Response): Promise<void> {
   const user = currentUser(req);
   res.json(await studyService.getStats(user.id, user.timezone));
+}
+
+export async function matchDeck(req: Request, res: Response): Promise<void> {
+  const { setId } = getValidatedQuery(req, matchDeckQuerySchema);
+  res.json(await studyService.getMatchDeck(currentUser(req).id, setId));
 }
 
 export async function history(req: Request, res: Response): Promise<void> {

@@ -127,6 +127,8 @@ Sửa ở đây nếu không đúng ý.
 | I-11 | Dòng tên cột nhận cả tiếng Việt lẫn tiếng Anh, chỉ công nhận khi có đủ cột Từ và Nghĩa; không có thì đọc theo thứ tự Từ, Nghĩa, Phiên âm, Câu ví dụ | Thẻ đầu tiên có từ "word" không bị nuốt thành tên cột |
 | I-12 | Trùng = cùng từ VÀ cùng nghĩa (không phân biệt hoa thường, khoảng trắng); thẻ trùng bị bỏ qua, không ghi đè. BE chống trùng lại bằng cùng khoá `cardImportKey` | Một từ nhiều nghĩa là nhiều thẻ có chủ ý; ghi đè sẽ xoá mất sửa tay của chủ bộ |
 
+| I-13 | Thêm **trò chơi Nối từ** ở `/review/match` (mục 4.7). Không phải `StudyMode` thứ ba: không đi qua `/study/questions`, không có mã câu hỏi | D-07 giới hạn cách làm thẻ được CHẤM và GHI. Trò chơi không ghi gì nên không mở rộng D-07 |
+
 ---
 
 ## 4. Quy tắc nghiệp vụ
@@ -219,6 +221,26 @@ Một thẻ có thể vừa Quá hạn vừa Yếu; hai nhóm không loại tr�
 | BR-MOD-03 | Quản trị viên chặn thì **bắt buộc ghi lý do**, viết cho người dùng cuối đọc — chủ bộ thẻ thấy nguyên văn |
 | BR-MOD-04 | Không có "xoá bộ thẻ" ở phía quản trị. Chặn đảo ngược được, xoá thì mất dữ liệu (cùng lý do với nhóm lớp) |
 | BR-MOD-05 | Chặn hoặc bỏ qua báo cáo đều sinh thông báo qua `notification.service.createNotification()` |
+
+### 4.7 Trò chơi Nối từ
+
+Ôn tập bằng trò chơi: chạm một ô TỪ rồi ô NGHĨA của nó. Luật chơi ở
+`shared/src/study/match-game.ts`, màn chơi ở `fe/src/features/study/components/MatchGame.tsx`.
+
+| Mã | Quy tắc |
+|---|---|
+| BR-MATCH-01 | Nối đúng: cặp sáng xanh, nảy lên rồi biến mất, cộng `matchPoints(combo)` (10 điểm, mỗi cặp đúng liên tiếp +5, thưởng tối đa +20) |
+| BR-MATCH-02 | Nối sai: hai ô nháy đỏ và lắc, **điểm giữ nguyên**; chỉ chuỗi đúng liên tiếp về 0. Chạm hai ô cùng phía là đổi lựa chọn, không tính sai |
+| BR-MATCH-03 | Mỗi lượt có giới hạn thời gian người chơi chọn trước (60 / 90 / 120 / 180 giây). Hết giờ hoặc nối hết cặp thì kết thúc |
+| BR-MATCH-04 | Tạm dừng được bất cứ lúc nào (nút hoặc phím P): đồng hồ đứng yên, bàn vẫn đọc được để suy nghĩ nhưng không chạm được. Rời tab thì tự tạm dừng |
+| BR-MATCH-05 | Bàn 6 cặp (12 ô); dọn sạch thì bàn kế tiếp hiện ra, đồng hồ dừng trong lúc chuyển bàn. Một lượt tối đa 60 cặp, bộ ít hơn 4 cặp hợp lệ thì không chơi |
+| BR-MATCH-06 | Một lượt không có hai cặp trùng từ hoặc trùng nghĩa (`pickMatchPairs`) — trò chơi chấm theo id, hai ô cùng chữ "ngân hàng" là người chơi không có cách nào biết ô nào đúng |
+| BR-MATCH-07 | **Không ghi gì cả**: không SRS, không `card_reviews`, không `ActivityLog`, không lưu điểm — cùng lý do với Cram Mode (BR-CRAM-02). Vì vậy đáp án được gửi xuống client cùng bộ cặp và client tự chấm: không có gì để gian lận |
+| BR-MATCH-08 | Chỉ một người chơi. Không có chế độ đối kháng hay chơi chung bàn |
+| BR-MATCH-09 | Thuộc Ôn tập: cờ `FLASHCARDS`, quyền đọc bộ thẻ qua `findReadableSet` như mọi lối vào khác (`GET /study/match?setId=`, người không có quyền nhận 404) |
+
+Lối vào: thẻ "Trò chơi nối từ" ở `/review` và nút "Nối từ" ở trang chi tiết bộ thẻ
+(`/review/match?set=<id>`). Âm thanh tự sinh bằng Web Audio (không tải tệp), mặc định tắt.
 
 ---
 

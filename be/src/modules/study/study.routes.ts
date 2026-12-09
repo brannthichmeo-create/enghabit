@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   UserRole,
   finishSessionSchema,
+  matchDeckQuerySchema,
   reviewHistoryQuerySchema,
   studyQuestionsSchema,
   submitAnswerSchema,
@@ -26,3 +27,5 @@ studyRoutes.get('/overview', asyncHandler(controller.overview));
 studyRoutes.get('/due-count', asyncHandler(controller.dueCount));
 studyRoutes.get('/stats', asyncHandler(controller.stats));
 studyRoutes.get('/history', validateQuery(reviewHistoryQuerySchema), asyncHandler(controller.history));
+// Trò chơi Nối từ — chỉ đọc, không ghi SRS hay ActivityLog (xem study.service `getMatchDeck`).
+studyRoutes.get('/match', validateQuery(matchDeckQuerySchema), asyncHandler(controller.matchDeck));

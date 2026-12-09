@@ -72,7 +72,28 @@ export const reviewHistoryQuerySchema = z.object({
 });
 export type ReviewHistoryQueryInput = z.infer<typeof reviewHistoryQuerySchema>;
 
+/** Trò chơi Nối từ: lấy bộ cặp của MỘT bộ thẻ. Query string nên phải coerce. */
+export const matchDeckQuerySchema = z.object({
+  setId: z.coerce.number().int().positive(),
+});
+export type MatchDeckQueryInput = z.infer<typeof matchDeckQuerySchema>;
+
 // --- Kiểu dữ liệu trả về ---
+
+/** Một cặp của trò chơi Nối từ. Có cả đáp án — trò chơi không ghi gì nên chấm ở client. */
+export interface MatchPair {
+  id: number;
+  word: string;
+  meaning: string;
+  phonetic: string | null;
+}
+
+export interface MatchDeck {
+  setId: number;
+  setName: string;
+  /** Đã xáo trộn và bỏ cặp trùng từ/nghĩa (`pickMatchPairs`). */
+  pairs: MatchPair[];
+}
 
 export interface FlashcardQuestion {
   kind: typeof StudyMode.FLASHCARD;

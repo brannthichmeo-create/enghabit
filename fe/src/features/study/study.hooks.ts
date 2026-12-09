@@ -9,6 +9,7 @@ import type {
   AnswerResult,
   CardReviewRow,
   FinishSessionResult,
+  MatchDeck,
   Paginated,
   StudyOverview,
   StudyQuestionsInput,
@@ -61,6 +62,15 @@ export function useLoadQuestions(): UseMutationResult<StudyQuestionsResult, Erro
  */
 export function useSubmitAnswer(): UseMutationResult<AnswerResult, Error, SubmitAnswerInput> {
   return useMutation({ mutationFn: studyApi.submitAnswer });
+}
+
+/**
+ * Lấy bộ cặp cho một lượt Nối từ. Là mutation vì mỗi lượt cần một lần xáo trộn mới —
+ * "Chơi lại" mà nhận lại đúng bàn cũ từ cache thì người chơi nhớ vị trí chứ không nhớ từ.
+ * Trò chơi không ghi gì nên chơi xong KHÔNG cần làm mới dữ liệu nào.
+ */
+export function useLoadMatchDeck(): UseMutationResult<MatchDeck, Error, number> {
+  return useMutation({ mutationFn: studyApi.getMatchDeck });
 }
 
 export function useFinishSession(): UseMutationResult<FinishSessionResult, Error, string> {

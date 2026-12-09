@@ -1434,6 +1434,56 @@ body,
 }
 
 /* =============================================================================
+ * TRÒ CHƠI NỐI TỪ (features/study/components/MatchGame.tsx)
+ *
+ * Đường nối giữa hai ô vừa ghép đúng: vẽ dần từ ô chọn trước sang ô chọn sau rồi mờ đi.
+ * `pathLength=1` trên <path> nên dasharray/dashoffset tính theo tỉ lệ, không cần đo độ dài.
+ * Nhãn "+điểm" bay lên từ giữa đường nối. Cả hai giữ trạng thái cuối (mờ hẳn) và nằm
+ * trong lớp `pointer-events: none`, không chặn thao tác trên bàn.
+ * ========================================================================== */
+.match-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: match-link 700ms ease-out forwards;
+}
+
+@keyframes match-link {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.match-points {
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: match-points 900ms ease-out forwards;
+}
+
+@keyframes match-points {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -180%) scale(1);
+  }
+}
+
+/* =============================================================================
  * CẢNH NỀN ĐỘNG (shared/components/AmbientScene.tsx) — chỉ theme Quán cà phê
  *
  * Mặc định ẩn hẳn (`display: none` nên không tốn khung hình nào). Mọi chuyển động chỉ

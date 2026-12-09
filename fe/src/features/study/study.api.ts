@@ -2,6 +2,7 @@ import type {
   AnswerResult,
   CardReviewRow,
   FinishSessionResult,
+  MatchDeck,
   Paginated,
   ReviewHistoryQueryInput,
   StudyOverview,
@@ -46,5 +47,11 @@ export async function getStats(): Promise<StudyStats> {
 
 export async function getHistory(query: Partial<ReviewHistoryQueryInput>): Promise<Paginated<CardReviewRow>> {
   const { data } = await apiClient.get<Paginated<CardReviewRow>>('/study/history', { params: query });
+  return data;
+}
+
+/** Bộ cặp cho một lượt Nối từ. Mỗi lần gọi xáo trộn lại nên không cache. */
+export async function getMatchDeck(setId: number): Promise<MatchDeck> {
+  const { data } = await apiClient.get<MatchDeck>('/study/match', { params: { setId } });
   return data;
 }

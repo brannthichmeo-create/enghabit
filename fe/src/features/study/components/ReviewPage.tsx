@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Check, History, Layers, X, Zap } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Check, History, Layers, Puzzle, X, Zap } from 'lucide-react';
 import {
   StudyGroup,
   StudyMode,
@@ -158,6 +158,25 @@ function ReviewTab({ onStart }: { onStart: (session: Omit<ActiveSession, 'key'>)
           >
             {t('Ôn nhanh ({n})', { n: data.weak })}
           </Button>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 font-semibold text-content">
+              <Puzzle className="h-4 w-4 text-brand-strong" aria-hidden />
+              {t('Trò chơi nối từ')}
+            </h2>
+            <p className="mt-0.5 text-sm text-content-muted">
+              {t('Nối từ với nghĩa của nó trước khi hết giờ. Chơi thoải mái — không đổi lịch ôn chính thức.')}
+            </p>
+          </div>
+          <Link to="/review/match">
+            <Button variant="secondary" icon={Puzzle}>
+              {t('Chơi Nối từ')}
+            </Button>
+          </Link>
         </div>
       </Card>
 
