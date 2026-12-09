@@ -314,7 +314,7 @@ thống, không gắn với "một ngày học" của riêng người dùng nào
 - Bắt buộc có script `be/prisma/scripts/recompute-streak.ts` tính lại `UserStreak` từ `ActivityLog` (chạy được cho 1 user hoặc toàn bộ user).
 - Khi phát hiện streak sai: chạy lại script này, **không sửa tay** giá trị trong bảng.
 - Thống kê ngày/tuần/tháng **tính trực tiếp từ `ActivityLog`** (query on-the-fly), không tạo bảng tổng hợp riêng — ở quy mô vài trăm user, thêm bảng tổng hợp chỉ làm tăng nguy cơ lệch số liệu mà không có lợi ích thực tế.
-- **Bảng xếp hạng cũng vậy**: `leaderboard.service` group `ActivityLog` theo user mỗi lần đọc, không có bảng điểm riêng. Điểm xếp hạng dùng lại đúng `xpFromActivityCounts` của `shared/level` — dựng thang điểm riêng cho bảng xếp hạng là tạo ra hai cách tính song song, và người dùng sẽ thấy "cấp độ nói một đằng, thứ hạng nói một nẻo". Chỉ xếp hạng tài khoản `USER` đang `ACTIVE`.
+- **Bảng xếp hạng cũng vậy**: `leaderboard.service` group `ActivityLog` theo user mỗi lần đọc, không có bảng điểm riêng. Điểm xếp hạng dùng lại đúng `xpFromActivityCounts` của `shared/level` — dựng thang điểm riêng cho bảng xếp hạng là tạo ra hai cách tính song song, và người dùng sẽ thấy "cấp độ nói một đằng, thứ hạng nói một nẻo". Chỉ xếp hạng tài khoản `USER` đang `ACTIVE`. Bảng Tuần/Tháng xem được kỳ cũ (`date` = một ngày trong kỳ, `resolveLeaderboardPeriod` của `shared/leaderboard`); kỳ đã qua **tự chốt số** vì truy vấn chặn cả hai đầu `local_date` — không lưu bảng kết quả kỳ, lưu là thêm nguồn số liệu thứ hai. Đồng hồ đếm ngược tới `closesAt` = 00:00 ngày sau kỳ theo giờ người xem.
 
 ### Mục tiêu và thói quen (module `goals` + `habits`)
 

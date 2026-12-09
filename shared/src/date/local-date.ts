@@ -75,3 +75,45 @@ export function eachDayBetween(from: LocalDate, to: LocalDate): LocalDate[] {
   if (total < 0) return [];
   return Array.from({ length: total + 1 }, (_, i) => addDays(from, i));
 }
+
+/** Ngày cuối tháng chứa `date`. */
+export function endOfMonth(date: LocalDate): LocalDate {
+  const [year, month] = date.split('-').map(Number) as [number, number];
+  // Ngày 0 của tháng sau = ngày cuối của tháng này.
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+}
+
+/**
+ * Thời điểm UTC của 00:00 ngày `date` theo timezone `timeZone` — nghĩa là lúc ngày đó
+ * BẮT ĐẦU ở chỗ người dùng. Dùng cho đồng hồ đếm ngược tới lúc một kỳ khép lại.
+ *
+ * Lặp hai lần để chịu được ngày đổi giờ (DST): lần đầu đoán bằng độ lệch của chính mốc
+ * UTC, lần hai sửa bằng độ lệch tại mốc vừa đoán.
+ */
+export function startOfLocalDayUtc(date: LocalDate, timeZone: string): Date {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  const wallClock = Date.UTC(year, month - 1, day);
+  let guess = wallClock;
+  for (let i = 0; i < 2; i += 1) {
+    guess = wallClock - timeZoneOffsetMs(new Date(guess), timeZone);
+  }
+  return new Date(guess);
+}
+
+/** Độ lệch (ms) của giờ địa phương so với UTC tại một thời điểm, vd +7h = 25 200 000. */
+function timeZoneOffsetMs(instant: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(instant);
+  const get = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
+}

@@ -1,8 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Award, Crown, Flame, Layers, Medal, Sparkles, Trophy } from 'lucide-react';
-import { FeatureKey, type LeaderboardEntry, type LeaderboardMetric, type LeaderboardQueryInput } from '@enghabit/shared';
-import { getErrorMessage } from '../../../shared/lib/api-client';
 import {
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Crown,
+  Flame,
+  Layers,
+  Lock,
+  Medal,
+  RefreshCw,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
+import {
+  FeatureKey,
+  addDays,
+  resolveLeaderboardPeriod,
+  todayLocalDate,
+  type LeaderboardEntry,
+  type LeaderboardMetric,
+  type LeaderboardPeriod,
+  type LeaderboardQueryInput,
+  type LocalDate,
+} from '@enghabit/shared';
+import { getErrorMessage } from '../../../shared/lib/api-client';
+import { formatDateTime } from '../../../shared/lib/date-time';
+import {
+  Badge,
+  Button,
   Card,
   EmptyState,
   ErrorMessage,
@@ -10,7 +36,8 @@ import {
   SkeletonList,
 } from '../../../shared/components/ui';
 import { Avatar } from '../../../shared/components/Sidebar';
-import { useT } from '../../../shared/i18n/language';
+import { useLocale, useT } from '../../../shared/i18n/language';
+import { useCurrentUser } from '../../auth/auth.store';
 import { useLeaderboard } from '../leaderboard.hooks';
 import { useFeatureQueryEnabled } from '../../feature-flags/feature-flag.hooks';
 import { UserProfileDialog } from '../../friends/components/UserProfileDialog';
@@ -31,14 +58,13 @@ import { UserProfileDialog } from '../../friends/components/UserProfileDialog';
  * Cấp độ hiện cạnh tên luôn là cấp độ của CẢ HÀNH TRÌNH, không đổi theo hai trục lọc
  * trên — xem ghi chú ở `LeaderboardEntry.level`.
  *
- * Mặc định là tuần này chứ không phải toàn thời gian: bảng toàn thời gian gần như bất
- * động, người mới nhìn vào thấy mình ở đáy và không có cách nào leo lên trong tầm nhìn
- * vài ngày. Bảng theo tuần thì tuần nào cũng có cơ hội.
+ * Bảng Tuần và Tháng chọn được kỳ để xem (`PeriodPanel`). Kỳ hiện tại có đồng hồ đếm
+ * ngược tới lúc chốt; kỳ đã qua là kết quả đã chốt số, không tải lại định kỳ nữa.
  */
 
 const RANGE_LABELS: Record<LeaderboardQueryInput['range'], string> = {
-  week: 'Tuần này',
-  month: 'Tháng này',
+  week: 'Tuần',
+  month: 'Tháng',
   all: 'Từ trước tới nay',
 };
 
@@ -57,13 +83,17 @@ const PODIUM_SIZE = 3;
 
 export function LeaderboardPage(): JSX.Element {
   const t = useT();
+  const locale = useLocale();
   const [range, setRange] = useState<LeaderboardQueryInput['range']>('all');
+  /** Một ngày trong kỳ đang xem; `null` = kỳ hiện tại (xem `useLeaderboard`). */
+  const [date, setDate] = useState<LocalDate | null>(null);
   const [metric, setMetric] = useState<LeaderboardMetric>('xp');
   const [scope, setScope] = useState<LeaderboardQueryInput['scope']>('all');
   const [profileId, setProfileId] = useState<string | null>(null);
   const friendsEnabled = useFeatureQueryEnabled(FeatureKey.FRIENDS);
   const effectiveScope = friendsEnabled && scope === 'friends' ? 'friends' : 'all';
-  const board = useLeaderboard(range, metric, effectiveScope);
+  const board = useLeaderboard(range, metric, effectiveScope, date);
+  const period = range === 'all' ? null : board.data?.period ?? null;
 
   useEffect(() => {
     if (!friendsEnabled && scope === 'friends') setScope('all');
@@ -147,7 +177,11 @@ export function LeaderboardPage(): JSX.Element {
               key={key}
               role="tab"
               aria-selected={range === key}
-              onClick={() => setRange(key)}
+              onClick={() => {
+                setRange(key);
+                // Đổi tuần ↔ tháng thì về kỳ hiện tại: tháng đang xem không suy ra được tuần nào.
+                setDate(null);
+              }}
               className={`rounded-md px-4 py-1.5 text-sm transition ${
                 range === key
                   ? 'bg-surface font-medium text-content shadow-sm'
@@ -159,6 +193,22 @@ export function LeaderboardPage(): JSX.Element {
           ))}
         </div>
       </div>
+
+      {period && (
+        <PeriodPanel
+          range={range as 'week' | 'month'}
+          period={period}
+          onNavigate={setDate}
+          onClosed={() => void board.refetch()}
+        />
+      )}
+
+      {board.data && (
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-on-page-muted">
+          <RefreshCw className="h-3 w-3 shrink-0" aria-hidden />
+          {t('Cập nhật lần cuối: {time}', { time: formatDateTime(board.data.generatedAt, locale) })}
+        </p>
+      )}
 
       {board.isLoading && <SkeletonList rows={5} />}
       {board.isError && <ErrorMessage>{getErrorMessage(board.error)}</ErrorMessage>}
@@ -245,6 +295,174 @@ export function LeaderboardPage(): JSX.Element {
         </p>
       )}
       {profileId && <UserProfileDialog publicId={profileId} onClose={() => setProfileId(null)} />}
+    </div>
+  );
+}
+
+/**
+ * Chọn kỳ của bảng Tuần/Tháng, kèm trạng thái của kỳ: còn bao lâu nữa chốt, hay đã chốt.
+ *
+ * Nút "kỳ sau" khoá ở kỳ hiện tại (kỳ chưa tới không có gì để xếp), nút "kỳ trước" khoá
+ * khi đã lùi tới kỳ chứa hoạt động sớm nhất của hệ thống — lùi thêm chỉ ra bảng rỗng.
+ */
+function PeriodPanel({
+  range,
+  period,
+  onNavigate,
+  onClosed,
+}: {
+  range: 'week' | 'month';
+  period: LeaderboardPeriod;
+  onNavigate: (date: LocalDate | null) => void;
+  onClosed: () => void;
+}): JSX.Element {
+  const t = useT();
+  const locale = useLocale();
+  const user = useCurrentUser();
+  const isWeek = range === 'week';
+  const canGoBack = period.earliestDate !== null && period.from > period.earliestDate;
+
+  const goNext = (): void => {
+    const next = addDays(period.to, 1);
+    const today = todayLocalDate(user?.timezone ?? 'Asia/Ho_Chi_Minh');
+    // Tới kỳ hiện tại thì trả về `null` chứ không giữ ngày cụ thể — xem `useLeaderboard`.
+    onNavigate(resolveLeaderboardPeriod(range, next, today).isCurrent ? null : next);
+  };
+
+  return (
+    <Card className="mb-3 !p-4">
+      {period.isCurrent ? (
+        <div className="flex flex-col items-center gap-2">
+          <p className="flex items-center gap-1.5 text-sm text-content-soft">
+            <Clock className="h-4 w-4 shrink-0 text-brand-strong" aria-hidden />
+            {t(isWeek ? 'Bảng xếp hạng tuần chốt sau:' : 'Bảng xếp hạng tháng chốt sau:')}
+          </p>
+          <Countdown target={period.closesAt} onDone={onClosed} />
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge tone="slate" icon={Lock}>
+            {t('Đã kết thúc lúc {time}', { time: formatDateTime(period.closesAt, locale) })}
+          </Badge>
+          <button
+            type="button"
+            onClick={() => onNavigate(null)}
+            className="text-xs font-medium text-brand-strong hover:underline"
+          >
+            {t(isWeek ? 'Về tuần này' : 'Về tháng này')}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={ChevronLeft}
+          disabled={!canGoBack}
+          onClick={() => onNavigate(addDays(period.from, -1))}
+        >
+          {t(isWeek ? 'Tuần trước' : 'Tháng trước')}
+        </Button>
+
+        <p className="min-w-0 text-center text-sm font-semibold text-content sm:text-base" aria-live="polite">
+          {isWeek
+            ? t('Tuần {from} – {to}', {
+                from: formatDay(period.from, locale, false),
+                to: formatDay(period.to, locale, true),
+              })
+            : formatMonth(period.from, locale)}
+        </p>
+
+        <Button variant="secondary" size="sm" disabled={period.isCurrent} onClick={goNext}>
+          {t(isWeek ? 'Tuần sau' : 'Tháng sau')}
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/** LocalDate là nhãn ngày, nên định dạng ở UTC — định dạng theo giờ máy là lệch một ngày. */
+function formatDay(date: LocalDate, locale: string, withYear: boolean): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: '2-digit',
+    ...(withYear ? { year: 'numeric' } : {}),
+  });
+}
+
+function formatMonth(date: LocalDate, locale: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+const SECOND = 1000;
+const COUNTDOWN_UNITS = [
+  { label: 'Ngày', ms: 86_400 * SECOND },
+  { label: 'Giờ', ms: 3_600 * SECOND },
+  { label: 'Phút', ms: 60 * SECOND },
+  { label: 'Giây', ms: SECOND },
+] as const;
+
+/**
+ * Đồng hồ đếm ngược tới `target`. Hết giờ thì gọi `onDone` MỘT lần để tải bảng của kỳ
+ * mới — không thì màn hình đứng ở 00:00:00:00 tới lượt tải lại định kỳ kế tiếp.
+ *
+ * `role="timer"` không tự đọc to mỗi giây (aria-live mặc định off); nhãn đầy đủ nằm ở
+ * `aria-label` cho trình đọc màn hình đọc khi được hỏi tới.
+ */
+function Countdown({ target, onDone }: { target: string; onDone: () => void }): JSX.Element {
+  const t = useT();
+  const targetMs = new Date(target).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  const remaining = Math.max(0, targetMs - now);
+  const done = remaining === 0;
+
+  useEffect(() => {
+    if (done) return undefined;
+    const id = window.setInterval(() => setNow(Date.now()), SECOND);
+    return () => window.clearInterval(id);
+  }, [done]);
+
+  useEffect(() => {
+    if (done) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ gọi một lần lúc vừa hết giờ
+  }, [done]);
+
+  let rest = remaining;
+  const parts = COUNTDOWN_UNITS.map((unit) => {
+    const value = Math.floor(rest / unit.ms);
+    rest -= value * unit.ms;
+    return { label: unit.label, value };
+  });
+
+  return (
+    <div
+      role="timer"
+      aria-label={t('{d} ngày {h} giờ {m} phút {s} giây', {
+        d: Math.floor(remaining / COUNTDOWN_UNITS[0].ms),
+        h: Math.floor(remaining / COUNTDOWN_UNITS[1].ms) % 24,
+        m: Math.floor(remaining / COUNTDOWN_UNITS[2].ms) % 60,
+        s: Math.floor(remaining / SECOND) % 60,
+      })}
+      className="flex items-start gap-1.5"
+    >
+      {parts.map((part, index) => (
+        <div key={part.label} className="flex items-start gap-1.5" aria-hidden>
+          {index > 0 && <span className="pt-1.5 text-lg font-bold text-content-muted">:</span>}
+          <div className="flex flex-col items-center">
+            <span className="min-w-[2.75rem] rounded-lg border border-line bg-sunken px-2 py-1.5 text-center text-lg font-bold tabular-nums text-content">
+              {String(part.value).padStart(2, '0')}
+            </span>
+            <span className="mt-1 text-[11px] text-content-muted">{t(part.label)}</span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

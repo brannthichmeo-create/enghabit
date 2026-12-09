@@ -2,17 +2,18 @@ import {
   ActivityType,
   UserRole,
   UserStatus,
-  startOfMonth,
-  startOfWeek,
+  addDays,
+  resolveLeaderboardPeriod,
+  startOfLocalDayUtc,
   todayLocalDate,
   xpFromActivityCounts,
   type LeaderboardEntry,
+  type LeaderboardPeriod,
   type LeaderboardQueryInput,
   type LeaderboardResult,
-  type LocalDate,
 } from '@enghabit/shared';
 import { prisma } from '../../lib/prisma.js';
-import { toDbDate } from '../../common/utils/db-date.js';
+import { fromDbDate, toDbDate } from '../../common/utils/db-date.js';
 import { getLevelsFor } from '../statistics/statistics.service.js';
 import { getEquippedFrameUrls } from '../shop/shop.frame.js';
 import { avatarToDataUrl } from '../auth/avatar-data.js';
@@ -35,6 +36,10 @@ import { avatarToDataUrl } from '../auth/avatar-data.js';
  *
  * Chỉ xếp hạng tài khoản `USER` đang hoạt động: quản trị viên không đi học, còn tài
  * khoản bị khoá thì không nên tiếp tục chiếm chỗ trong bảng.
+ *
+ * Bảng tuần/tháng xem được kỳ cũ (`query.date`). Kỳ đã qua tự CHỐT SỐ vì truy vấn chặn
+ * cả hai đầu `local_date` — không ai ghi được hoạt động vào ngày đã qua — nên không cần
+ * bảng lưu kết quả kỳ: lưu là thêm một nguồn số liệu thứ hai để lệch với `ActivityLog`.
  */
 
 export async function getLeaderboard(
@@ -42,7 +47,7 @@ export async function getLeaderboard(
   timezone: string,
   query: LeaderboardQueryInput,
 ): Promise<LeaderboardResult> {
-  const from = rangeStart(query.range, todayLocalDate(timezone));
+  const period = query.range === 'all' ? null : await loadPeriod(query.range, query.date, timezone);
   let scopeUserIds: number[] | undefined;
   if (query.scope === 'friends') {
     const friendships = await prisma.friendship.findMany({
@@ -58,7 +63,7 @@ export async function getLeaderboard(
   const rows = await prisma.activityLog.groupBy({
     by: ['userId', 'type'],
     where: {
-      ...(from && { localDate: { gte: toDbDate(from) } }),
+      ...(period && { localDate: { gte: toDbDate(period.from), lte: toDbDate(period.to) } }),
       user: { role: UserRole.USER, status: UserStatus.ACTIVE },
       ...(scopeUserIds ? { userId: { in: scopeUserIds } } : {}),
     },
@@ -140,6 +145,8 @@ export async function getLeaderboard(
   return {
     range: query.range,
     metric: query.metric,
+    period,
+    generatedAt: new Date().toISOString(),
     entries,
     // Đã nằm trong bảng thì không lặp lại ở dưới.
     me: mine && mine.rank > query.limit ? mine : null,
@@ -163,9 +170,19 @@ async function loadProfiles(
   );
 }
 
-/** Mốc bắt đầu của khoảng; `null` nghĩa là tính từ trước tới nay. */
-function rangeStart(range: LeaderboardQueryInput['range'], today: LocalDate): LocalDate | null {
-  if (range === 'week') return startOfWeek(today);
-  if (range === 'month') return startOfMonth(today);
-  return null;
+/** Kỳ tuần/tháng chứa `anchor` (mặc định hôm nay theo giờ người xem). */
+async function loadPeriod(
+  range: 'week' | 'month',
+  anchor: string | undefined,
+  timezone: string,
+): Promise<LeaderboardPeriod> {
+  const { from, to, isCurrent } = resolveLeaderboardPeriod(range, anchor, todayLocalDate(timezone));
+  const earliest = await prisma.activityLog.aggregate({ _min: { localDate: true } });
+  return {
+    from,
+    to,
+    isCurrent,
+    closesAt: startOfLocalDayUtc(addDays(to, 1), timezone).toISOString(),
+    earliestDate: earliest._min.localDate ? fromDbDate(earliest._min.localDate) : null,
+  };
 }

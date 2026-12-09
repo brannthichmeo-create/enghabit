@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { localDateSchema } from './common.schema.js';
+import type { LocalDate } from '../date/local-date.js';
 
 /**
  * Bảng xếp hạng người học.
@@ -14,6 +16,9 @@ import { z } from 'zod';
  *
  * Cả hai cách đều xem được theo tuần, tháng hoặc toàn thời gian — `metric` và `range`
  * là hai trục độc lập, không phải bốn bảng cố định.
+ *
+ * Tuần và tháng chọn được kỳ cũ qua `date`. Kỳ đã qua là kỳ ĐÃ CHỐT SỐ — xem
+ * `resolveLeaderboardPeriod` (shared/leaderboard).
  */
 
 export const leaderboardQuerySchema = z.object({
@@ -23,6 +28,12 @@ export const leaderboardQuerySchema = z.object({
    * - `all`: tổng từ trước tới nay, khớp với "Tổng điểm" ở trang cá nhân
    */
   range: z.enum(['week', 'month', 'all']).default('week'),
+  /**
+   * Một ngày bất kỳ trong tuần/tháng muốn xem; bỏ trống = kỳ hiện tại. Gửi NGÀY chứ
+   * không gửi "lùi N kỳ": số lùi đổi nghĩa ngay khi sang kỳ mới, ngày thì không.
+   * Bỏ qua với `range = all`.
+   */
+  date: localDateSchema.optional(),
   /** Xếp theo điểm học tập (XP) hay theo tổng số lượt hoạt động. */
   metric: z.enum(['xp', 'activities']).default('xp'),
   /** Chỉ xếp hạng mọi người hoặc riêng bạn bè ACCEPTED. */
@@ -64,9 +75,28 @@ export interface LeaderboardEntry {
   avatarFrameUrl: string | null;
 }
 
+/** Kỳ đang xem của bảng tuần/tháng. */
+export interface LeaderboardPeriod {
+  from: LocalDate;
+  to: LocalDate;
+  /** Kỳ chứa hôm nay, còn đang tính điểm. `false` = đã chốt số. */
+  isCurrent: boolean;
+  /**
+   * Thời điểm (ISO, UTC) kỳ khép lại: 00:00 ngày sau `to` theo timezone người xem.
+   * Kỳ hiện tại dùng để đếm ngược, kỳ đã qua dùng để ghi "đã chốt lúc".
+   */
+  closesAt: string;
+  /** Ngày hoạt động sớm nhất của hệ thống — FE khoá nút "kỳ trước" khi đã lùi tới đó. */
+  earliestDate: LocalDate | null;
+}
+
 export interface LeaderboardResult {
   range: LeaderboardQueryInput['range'];
   metric: LeaderboardMetric;
+  /** `null` với bảng toàn thời gian. */
+  period: LeaderboardPeriod | null;
+  /** Lúc backend tính bảng (ISO) — "Cập nhật lần cuối". */
+  generatedAt: string;
   /** Top N theo thứ hạng. */
   entries: LeaderboardEntry[];
   /**
