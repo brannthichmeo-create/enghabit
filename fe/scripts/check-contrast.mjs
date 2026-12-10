@@ -41,13 +41,13 @@ const SANG = {
   lineOnPage: '#BBCFE8',
 
   text: '#18212E',
-  textSoft: '#44536A',
-  textMuted: '#5E6D83',
+  textSoft: '#384457',
+  textMuted: '#4A5566',
 
   onPage: '#18212E',        // nền hệ thống sáng nên bộ này TỐI, ngược hẳn bản cũ
-  onPageSoft: '#3D4B5F',
-  onPageMuted: '#55647A',
-  onPageLink: '#1D57A8',
+  onPageSoft: '#374456',
+  onPageMuted: '#485568',
+  onPageLink: '#1A4E97',
 
   brand: '#6090CF',         // xanh dương dịu; đây là bậc SÁNG NHẤT còn đạt 3:1 trên thẻ trắng (R6)
   brandStrong: '#1E4E8C',
@@ -57,12 +57,12 @@ const SANG = {
   onAccent: '#0F1B2E',       // chữ trên nền thương hiệu — tối ở cả hai chế độ
 
   accent: '#EAB22D',
-  accentInk: '#7D5900',
+  accentInk: '#755300',
   accentSoft: '#FAF5E2',
 
-  success: '#2F7A4D',
+  success: '#276540',
   successSoft: '#E8F4EC',
-  danger: '#B03A2E',
+  danger: '#9E3429',
   dangerSoft: '#FAEEEC',
   onFill: '#FFFFFF',
 
@@ -147,17 +147,17 @@ const CHIBI_SANG = {
   lineControl: '#7C74A0',
   lineOnPage: '#DDD6F5',
 
-  text: '#263253',          // Deep Navy của bản thiết kế
-  textSoft: '#4A5274',
-  textMuted: '#5F6485',
+  text: '#1A233A',          // Deep Navy của bản thiết kế
+  textSoft: '#3B415C',
+  textMuted: '#4D516C',
 
-  onPage: '#263253',
-  onPageSoft: '#46506F',
-  onPageMuted: '#5F6585',
-  onPageLink: '#5B3FC4',
+  onPage: '#1A233A',
+  onPageSoft: '#3B415C',
+  onPageMuted: '#515671',
+  onPageLink: '#462F9A',
 
   brand: '#9677F5',         // #A78BFA của bản thiết kế chỉ 2.72:1 trên thẻ — xuống một bậc
-  brandStrong: '#5B3FC4',
+  brandStrong: '#5137B3',
   brandSoft: '#EFEAFE',
   brandVivid: '#C9B8FD',
   brandHover: '#A78BFA',
@@ -165,12 +165,12 @@ const CHIBI_SANG = {
   onAccent: '#1E1B3A',
 
   accent: '#F5B83D',
-  accentInk: '#8A5A00',
+  accentInk: '#7A4F00',
   accentSoft: '#FFF6DB',
 
-  success: '#1F7A52',
+  success: '#196343',
   successSoft: '#E3F7EE',
-  danger: '#C2414B',
+  danger: '#9D333B',
   dangerSoft: '#FDECEE',
   onFill: '#FFFFFF',
 
@@ -249,7 +249,7 @@ const GLASS_SANG = {
   ...CHIBI_SANG,
   page: glassPageSang,
   hover: glassPageSang,
-  onPageMuted: '#555B7B',
+  onPageMuted: '#474C66',
   surface: blend('#FFFFFF', glassPageSang, 0.7),
 };
 
@@ -281,16 +281,16 @@ const CAFE_SANG = {
   lineOnPage: '#D6C1A6',
 
   text: '#2B1A12',          // espresso
-  textSoft: '#5A4032',
-  textMuted: '#75594A',
+  textSoft: '#51392D',
+  textMuted: '#614A3D',
 
   onPage: '#2B1A12',
-  onPageSoft: '#4E3628',
-  onPageMuted: '#664A3A',
-  onPageLink: '#7A3A10',
+  onPageSoft: '#412D21',
+  onPageMuted: '#553E30',
+  onPageLink: '#64300D',
 
   brand: '#B9824C',         // caramel
-  brandStrong: '#6E4420',   // quế
+  brandStrong: '#69411F',   // quế
   brandSoft: '#F3E6D6',
   brandVivid: '#E2C29A',
   brandHover: '#C99560',
@@ -298,12 +298,12 @@ const CAFE_SANG = {
   onAccent: '#241309',
 
   accent: '#C9973A',        // đồng thau
-  accentInk: '#7A5510',
+  accentInk: '#6F4D0F',
   accentSoft: '#F7ECD6',
 
-  success: '#3F6B3B',
+  success: '#365D33',
   successSoft: '#E9F1E4',
-  danger: '#A3392A',
+  danger: '#943426',
   dangerSoft: '#FAEAE5',
   onFill: '#FFFFFF',
 
@@ -401,16 +401,16 @@ const BRUTAL_SANG = {
   lineOnPage: '#C9D2F0',
 
   text: '#0E155E',          // Phthalo
-  textSoft: '#353D7A',
-  textMuted: '#555D8E',
+  textSoft: '#333A74',
+  textMuted: '#474E77',
 
   onPage: '#0E155E',
   onPageSoft: '#353D7A',
-  onPageMuted: '#515A8B',
-  onPageLink: '#185A9E',
+  onPageMuted: '#4A527F',
+  onPageLink: '#165290',
 
   brand: '#206ABC',         // Atlantis — đủ đậm cho chữ TRẮNG
-  brandStrong: '#185A9E',
+  brandStrong: '#154D87',
   brandSoft: '#E1E9FA',
   brandVivid: '#7997E6',    // Periwinkle — chỉ làm nền cho chữ Phthalo
   brandHover: '#1A5AA3',    // ĐẬM xuống khi rê chuột, vì chữ trên nút là chữ trắng
@@ -418,12 +418,12 @@ const BRUTAL_SANG = {
   onAccent: '#0E155E',
 
   accent: '#FFD23F',
-  accentInk: '#7A5800',
+  accentInk: '#705100',
   accentSoft: '#FFF3C4',
 
-  success: '#1E7A45',
+  success: '#186137',
   successSoft: '#E2F4E8',
-  danger: '#C0392B',
+  danger: '#9D2F23',
   dangerSoft: '#FDE9E6',
   onFill: '#FFFFFF',
 
@@ -592,6 +592,26 @@ for (const [name, use, pick, min] of PAIRS) {
     values.map((v) => (v.toFixed(2) + mark(v)).padStart(9)).join('') +
     '  ' + (min || '—'),
   );
+}
+
+// R26 — theme SÁNG: chữ trên mọi nền nhạt phải đậm hơn mức AA tối thiểu. 4.5:1 đạt chuẩn
+// nhưng chữ 11–14px trên nền pastel vẫn nhạt nhoà, nên nâng ngưỡng riêng cho nhóm này.
+const NEN_NHAT = ['surface', 'sunken', 'brandSoft', 'accentSoft', 'successSoft', 'dangerSoft', 'skySoft', 'blushSoft', 'rankSilverSoft', 'rankBronzeSoft'];
+const CHU_NEN_NHAT = [['textSoft', 8.5], ['textMuted', 6.5], ['brandStrong', 7], ['accentInk', 6], ['success', 6], ['danger', 6]];
+const SANG_PALETTES = PALETTES.filter(([n]) => ['Sáng', 'Chibi S', 'Glass S', 'Café S', 'Brutal S'].includes(n));
+
+console.log('\n' + '─'.repeat(WIDTH));
+console.log('Chữ trên nền nhạt, theme sáng — tỷ lệ THẤP NHẤT qua mọi nền nhạt');
+console.log('Chữ'.padEnd(62) + SANG_PALETTES.map(([n]) => n.padStart(9)).join('') + '  Ngưỡng');
+for (const [fg, min] of CHU_NEN_NHAT) {
+  const values = SANG_PALETTES.map(([, p]) => Math.min(...NEN_NHAT.map((bg) => cr(p[fg], p[bg]))));
+  if (values.some((v) => v < min)) fail += 1;
+  console.log(fg.padEnd(62) + values.map((v) => (v.toFixed(2) + (v >= min ? '✓' : '✗')).padStart(9)).join('') + '  ' + min);
+}
+for (const [fg, min] of [['onPageSoft', 7], ['onPageMuted', 6]]) {
+  const values = SANG_PALETTES.map(([, p]) => cr(p[fg], p.page));
+  if (values.some((v) => v < min)) fail += 1;
+  console.log(`${fg} / page`.padEnd(62) + values.map((v) => (v.toFixed(2) + (v >= min ? '✓' : '✗')).padStart(9)).join('') + '  ' + min);
 }
 
 // R24 — thang lịch hoạt động phải có độ sáng biến thiên đơn điệu

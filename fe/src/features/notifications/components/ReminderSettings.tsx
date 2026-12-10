@@ -81,7 +81,7 @@ export function ReminderSettings(): JSX.Element {
           hint={t('Tắt thì không nhận bất kỳ nhắc nhở tự động nào.')}
         />
 
-        <div className={`mt-5 space-y-3 border-t border-line pt-4 ${isEnabled ? '' : 'pointer-events-none opacity-50'}`}>
+        <div className={`mt-5 space-y-3 border-t border-line pt-4 ${isEnabled ? '' : 'pointer-events-none opacity-70'}`}>
           <Toggle
             checked={remindStreakAtRisk}
             onChange={setRemindStreakAtRisk}
@@ -106,7 +106,7 @@ export function ReminderSettings(): JSX.Element {
         </div>
       </Card>
 
-      <div className={`mt-4 ${isEnabled ? '' : 'opacity-60'}`}>
+      <div className={`mt-4 ${isEnabled ? '' : 'opacity-70'}`}>
         <ReminderList reminders={reminders} />
       </div>
     </section>
@@ -205,7 +205,7 @@ function ReminderRow({
   const isToggling = update.isPending && update.variables?.id === reminder.id;
 
   return (
-    // Lời nhắc đang tắt thì mờ đi, nhưng công tắc và các nút vẫn rõ để bật lại được.
+    // Lời nhắc đang tắt đổi sang chữ bậc mờ — không dùng opacity, chữ pha loãng là khó đọc.
     <div className="flex flex-wrap items-center gap-3">
       <span
         className={`w-16 shrink-0 text-lg font-bold tabular-nums ${
@@ -215,8 +215,8 @@ function ReminderRow({
         {reminder.timeOfDay}
       </span>
 
-      <span className={`min-w-0 flex-1 ${reminder.isEnabled ? '' : 'opacity-60'}`}>
-        <span className="block truncate text-sm font-medium text-content-soft">
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate text-sm font-medium ${reminder.isEnabled ? 'text-content' : 'text-content-muted'}`}>
           {reminder.label || t('Nhắc học')}
         </span>
         <span className="block text-xs text-content-muted">

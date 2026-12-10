@@ -587,10 +587,10 @@ function Tile({
         gone ? 'pointer-events-none scale-90 opacity-0' : ''
       } ${disabled && !gone ? 'cursor-not-allowed' : ''}`}
     >
-      <span className="absolute left-2.5 top-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-70" aria-hidden>
+      <span className="absolute left-2.5 top-1.5 text-[10px] font-semibold uppercase tracking-wider" aria-hidden>
         {sideLabel}
       </span>
-      {isWord && tile.phonetic && <span className="text-xs opacity-75">{tile.phonetic}</span>}
+      {isWord && tile.phonetic && <span className="text-xs">{tile.phonetic}</span>}
       <span
         className={`[overflow-wrap:anywhere] ${isWord ? 'text-lg font-bold' : long ? 'text-xs font-medium' : 'text-sm font-semibold'}`}
       >

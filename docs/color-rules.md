@@ -91,6 +91,27 @@ Không dùng `text-white` cố định trên nền màu. Tạo token `--on-brand
 
 Lưu ý: brand và status có thể cần token khác nhau. Ở chế độ sáng, xanh thương hiệu là màu sáng vừa (cần chữ tối) trong khi success/danger là màu đậm (cần chữ trắng).
 
+### R26 — Nền nhạt thì chữ đậm: ngưỡng riêng cho theme sáng
+
+4.5:1 là mức sàn, không phải mức dễ đọc: chữ 11–14px màu xám nhạt trên nền pastel đạt chuẩn mà
+vẫn nhoà. Ở **theme sáng**, đo mỗi màu chữ trên nền nhạt **tệ nhất** (thẻ, vùng chìm và mọi nền
+`*-soft`) và giữ tối thiểu:
+
+| Token chữ | Ngưỡng |
+|---|---|
+| `text-soft` | 8.5 |
+| `text-muted` | 6.5 |
+| `brand-strong` | 7 |
+| `accent-ink`, `success`, `danger` | 6 |
+| `on-page-soft` / `page` | 7 |
+| `on-page-muted` / `page` | 6 |
+
+`check-contrast.mjs` chặn khi tụt dưới các số này. Cần đậm hơn thì **hạ độ sáng, giữ sắc độ**.
+
+Hệ quả cho component: **không làm mờ chữ bằng `opacity` hay `text-…/70`** để báo trạng thái —
+pha loãng là mất tương phản mà script không đo được. Dùng bậc chữ mờ, nền `sunken` hoặc nhãn.
+Ngoại lệ: khối đang vô hiệu hoá hoặc đang chờ tải trong chốc lát.
+
 ---
 
 ## 3. Hoà sắc
@@ -218,31 +239,31 @@ Ví dụ: trong bảng đang dùng, cam và vàng không được đứng cạnh
 
 ## Bảng đối chiếu bảng màu hiện tại
 
-Đo ngày 05/09/2026, sau khi thêm huy chương bạc/đồng cho bảng xếp hạng và nâng bạc lên
+Cột Sáng đo lại ngày 10/12/2026 khi đậm hoá chữ trên nền nhạt (R26). Trước đó đo ngày 05/09/2026, sau khi thêm huy chương bạc/đồng cho bảng xếp hạng và nâng bạc lên
 bậc sáng hơn. Bảng gốc đo ngày 04/09/2026 khi đổi sang bảng màu **xanh dương pastel** với
 nền hệ thống SÁNG `#E7EFFA`. Chạy lại sau mỗi lần đổi màu bằng `node fe/scripts/check-contrast.mjs`.
 
 | Cặp màu | Dùng ở đâu | Sáng | Tối | Ngưỡng |
 |---|---|---|---|---|
 | `text` / `surface` | Chữ chính trong thẻ | 16.21:1 ✓ | 12.48:1 ✓ | 4.5 |
-| `text-soft` / `surface` | Chữ phụ trong thẻ | 7.80:1 ✓ | 8.01:1 ✓ | 4.5 |
-| `text-muted` / `surface` | Chữ mờ trong thẻ | 5.26:1 ✓ | 5.20:1 ✓ | 4.5 |
-| `text-muted` / `sunken` | Chữ mờ trên vùng chìm | 4.81:1 ✓ | 5.53:1 ✓ | 4.5 |
+| `text-soft` / `surface` | Chữ phụ trong thẻ | 9.85:1 ✓ | 8.01:1 ✓ | 4.5 |
+| `text-muted` / `surface` | Chữ mờ trong thẻ | 7.55:1 ✓ | 5.20:1 ✓ | 4.5 |
+| `text-muted` / `sunken` | Chữ mờ trên vùng chìm | 6.90:1 ✓ | 5.53:1 ✓ | 4.5 |
 | `on-page` / `page` | Chữ chính trên nền hệ thống | 13.99:1 ✓ | 14.32:1 ✓ | 4.5 |
-| `on-page-soft` / `page` | Mục điều hướng | 7.65:1 ✓ | 9.19:1 ✓ | 4.5 |
-| `on-page-muted` / `page` | Nhãn nhóm, chữ mờ ngoài thẻ | 5.19:1 ✓ | 5.96:1 ✓ | 4.5 |
-| `on-page-link` / `page` | Liên kết trên nền hệ thống | 6.08:1 ✓ | 8.43:1 ✓ | 4.5 |
+| `on-page-soft` / `page` | Mục điều hướng | 8.53:1 ✓ | 9.19:1 ✓ | 4.5 |
+| `on-page-muted` / `page` | Nhãn nhóm, chữ mờ ngoài thẻ | 6.53:1 ✓ | 5.96:1 ✓ | 4.5 |
+| `on-page-link` / `page` | Liên kết trên nền hệ thống | 7.02:1 ✓ | 8.43:1 ✓ | 4.5 |
 | `on-page` / `hover` | Mục điều hướng khi di chuột | 12.58:1 ✓ | 10.30:1 ✓ | 4.5 |
 | `brand-strong` / `surface` | Liên kết trong thẻ | 8.32:1 ✓ | 9.40:1 ✓ | 4.5 |
 | `brand-strong` / `brand-soft` | Chữ trên nền thương hiệu nhạt | 7.30:1 ✓ | 9.04:1 ✓ | 4.5 |
 | `on-brand` / `brand` | Chữ trên nút chính | 5.25:1 ✓ | 8.41:1 ✓ | 4.5 |
 | `on-accent` / `brand-vivid` | Chữ trên panel đăng nhập | 10.05:1 ✓ | 10.05:1 ✓ | 4.5 |
-| `success` / `surface` | Chữ trạng thái thành công | 5.23:1 ✓ | 6.12:1 ✓ | 4.5 |
-| `danger` / `surface` | Chữ trạng thái lỗi | 6.02:1 ✓ | 5.29:1 ✓ | 4.5 |
-| `accent-ink` / `surface` | Chữ màu nhấn | 6.36:1 ✓ | 8.81:1 ✓ | 4.5 |
-| `accent-ink` / `accent-soft` | Chữ nhấn trên nền nhấn nhạt | 5.82:1 ✓ | 9.00:1 ✓ | 4.5 |
-| `on-fill` / `success` | Chữ trên nền thành công | 5.23:1 ✓ | 7.02:1 ✓ | 4.5 |
-| `on-fill` / `danger` | Chữ trên nền lỗi | 6.02:1 ✓ | 6.07:1 ✓ | 4.5 |
+| `success` / `surface` | Chữ trạng thái thành công | 6.95:1 ✓ | 6.12:1 ✓ | 4.5 |
+| `danger` / `surface` | Chữ trạng thái lỗi | 7.05:1 ✓ | 5.29:1 ✓ | 4.5 |
+| `accent-ink` / `surface` | Chữ màu nhấn | 7.01:1 ✓ | 8.81:1 ✓ | 4.5 |
+| `accent-ink` / `accent-soft` | Chữ nhấn trên nền nhấn nhạt | 6.42:1 ✓ | 9.00:1 ✓ | 4.5 |
+| `on-fill` / `success` | Chữ trên nền thành công | 6.95:1 ✓ | 7.02:1 ✓ | 4.5 |
+| `on-fill` / `danger` | Chữ trên nền lỗi | 7.05:1 ✓ | 6.07:1 ✓ | 4.5 |
 | `line-control` / `surface` | Viền ô nhập | 3.99:1 ✓ | 4.11:1 ✓ | 3 |
 | `brand` / `surface` | Nút chính nổi trên thẻ | 3.29:1 ✓ | 7.35:1 ✓ | 3 |
 | `line-on-page` / `page` | Viền khung app (trang trí) | 1.37:1 | 1.48:1 | — |
@@ -252,8 +273,8 @@ nền hệ thống SÁNG `#E7EFFA`. Chạy lại sau mỗi lần đổi màu b�
 | `on-accent` / `accent` | Chữ trên huy hiệu hạng nhất | 8.96:1 ✓ | 8.96:1 ✓ | 4.5 |
 | `on-accent` / `rank-silver` | Chữ trên huy hiệu hạng nhì | 7.77:1 ✓ | 10.64:1 ✓ | 4.5 |
 | `on-accent` / `rank-bronze` | Chữ trên huy hiệu hạng ba | 4.55:1 ✓ | 4.55:1 ✓ | 4.5 |
-| `text-muted` / `rank-silver-soft` | Chữ mờ trên thẻ hạng nhì | 4.64:1 ✓ | 4.54:1 ✓ | 4.5 |
-| `text-muted` / `rank-bronze-soft` | Chữ mờ trên thẻ hạng ba | 4.55:1 ✓ | 4.94:1 ✓ | 4.5 |
+| `text-muted` / `rank-silver-soft` | Chữ mờ trên thẻ hạng nhì | 6.66:1 ✓ | 4.54:1 ✓ | 4.5 |
+| `text-muted` / `rank-bronze-soft` | Chữ mờ trên thẻ hạng ba | 6.53:1 ✓ | 4.94:1 ✓ | 4.5 |
 | `accent` / `surface` | Viền thẻ hạng nhất (mốc đối chiếu) | 1.93:1 | 7.83:1 | — |
 | `rank-silver` / `surface` | Viền thẻ hạng nhì | 2.22:1 | 9.29:1 | — |
 | `rank-bronze` / `surface` | Viền thẻ hạng ba | 3.79:1 | 3.98:1 | — |
@@ -377,7 +398,7 @@ không dùng xám trung tính.
   Phthalo (5.73:1); hover sáng lên `#93ACEE` (7.28:1).
 - **Periwinkle không làm chữ và không làm nền cho chữ trắng**: trên thẻ trắng nó chỉ đạt
   2.84:1. Ở chế độ sáng nó chỉ xuất hiện làm nền cho chữ Phthalo (`--on-accent`).
-- **Liên kết dùng `#185A9E`**, đậm hơn Atlantis một bậc: 7.01:1 trên thẻ, 5.76:1 trên
+- **Liên kết dùng `#154D87`**, đậm hơn Atlantis hai bậc: 8.59:1 trên thẻ, 7.06:1 trên
   `--brand-soft`. Atlantis làm chữ trên nền nhạt chỉ còn khoảng 4.5:1, sát ngưỡng.
 - **`--edge` không thay `--line`.** Viền đậm chỉ ở thẻ và control; kẻ đậm mọi đường phân cách là
   biến giao diện thành giấy kẻ ô. Ở chế độ tối viền chuyển Periwinkle sáng `#8FA4EC`, bóng khối

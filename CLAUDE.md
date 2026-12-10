@@ -582,13 +582,15 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
 
 ## Quy chuẩn màu và logo (frontend)
 
-> Bộ quy tắc phối màu đầy đủ (25 quy tắc, có mã R1-R25 để trích dẫn) nằm trong
+> Bộ quy tắc phối màu đầy đủ (26 quy tắc, có mã R1-R26 để trích dẫn) nằm trong
 > **`docs/color-rules.md`**. Đọc file đó trước khi đổi bất kỳ màu nào, và chạy lại
 > bảng đối chiếu tương phản ở cuối file sau khi đổi.
 
 - Màu thương hiệu khai báo trong `fe/src/index.css` dưới dạng **kênh màu** (`--brand: 19 112 114;`),
   không phải hex. Tailwind cần dạng này để áp được độ mờ (`text-ink/70`, `bg-brand/20`);
   nếu khai báo hex thuần, các class có `/` **bị bỏ qua âm thầm** — không báo lỗi, chỉ mất màu khi chạy.
+- **Nền nhạt thì chữ đậm (R26):** theme sáng giữ chữ phụ ≥ 8.5:1, chữ mờ ≥ 6.5:1 trên mọi nền
+  nhạt; không làm mờ chữ bằng `opacity`/`text-…/70` để báo trạng thái.
 - Các giá trị màu đã kiểm tra tương phản WCAG, **không đổi bằng cảm tính**. Đổi thì phải chạy lại
   bảng đối chiếu ở cuối `docs/color-rules.md`, trên **cả hai chế độ**.
 - **Nền hệ thống là xanh pastel `#E7EFFA` — SÁNG ở chế độ sáng, navy `#141B26` ở chế độ tối.**

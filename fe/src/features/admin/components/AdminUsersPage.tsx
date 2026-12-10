@@ -208,7 +208,7 @@ function UserRowView({ user, onOpen }: { user: AdminUserRow; onOpen: () => void 
   const isSelf = user.id === currentUser?.id;
 
   return (
-    <tr className={user.status === UserStatus.LOCKED ? 'opacity-70' : ''}>
+    <tr className={user.status === UserStatus.LOCKED ? 'bg-sunken' : ''}>
       <td className="py-2.5">
         <button onClick={onOpen} className="text-left hover:underline">
           <span className="block font-medium text-content">

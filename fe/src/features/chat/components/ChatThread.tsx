@@ -593,7 +593,7 @@ function Bubble({
   return (
     <p
       title={title}
-      className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${colors} ${corners} ${muted ? 'opacity-60' : ''}`}
+      className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${colors} ${corners} ${muted ? 'opacity-80' : ''}`}
     >
       {children}
     </p>

@@ -191,7 +191,7 @@ function GroupRow({ group, onOpen }: { group: AdminGroupRow; onOpen: () => void 
   const t = useT();
 
   return (
-    <tr className={group.block ? 'opacity-70' : ''}>
+    <tr className={group.block ? 'bg-sunken' : ''}>
       <td className="py-2.5">
         <button onClick={onOpen} className="text-left hover:underline">
           <span className="flex items-center gap-2 font-medium text-content">
