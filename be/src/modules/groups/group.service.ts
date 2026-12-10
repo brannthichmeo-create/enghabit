@@ -328,6 +328,7 @@ export async function getGroupDetail(groupId: number, userId: number): Promise<G
           id: true,
           name: true,
           username: true,
+          publicId: true,
           avatar: true,
           streak: { select: { currentStreak: true } },
           _count: { select: { activityLogs: true } },
@@ -351,6 +352,7 @@ export async function getGroupDetail(groupId: number, userId: number): Promise<G
     }),
     members: members.map((m) => ({
       userId: m.user.id,
+      publicId: m.user.publicId,
       name: m.user.name,
       username: m.user.username,
       role: m.role,
@@ -582,6 +584,7 @@ export async function addMember(
       id: true,
       name: true,
       username: true,
+      publicId: true,
       avatar: true,
       streak: { select: { currentStreak: true } },
       _count: { select: { activityLogs: true } },
@@ -609,6 +612,7 @@ export async function addMember(
 
   return {
     userId: user.id,
+    publicId: user.publicId,
     name: user.name,
     username: user.username,
     role: member.role,

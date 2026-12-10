@@ -134,6 +134,8 @@ export interface GroupSummary {
 
 export interface GroupMemberRow {
   userId: number;
+  /** Mã công khai — để bấm vào thành viên mở hộp thoại hồ sơ (`/friends/users/:publicId/profile`). */
+  publicId: string | null;
   name: string;
   username: string;
   role: GroupMemberRole;

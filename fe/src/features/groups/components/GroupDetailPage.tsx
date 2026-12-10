@@ -49,6 +49,7 @@ import { PostComposer } from '../../community/components/PostComposer';
 import { Modal } from '../../../shared/components/Modal';
 import { Avatar } from '../../../shared/components/Sidebar';
 import { PostDetailView } from '../../community/components/PostDetailView';
+import { UserProfileDialog } from '../../friends/components/UserProfileDialog';
 import { GroupDocumentsTab } from './GroupDocumentsTab';
 import { GroupStudySetsTab } from './GroupStudySetsTab';
 import {
@@ -232,6 +233,7 @@ function GroupFeed({ groupId }: { groupId: number }): JSX.Element {
   const [composing, setComposing] = useState(false);
   const [composerDirty, setComposerDirty] = useState(false);
   const [openPostId, setOpenPostId] = useState<number | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
   const confirm = useConfirm();
 
   // Bảng tin nhóm không có bộ lọc riêng: bài trong nhóm ít, lọc thêm chỉ làm rối.
@@ -308,9 +310,16 @@ function GroupFeed({ groupId }: { groupId: number }): JSX.Element {
 
       <div className="space-y-3">
         {posts.data?.items.map((post) => (
-          <PostCard key={post.id} post={post} onOpen={() => setOpenPostId(post.id)} />
+          <PostCard
+            key={post.id}
+            post={post}
+            onOpen={() => setOpenPostId(post.id)}
+            onOpenProfile={setProfileId}
+          />
         ))}
       </div>
+
+      {profileId && <UserProfileDialog publicId={profileId} onClose={() => setProfileId(null)} />}
     </div>
   );
 }
@@ -328,6 +337,7 @@ function MemberList({ group }: { group: GroupDetail }): JSX.Element {
   const addMember = useAddMember();
 
   const [identifier, setIdentifier] = useState('');
+  const [profileId, setProfileId] = useState<string | null>(null);
 
   const submitAdd = (event: FormEvent): void => {
     event.preventDefault();
@@ -390,13 +400,20 @@ function MemberList({ group }: { group: GroupDetail }): JSX.Element {
                 <td className="py-2.5">
                   {/* Trước đây chỉ có tên chữ. Thêm avatar để thành viên thấy khung viền của
                       nhau — đó là lý do người ta bỏ xu ra mua khung. */}
-                  <span className="flex items-center gap-2.5">
+                  {/* Bấm vào thành viên mở hộp thoại hồ sơ (ảnh bìa, cấp, chuỗi) như ở Cộng đồng. */}
+                  <button
+                    type="button"
+                    disabled={!member.publicId}
+                    onClick={() => member.publicId && setProfileId(member.publicId)}
+                    className="flex items-center gap-2.5 rounded-lg text-left enabled:hover:opacity-85"
+                    aria-label={t('Xem trang cá nhân của {name}', { name: member.name })}
+                  >
                     <Avatar name={member.name} src={member.avatarDataUrl} frameUrl={member.avatarFrameUrl} />
                     <span className="min-w-0">
                       <span className="block font-medium text-content">{member.name}</span>
                       <span className="block text-xs text-content-muted">@{member.username}</span>
                     </span>
-                  </span>
+                  </button>
                 </td>
                 <td className="py-2.5">
                   {member.role === GroupMemberRole.LEADER ? (
@@ -478,6 +495,8 @@ function MemberList({ group }: { group: GroupDetail }): JSX.Element {
           </tbody>
         </table>
       </Card>
+
+      {profileId && <UserProfileDialog publicId={profileId} onClose={() => setProfileId(null)} />}
     </div>
   );
 }
