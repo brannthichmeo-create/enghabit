@@ -648,7 +648,7 @@ Bốn quy tắc khi làm nút hay giao diện mới:
 
 ### Giao diện (theme) và Theme Studio
 
-Bảy theme — **Quán cà phê** (mặc định), Neo Brutal, Chibi Pastel, Chibi Bento, Chibi Glass,
+Bảy theme — **Neo Brutal** (mặc định), Quán cà phê, Chibi Pastel, Chibi Bento, Chibi Glass,
 Chibi Dark, Cổ điển — chọn ở `/profile/theme-studio`, lưu localStorage (`enghabit-skin` + `enghabit-theme`
 cho sáng/tối). Năm quy tắc bắt buộc giữ:
 

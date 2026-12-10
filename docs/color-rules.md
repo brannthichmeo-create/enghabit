@@ -336,8 +336,8 @@ Hai file ảnh giữ nguyên, **không cần chạy lại** `fe/scripts/make-wor
 
 ## Bảng màu Chibi và Theme Studio
 
-Từ khi có Theme Studio, app có **bảy theme** (`fe/src/shared/theme/themes.ts`): Quán cà phê
-(mặc định, xem mục riêng bên dưới), Neo Brutal, Chibi Pastel, Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển
+Từ khi có Theme Studio, app có **bảy theme** (`fe/src/shared/theme/themes.ts`): Neo Brutal
+(mặc định), Quán cà phê (xem mục riêng bên dưới), Chibi Pastel, Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển
 (bảng xanh dương pastel ở mục trên).
 Bốn theme Chibi dùng chung **một bảng màu Chibi** có bản sáng và bản tối; chúng khác nhau ở
 nét riêng (`data-skin`): bố cục lưới, nền chuyển sắc, độ trong của thẻ, bóng đổ.

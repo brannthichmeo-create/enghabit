@@ -17,7 +17,7 @@
  * `node fe/scripts/check-contrast.mjs`. Không component nào phải sửa.
  */
 
-export type ThemeId = 'cafe' | 'brutal' | 'chibi-pastel' | 'chibi-bento' | 'chibi-glass' | 'chibi-dark' | 'classic';
+export type ThemeId = 'brutal' | 'cafe' | 'chibi-pastel' | 'chibi-bento' | 'chibi-glass' | 'chibi-dark' | 'classic';
 
 /** Lựa chọn sáng/tối của người dùng. `system` = theo hệ điều hành. */
 export type ModeChoice = 'light' | 'dark' | 'system';
@@ -38,22 +38,22 @@ export interface ThemeDefinition {
   forcedMode?: ResolvedMode;
 }
 
-export const DEFAULT_THEME: ThemeId = 'cafe';
+export const DEFAULT_THEME: ThemeId = 'brutal';
 
 export const THEMES: readonly ThemeDefinition[] = [
-  {
-    id: 'cafe',
-    name: 'Quán cà phê',
-    description: 'Nâu espresso, caramel và đồng thau. Quầy gỗ, đèn treo ấm và tách cà phê còn bốc khói.',
-    palette: 'cafe',
-    skin: 'cafe',
-  },
   {
     id: 'brutal',
     name: 'Neo Brutal',
     description: 'Viền đậm, bóng đổ khối, ba sắc xanh Periwinkle, Atlantis, Phthalo điểm vàng tươi. Thanh bên xanh Phthalo, chữ tiêu đề dày.',
     palette: 'brutal',
     skin: 'brutal',
+  },
+  {
+    id: 'cafe',
+    name: 'Quán cà phê',
+    description: 'Nâu espresso, caramel và đồng thau. Quầy gỗ, đèn treo ấm và tách cà phê còn bốc khói.',
+    palette: 'cafe',
+    skin: 'cafe',
   },
   {
     id: 'chibi-pastel',
