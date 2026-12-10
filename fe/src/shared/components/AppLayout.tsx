@@ -7,7 +7,7 @@ import { useLevel, useStreak } from '../../features/statistics/statistics.hooks'
 import { useRewards } from '../../features/rewards/rewards.hooks';
 import { useFeatureQueryEnabled } from '../../features/feature-flags/feature-flag.hooks';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
-import { ChatRealtime } from '../../features/chat/chat.realtime';
+// import { ChatRealtime } from '../../features/chat/chat.realtime'; // TẠM ẨN: Trò chuyện
 // TẠM ẨN: Việc cần làm (TodoPopover) và Trợ lý AI (AssistantWidget)
 // import { TodoPopover } from '../../features/todos/components/TodoPopover';
 // import { AssistantWidget } from '../../features/ai/components/AssistantWidget';
@@ -89,8 +89,9 @@ function AppShell(): JSX.Element {
     <div className="min-h-screen">
       {/* Cảnh nền động — nằm dưới mọi nội dung, chỉ theme có skin hỗ trợ mới hiện (xem index.css) */}
       <AmbientScene />
-      {/* Kết nối tin nhắn thời gian thực — gắn ở khung app để tin mới làm sáng sidebar ở mọi trang. */}
-      <ChatRealtime />
+      {/* Kết nối tin nhắn thời gian thực — gắn ở khung app để tin mới làm sáng sidebar ở mọi trang.
+          TẠM ẨN: Trò chuyện — không mở socket khi không có màn nào dùng tới nó.
+      <ChatRealtime /> */}
 
       {/*
         Lối tắt bỏ qua thanh điều hướng, là phần tử focus được ĐẦU TIÊN của trang.

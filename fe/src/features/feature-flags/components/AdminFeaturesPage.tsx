@@ -17,15 +17,16 @@ import { useAdminFeatures, useSetFeatureEnabled } from '../feature-flag.hooks';
 import { AdminLogTabs } from '../../admin/components/AdminLogTabs';
 
 /**
- * TẠM ẨN: ba tính năng đang tạm ẩn khỏi giao diện người học thì cũng ẩn khỏi danh sách
+ * TẠM ẨN: các tính năng đang tạm ẩn khỏi giao diện người học thì cũng ẩn khỏi danh sách
  * này. Chỉ ẩn ở FE — cờ và dữ liệu vẫn còn nguyên dưới DB. Không tính năng nào phụ
- * thuộc ba cờ này, nên tắt tính năng khác không kéo chúng tắt theo một cách vô hình.
+ * thuộc các cờ này, nên tắt tính năng khác không kéo chúng tắt theo một cách vô hình.
  * Bỏ khỏi tập này để hiện lại.
  */
 const HIDDEN_FEATURE_KEYS: ReadonlySet<FeatureKey> = new Set([
   FeatureKey.AI_ASSISTANT,
   FeatureKey.CALENDAR,
   FeatureKey.TODO,
+  FeatureKey.CHAT,
 ]);
 
 /**

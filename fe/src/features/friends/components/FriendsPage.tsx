@@ -61,7 +61,9 @@ function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user:
   const locale = useLocale();
   const confirm = useConfirm();
   const navigate = useNavigate();
-  const chatEnabled = useFeature(FeatureKey.CHAT);
+  // TẠM ẨN: Trò chuyện — nút Nhắn tin dẫn tới /chat, route đó đang gỡ. Hiện lại:
+  // const chatEnabled = useFeature(FeatureKey.CHAT);
+  const chatEnabled = false;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const activeAt = user.lastActiveAt ? new Date(user.lastActiveAt) : null;

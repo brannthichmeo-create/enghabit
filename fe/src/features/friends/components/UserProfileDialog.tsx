@@ -20,7 +20,9 @@ export function UserProfileDialog({ publicId, onClose }: { publicId: string; onC
   const removeFriend = useRemoveFriend();
   const friendsEnabled = useFeature(FeatureKey.FRIENDS);
   const navigate = useNavigate();
-  const chatEnabled = useFeature(FeatureKey.CHAT);
+  // TẠM ẨN: Trò chuyện — nút Nhắn tin dẫn tới /chat, route đó đang gỡ. Hiện lại:
+  // const chatEnabled = useFeature(FeatureKey.CHAT);
+  const chatEnabled = false;
   const coverSrc = useAuthedImageSrc(profile.data?.coverUrl);
   const activeAt = profile.data?.lastActiveAt ? new Date(profile.data.lastActiveAt) : null;
   const activeStatus = !activeAt

@@ -20,7 +20,7 @@ import {
   Wallet,
   LogOut,
   MessagesSquare,
-  MessageCircle,
+  // MessageCircle, // TẠM ẨN: Trò chuyện
   UsersRound,
   Target,
   ToggleRight,
@@ -36,7 +36,7 @@ import { useLogout } from '../../features/auth/auth.hooks';
 import { useDueCount } from '../../features/study/study.hooks';
 import { useLevel } from '../../features/statistics/statistics.hooks';
 import { useUnreadCount } from '../../features/notifications/notification.hooks';
-import { unreadConversationCount, useConversations } from '../../features/chat/chat.hooks';
+// import { unreadConversationCount, useConversations } from '../../features/chat/chat.hooks'; // TẠM ẨN: Trò chuyện
 // import { remainingCount, useTodayLocalDate, useTodos } from '../../features/todos/todo.hooks'; // TẠM ẨN
 import { useMyFrameUrl } from '../../features/shop/shop.hooks';
 import { useT } from '../i18n/language';
@@ -92,8 +92,9 @@ export function Sidebar({
   const myFrame = useMyFrameUrl(isLearner);
   // Cùng khoá cache với hộp thư ở /chat và được socket cập nhật tại chỗ, nên số trên
   // sidebar đổi ngay khi có tin mà không tốn thêm request nào.
-  const chatEnabled = useFeatureQueryEnabled(FeatureKey.CHAT);
-  const conversations = useConversations(isLearner && chatEnabled);
+  // TẠM ẨN: Trò chuyện
+  // const chatEnabled = useFeatureQueryEnabled(FeatureKey.CHAT);
+  // const conversations = useConversations(isLearner && chatEnabled);
 
   // Cùng khoá cache với bảng thả xuống trên thanh trên cùng và với trang /todos, nên
   // con số ở ba chỗ không bao giờ lệch nhau và cả ba chỉ tốn MỘT request.
@@ -111,13 +112,14 @@ export function Sidebar({
       { to: '/review', label: 'Ôn tập', icon: Layers, badge: dueCount.data, flag: FeatureKey.FLASHCARDS },
       { to: '/leaderboard', label: 'Bảng xếp hạng', icon: Trophy, flag: FeatureKey.LEADERBOARD },
       { to: '/friends', label: 'Bạn bè', icon: Users, flag: FeatureKey.FRIENDS },
-      {
-        to: '/chat',
-        label: 'Trò chuyện',
-        icon: MessageCircle,
-        badge: unreadConversationCount(conversations.data),
-        flag: FeatureKey.CHAT,
-      },
+      // TẠM ẨN: Trò chuyện
+      // {
+      //   to: '/chat',
+      //   label: 'Trò chuyện',
+      //   icon: MessageCircle,
+      //   badge: unreadConversationCount(conversations.data),
+      //   flag: FeatureKey.CHAT,
+      // },
       { to: '/community', label: 'Cộng đồng', icon: MessagesSquare, flag: FeatureKey.COMMUNITY },
       { to: '/groups', label: 'Nhóm lớp', icon: UsersRound, flag: FeatureKey.GROUPS },
       { to: '/notifications', label: 'Thông báo', icon: Bell, badge: unread.data },

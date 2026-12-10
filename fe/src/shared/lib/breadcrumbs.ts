@@ -30,8 +30,9 @@ const TRAILS: Record<string, Crumb[]> = {
   '/review/match': [{ label: 'Ôn tập', to: '/review' }, { label: 'Nối từ' }],
   '/leaderboard': [{ label: 'Bảng xếp hạng' }],
   '/friends': [{ label: 'Bạn bè' }],
+  // TẠM ẨN: Trò chuyện
   // `to` để từ khung chat (`/chat/:userId`, tên người nối bằng useBreadcrumbTail) bấm về hộp thư.
-  '/chat': [{ label: 'Trò chuyện', to: '/chat' }],
+  // '/chat': [{ label: 'Trò chuyện', to: '/chat' }],
   '/shop': [{ label: 'Cửa hàng' }],
   '/wallet': [{ label: 'Ví của tôi' }],
   '/inventory': [{ label: 'Kho vật phẩm' }],
