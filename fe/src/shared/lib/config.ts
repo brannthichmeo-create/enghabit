@@ -9,17 +9,16 @@
 /**
  * Địa chỉ gốc của API.
  *
- * Dev để trống -> dùng đường dẫn tương đối, Vite proxy sang localhost:4000.
- * Khi deploy phải đặt VITE_API_URL trỏ tới backend thật, vì frontend và backend
- * lúc đó nằm ở hai tên miền khác nhau.
+ * Để trống (mặc định) -> dùng đường dẫn tương đối, Vite proxy sang localhost:4000.
+ * Chỉ đặt VITE_API_URL khi trang và backend nằm ở hai gốc khác nhau.
  */
 export const API_BASE_URL = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL}/api/v1`
   : '/api/v1';
 
 /**
- * Gốc của kênh Socket.IO (tin nhắn thời gian thực). Dev để `undefined` = cùng tên miền với
- * trang, Vite proxy `/socket.io` sang backend; production trỏ thẳng tới backend như API.
+ * Gốc của kênh Socket.IO (tin nhắn thời gian thực). Mặc định `undefined` = cùng tên miền với
+ * trang, Vite proxy `/socket.io` sang backend; đặt VITE_API_URL thì trỏ thẳng tới backend như API.
  */
 export const REALTIME_URL: string | undefined = import.meta.env.VITE_API_URL || undefined;
 
@@ -28,8 +27,8 @@ export const REALTIME_URL: string | undefined = import.meta.env.VITE_API_URL || 
  *
  * Cần cho mọi tài nguyên tải bằng THẺ HTML (`img`, `a href`) chứ không qua `apiClient`:
  * axios tự ghép `baseURL`, còn trình duyệt ghép đường tương đối với tên miền của TRANG.
- * Local không thấy khác biệt vì Vite proxy `/api` sang backend; trên production trang ở
- * Vercel còn API ở Render, nên thiếu bước ghép này là ảnh gọi nhầm vào Vercel và vỡ.
+ * Qua Vite proxy thì không thấy khác biệt; đặt VITE_API_URL (trang và API khác gốc) mà
+ * thiếu bước ghép này là ảnh gọi nhầm vào máy phục vụ trang và vỡ.
  */
 export function apiUrl(path: string): string {
   /*

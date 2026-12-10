@@ -1,0 +1,14 @@
+#!/bin/sh
+#
+# Chạy sau `git pull --rebase` (và `git rebase`): post-merge KHÔNG chạy trong trường hợp
+# này, nên máy cấu hình `pull.rebase=true` (mặc định của GitHub Desktop, VS Code khi chọn
+# rebase) sẽ không bao giờ được đồng bộ nếu thiếu hook này.
+#
+# `git commit --amend` cũng gọi hook này với tham số "amend" — bỏ qua, không có gì để kéo về.
+
+[ "$1" = "rebase" ] || exit 0
+
+FROM=$(git rev-parse ORIG_HEAD 2>/dev/null) || exit 0
+TO=$(git rev-parse HEAD)
+
+exec sh "$(dirname "$0")/sync.sh" "$FROM" "$TO"

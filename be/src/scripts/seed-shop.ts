@@ -4,17 +4,13 @@ import { seedShopCatalog } from '../modules/shop/shop.catalog.js';
 /**
  * Nạp danh mục cửa hàng vào DB đang trỏ tới.
  *
- *   pnpm --filter @enghabit/be db:seed-shop            # chạy tay, dev
- *   node dist/scripts/seed-shop.js --soft              # trong startCommand của Render
+ *   pnpm --filter @enghabit/be db:seed-shop
  *
- * Nằm ở `src/scripts/` chứ không phải `prisma/scripts/` như `recompute-streak.ts`, vì
- * đây là thứ DUY NHẤT trong nhóm script phải chạy được trên production: `rootDir` của
- * tsconfig là `src`, nên chỉ file ở đây mới được biên dịch vào `dist` và gọi bằng `node`.
- * Đặt ở `prisma/` thì production phải gọi qua `tsx` — một devDependency.
+ * Thường KHÔNG phải chạy tay: `server.ts` đã gọi `seedShopCatalog` mỗi lần khởi động.
+ * Script còn lại để nạp ngay vào DB mà không phải bật server, và in ra đã thêm những gì.
  *
- * `--soft`: lỗi chỉ ghi log rồi thoát với mã 0. Bắt buộc có khi chạy trong
- * `startCommand`, vì lệnh nối bằng `&&`: không có nó thì một lỗi DB tạm thời lúc nạp
- * danh mục sẽ chặn luôn `node dist/server.js` và cả API sập, chỉ vì mấy con linh vật.
+ * `--soft`: lỗi chỉ ghi log rồi thoát với mã 0 — dùng khi nối script này sau một lệnh
+ * khác bằng `&&` mà không muốn nó chặn lệnh phía sau.
  */
 
 async function main(): Promise<void> {
@@ -45,8 +41,7 @@ const soft = process.argv.includes('--soft');
 main()
   .catch((error: unknown) => {
     console.error('Nạp danh mục cửa hàng lỗi:', error);
-    // Chạy tay thì phải đỏ để người gõ lệnh biết; chạy trong startCommand thì không được
-    // kéo cả server sập theo.
+    // Chạy tay thì phải đỏ để người gõ lệnh biết; `--soft` thì không kéo lệnh sau sập theo.
     process.exit(soft ? 0 : 1);
   })
   .finally(() => void prisma.$disconnect());

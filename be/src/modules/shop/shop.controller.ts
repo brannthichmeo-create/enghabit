@@ -60,9 +60,9 @@ export async function getItemImage(req: Request, res: Response): Promise<void> {
   /*
     Ghi đè `Cross-Origin-Resource-Policy: same-origin` mà helmet đặt cho MỌI response.
 
-    Trên production trang nằm ở Vercel còn ảnh ở Render — khác origin — nên với
+    Khi trang và API khác origin (đặt `VITE_API_URL`, mở trang qua IP LAN…), với
     `same-origin` trình duyệt tải ảnh về rồi TỪ CHỐI vẽ, thẻ img hiện như ảnh vỡ mà
-    console chỉ báo một dòng khó hiểu. Local không lộ lỗi vì Vite proxy làm hai bên
+    console chỉ báo một dòng khó hiểu. Chạy qua Vite proxy thì không lộ lỗi vì hai bên
     cùng origin.
 
     Chỉ nới cho đúng route này, không tắt ở helmet: ảnh là tranh minh hoạ công khai, còn

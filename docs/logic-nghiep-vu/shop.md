@@ -85,8 +85,8 @@ to `AVATAR_FRAME_SCALE = 1.3` lần so với ảnh đại diện; component `Ava
 - CRUD loại và vật phẩm, tải/gỡ ảnh.
 - **Không xoá được** loại còn vật phẩm, hay vật phẩm đã có người mua (`onDelete: Restrict`) — chỉ
   tắt `is_active`.
-- Danh mục 20 linh vật nằm trong mã nguồn (`shop.catalog-data.ts`) và tự nạp khi deploy
-  (`startCommand` chạy `seed-shop --soft`); không ghi đè vật phẩm quản trị viên đã sửa.
+- Danh mục nằm trong mã nguồn (`shop.catalog-data.ts`) và server tự nạp phần còn thiếu mỗi
+  lần khởi động (`server.ts`); không ghi đè vật phẩm quản trị viên đã sửa.
 
 ## 4. Liên kết với module khác
 

@@ -35,8 +35,8 @@ import { aiRoutes } from './modules/ai/ai.routes.js';
 export function createApp(): Express {
   const app = express();
 
-  // Render/Railway đứng sau proxy. Không bật cái này thì Express coi kết nối là
-  // http và sẽ từ chối đặt cookie `Secure`, khiến đăng nhập hỏng khi deploy.
+  // Tin MỘT tầng proxy (Vite dev server, hoặc proxy ngược nếu sau này đặt trước API) để
+  // `req.ip` của nhật ký đăng nhập và `req.secure` của cookie đọc đúng từ X-Forwarded-*.
   app.set('trust proxy', 1);
 
   app.use(helmet());

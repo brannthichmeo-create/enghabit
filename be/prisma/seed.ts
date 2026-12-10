@@ -1271,9 +1271,9 @@ async function seedShop(learnerId: number): Promise<void> {
   /*
     Danh mục dùng LẠI `seedShopCatalog` của module shop.
 
-    Đó là đường mà production nạp danh mục (trong startCommand của Render), nên nếu cho
-    seed tự tạo danh mục riêng thì DB dev và DB production sẽ có hai bộ linh vật khác
-    nhau — lỗi rất khó thấy vì cả hai đều "có đủ 20 vật phẩm".
+    Đó là đường server tự nạp danh mục mỗi lần khởi động, nên nếu cho seed tự tạo danh
+    mục riêng thì DB vừa seed và DB chỉ chạy server sẽ có hai bộ linh vật khác nhau — lỗi
+    rất khó thấy vì cả hai đều "có đủ 20 vật phẩm".
   */
   const catalogResult = await seedShopCatalog(prisma);
   const created = catalogResult.createdItems;

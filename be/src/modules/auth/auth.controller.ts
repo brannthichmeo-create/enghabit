@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import type {
   ChangePasswordInput,
   LoginInput,
@@ -11,7 +11,6 @@ import type {
 } from '@enghabit/shared';
 import { BadRequestError } from '../../common/errors/app-error.js';
 import { currentUser } from '../../common/middlewares/auth-guard.js';
-import { isProduction } from '../../config/env.js';
 import * as authService from './auth.service.js';
 import * as passwordResetService from './password-reset.service.js';
 import * as profileCover from './profile-cover.js';
@@ -25,7 +24,7 @@ const REFRESH_COOKIE = 'refreshToken';
 
 export async function register(req: Request, res: Response): Promise<void> {
   const result = await authService.register(req.body as RegisterInput);
-  setRefreshCookie(res, result.refreshToken);
+  setRefreshCookie(req, res, result.refreshToken);
   res.status(201).json(result);
 }
 
@@ -35,7 +34,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     ipAddress: req.ip,
     userAgent: req.get('user-agent'),
   });
-  setRefreshCookie(res, result.refreshToken);
+  setRefreshCookie(req, res, result.refreshToken);
   res.json(result);
 }
 
@@ -45,7 +44,7 @@ export async function refresh(req: Request, res: Response): Promise<void> {
   if (!token) throw new BadRequestError('Thiếu refresh token');
 
   const result = await authService.refresh(token);
-  setRefreshCookie(res, result.refreshToken);
+  setRefreshCookie(req, res, result.refreshToken);
   res.json(result);
 }
 
@@ -54,12 +53,7 @@ export async function logout(req: Request, res: Response): Promise<void> {
   if (token) await authService.logout(token);
 
   // Phải khớp thuộc tính lúc đặt, nếu không trình duyệt sẽ không xoá đúng cookie đó
-  res.clearCookie(REFRESH_COOKIE, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
-    path: '/api/v1/auth',
-  });
+  res.clearCookie(REFRESH_COOKIE, refreshCookieOptions(req));
   res.status(204).send();
 }
 
@@ -115,17 +109,15 @@ export async function confirmPasswordReset(req: Request, res: Response): Promise
 /**
  * httpOnly để JavaScript phía client không đọc được, giảm rủi ro XSS đánh cắp token.
  *
- * Khi deploy, frontend (vercel.app) và backend (onrender.com) nằm ở hai tên miền
- * khác nhau nên cookie là cross-site. Trình duyệt CHỈ gửi cookie cross-site khi có
- * `SameSite=None` kèm `Secure` — để `lax` như môi trường dev thì cookie bị chặn
- * âm thầm và tính năng tự gia hạn phiên đăng nhập sẽ hỏng mà không báo lỗi gì.
+ * Trang và API cùng một gốc (Vite proxy `/api` sang backend) nên `SameSite=Lax` là đủ.
+ * `Secure` theo đúng kết nối đang dùng chứ không theo `NODE_ENV`: chạy bản build
+ * (`NODE_ENV=production`) trên `http://localhost` mà ép `Secure` thì trình duyệt bỏ
+ * cookie âm thầm, và phiên đăng nhập hết hạn sau 15 phút mà không báo lỗi gì.
  */
-function setRefreshCookie(res: Response, token: string): void {
-  res.cookie(REFRESH_COOKIE, token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-    path: '/api/v1/auth',
-  });
+function refreshCookieOptions(req: Request): CookieOptions {
+  return { httpOnly: true, secure: req.secure, sameSite: 'lax', path: '/api/v1/auth' };
+}
+
+function setRefreshCookie(req: Request, res: Response, token: string): void {
+  res.cookie(REFRESH_COOKIE, token, { ...refreshCookieOptions(req), maxAge: 30 * 24 * 60 * 60 * 1000 });
 }

@@ -9,7 +9,7 @@ import { TooManyRequestsError } from '../../common/errors/app-error.js';
  *   - trần mỗi phút;
  *   - trần mỗi ngày.
  *
- * Đếm trong bộ nhớ tiến trình: đủ cho một instance (gói free của Render). Chạy nhiều
+ * Đếm trong bộ nhớ tiến trình: đủ cho một instance (cách chạy hiện tại). Chạy nhiều
  * instance thì mỗi instance đếm riêng — trần thật thành N lần, chấp nhận được ở quy mô này.
  */
 export class AiRateLimiter {

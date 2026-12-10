@@ -63,7 +63,7 @@ export function ChatRealtime(): null {
     const onHidden = (event: ChatMessageRefEvent): void =>
       applyHidden(queryClient, event.peerId, event.messageId);
     /*
-      Nối lại sau khi rớt mạng (hoặc máy chủ Render ngủ dậy): tin gửi tới trong lúc mất kết
+      Nối lại sau khi rớt mạng (hoặc khởi động lại backend): tin gửi tới trong lúc mất kết
       nối không bao giờ được đẩy lại, nên tải lại toàn bộ dữ liệu tin nhắn đang có trong cache.
     */
     const onReconnect = (): void => {

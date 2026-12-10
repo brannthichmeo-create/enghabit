@@ -55,14 +55,13 @@ theo dõi động viên (streak, XP, xu, bảng xếp hạng, nhắc nhở).
   giới hạn tính năng theo gói trả phí mà không hỏi lại.
 - "Tiền tệ" duy nhất trong app là xu (coin) — chỉ đổi được bằng hoạt động học/điểm danh,
   không mua bằng tiền thật (nhất quán với việc không có cổng thanh toán).
-- MySQL free-tier khi deploy (Aiven/Clever Cloud) luôn giới hạn số kết nối đồng thời rất
-  thấp — ràng buộc này đã ảnh hưởng trực tiếp tới quyết định sản phẩm, ví dụ chọn poll 60s
-  cho số thông báo chưa đọc thay vì kết nối realtime.
+- Thời còn deploy, MySQL free-tier (Aiven/Clever Cloud) giới hạn số kết nối đồng thời rất
+  thấp — ràng buộc này đã ảnh hưởng tới quyết định sản phẩm, ví dụ chọn poll 60s cho số
+  thông báo chưa đọc thay vì kết nối realtime.
 - `README.md` hướng dẫn cài đặt viết cho người **chưa biết lập trình** — ứng dụng có thể
   được người ngoài kỹ thuật (vd giảng viên chấm đồ án) tự cài và dùng thử, không chỉ dev nội bộ.
-- Có hướng dẫn deploy thật (Render cho backend, Vercel cho frontend — `docs/deployment.md`)
-  nhưng **chưa xác nhận có bản production nào đang chạy công khai**; không mặc định có người
-  dùng thật đang online khi đưa ra quyết định thiết kế.
+- **Không còn deploy** (đã gỡ cấu hình Vercel/Render 10/12/2026): hệ thống chỉ chạy local
+  trên từng máy; không mặc định có người dùng thật đang online khi đưa ra quyết định thiết kế.
 
 ## Brand Commitments
 

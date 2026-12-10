@@ -263,7 +263,7 @@ Sáu quyết định bắt buộc giữ:
 
 - **Danh mục ở `shared/src/constants/features.ts`, trạng thái ở bảng `feature_flags`.**
   Thêm tính năng mới là thêm code, không phải thêm dòng DB. Chuyển danh mục xuống DB thì
-  deploy xong tính năng mới sẽ im lặng không chạy vì quên chèn dòng ở production.
+  kéo code về xong tính năng mới sẽ im lặng không chạy vì máy đó quên chèn dòng.
 - **Thiếu dòng trong `feature_flags` nghĩa là BẬT.** Đừng đổi thành mặc định tắt.
 - **`requireFeature` trả 404, không trả 403** — với người học, tính năng đã tắt là không
   tồn tại, không phải "có nhưng bạn không được phép". Guard gắn ở chỗ mount router trong
@@ -470,12 +470,12 @@ Bảy quyết định bắt buộc giữ:
   của nhóm, thứ bắt buộc kiểm tra tư cách thành viên nên phải tải bằng fetch kèm token.
   Ảnh lưu blob ở bảng riêng `shop_item_images` (cùng lý do với `user_avatars`), URL mang
   `?v=<updated_at>` nên cache được một năm.
-  Hai chỗ **chỉ vỡ trên production**, local không lộ vì Vite proxy làm FE và API cùng
-  origin: (1) backend trả `imageUrl` là đường dẫn **dưới gốc API** (`/shop/items/…`), tầng
+  Hai chỗ **chỉ vỡ khi trang và API khác origin** (đặt `VITE_API_URL`), qua Vite proxy thì
+  không lộ: (1) backend trả `imageUrl` là đường dẫn **dưới gốc API** (`/shop/items/…`), tầng
   api của FE ghép với `API_BASE_URL` bằng `withImageSrc` — dùng thẳng làm `src` thì trình
-  duyệt gọi ảnh vào Vercel và nhận về `index.html`; (2) route ảnh ghi đè
+  duyệt gọi ảnh vào máy phục vụ trang; (2) route ảnh ghi đè
   `Cross-Origin-Resource-Policy` của helmet thành `cross-origin` — để `same-origin` thì
-  trình duyệt tải ảnh từ Render về rồi từ chối vẽ lên trang Vercel.
+  trình duyệt tải ảnh về rồi từ chối vẽ.
 
 **Khung viền ảnh đại diện (`AVATAR_FRAME`)** — loại vật phẩm duy nhất NGƯỜI KHÁC thấy.
 Năm quyết định bắt buộc giữ:
@@ -507,25 +507,22 @@ Hai điều nhỏ dễ làm sai ở màn Ví:
 - **`pricePaid` lưu giá tại thời điểm mua.** Lịch sử ví đọc cột đó, không join sang
   `shop_items.price` — quản trị viên đổi giá về sau không được làm sai lịch sử của người đã mua.
 
-**Danh mục cửa hàng nằm trong MÃ NGUỒN và tự lên production khi deploy.** Migration tạo
-bảng nhưng không mang dữ liệu, nên nếu để danh mục trong `prisma/seed.ts` thì deploy xong
-cửa hàng vẫn rỗng — gói free của Render không có tab Shell, seed chỉ chạy tay từ máy dev.
-Vì vậy:
+**Danh mục cửa hàng nằm trong MÃ NGUỒN và server tự nạp lúc khởi động.** Migration tạo
+bảng nhưng không mang dữ liệu, còn hook sau `git pull` cố ý không chạy seed — nên nếu danh
+mục chỉ nằm trong `prisma/seed.ts` thì máy vừa kéo bản có loại vật phẩm mới sẽ thiếu loại
+đó cho tới khi có người nhớ chạy seed. Vì vậy:
 
-- Danh mục 20 linh vật ở `be/src/modules/shop/shop.catalog-data.ts`, **trong `src/`** để
-  được biên dịch vào `dist`. Để ở `prisma/seed-data/` thì production phải gọi qua `tsx`,
-  một devDependency — môi trường nào cài bằng `--prod` là server không khởi động nổi.
-- `startCommand` của Render làm ba việc theo đúng thứ tự: `migrate deploy` →
-  `node dist/scripts/seed-shop.js --soft` → `node dist/server.js`.
-- **`--soft` là bắt buộc.** Ba lệnh nối bằng `&&`; thiếu cờ này thì một lỗi DB tạm thời
-  lúc nạp danh mục sẽ chặn luôn bước mở cổng và cả API sập chỉ vì mấy con linh vật.
-- `seedShopCatalog` có **đường nhanh**: đủ vật phẩm và đủ ảnh thì thoát sau 2 câu đếm.
-  Cần nó vì gói free ngủ sau 15 phút nên service tỉnh lại rất nhiều lần mỗi ngày.
+- Danh mục ở `be/src/modules/shop/shop.catalog-data.ts`, **trong `src/`** để được biên dịch
+  cùng server (kể cả bản `dist` chạy bằng `node`, nơi không có `tsx`).
+- `server.ts` gọi `seedShopCatalog` **sau khi mở cổng và không chờ**, lỗi chỉ ghi log —
+  một lỗi DB lúc nạp mấy con linh vật không được làm cả API ngừng phục vụ.
+- `seedShopCatalog` có **đường nhanh** theo từng loại: đủ vật phẩm và đủ ảnh thì thoát sau
+  vài câu đếm. Cần nó vì `tsx watch` khởi động lại server sau mỗi lần lưu file.
 - **Không ghi đè vật phẩm đã có**, chỉ bù ảnh nếu thiếu: quản trị viên sửa giá ở
-  `/admin/shop` thì lần service tỉnh sau không được đặt lại giá về mặc định.
-- Script **không** mua hộ tài khoản nào — trên production, mua hộ là trừ xu thật trong ví
-  một người dùng thật. Phần mua hộ chỉ nằm ở `prisma/seed.ts` cho DB dev, và nó gọi lại
-  đúng `seedShopCatalog` nên dev với production không bao giờ có hai bộ linh vật khác nhau.
+  `/admin/shop` thì lần khởi động sau không được đặt lại giá về mặc định.
+- Hàm **không** mua hộ tài khoản nào — mua hộ là trừ xu thật trong ví. Phần mua hộ chỉ nằm
+  ở `prisma/seed.ts` cho tài khoản mẫu, và nó gọi lại đúng `seedShopCatalog` nên DB vừa
+  seed và DB chỉ chạy server không bao giờ có hai bộ linh vật khác nhau.
 
 Ảnh linh vật mẫu trong seed **do chính seed vẽ ra** (`makeMascotPng`, PNG nền trong suốt),
 không tải từ trang nào: đồ án có thể công bố nên ảnh không rõ giấy phép là rủi ro thật, và
@@ -545,18 +542,16 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
 
 - **Toàn bộ kết nối tới MySQL đi qua Prisma** (`be/prisma/schema.prisma` + Prisma Client) — không mở kết nối MySQL trực tiếp bằng driver khác trong code (`mysql2`, raw connection...) trừ trường hợp bất khả kháng phải ghi rõ lý do bằng comment.
 - **Connection string** đặt trong biến môi trường `DATABASE_URL` (`.env` ở `be/`), theo format `mysql://<user>:<password>@<host>:<port>/<database>`. Không hardcode host/user/password trong code.
-- **Bắt buộc khai báo `connection_limit`** trong `DATABASE_URL`, vd `?connection_limit=5`. MySQL trên free tier thường chỉ cho phép rất ít kết nối đồng thời (Clever Cloud ~5); để Prisma dùng pool mặc định sẽ làm hết connection và app chết với thông báo lỗi khó hiểu.
-- **DB hosted (chỉ production) phải bật SSL.** Với Aiven, kết nối đã luôn mã hoá vì server bắt buộc TLS nên không cần thêm tham số nào. **Không ghi `sslaccept=strict` mà thiếu `sslcert=ca.pem`** — chứng chỉ Aiven do CA riêng của project ký, không có trong kho chứng chỉ hệ điều hành, nên `strict` sẽ ném lỗi `unknown Cert Authority`. Chi tiết: `docs/aiven-setup.md`.
+- **Bắt buộc khai báo `connection_limit`** trong `DATABASE_URL`, vd `?connection_limit=5`. Để Prisma dùng pool mặc định thì mỗi lần `tsx watch` khởi động lại là mở thêm một loạt kết nối, MySQL hết slot và app chết với thông báo lỗi khó hiểu.
 - **Database và toàn bộ bảng dùng charset `utf8mb4`** (collation `utf8mb4_unicode_ci`). Bắt buộc, vì dữ liệu có tiếng Việt có dấu và có thể có emoji — phát hiện muộn sẽ phải migrate lại toàn bộ dữ liệu.
 - Repo chỉ commit `be/.env.example` (giá trị mẫu, không có secret thật). File `.env` thật nằm trong `.gitignore`, tuyệt đối không commit.
-- Mỗi môi trường một connection string riêng, không dùng chung DB giữa các môi trường:
-  - `dev`: **chỉ dùng MySQL (MariaDB) của XAMPP trên chính máy đó** — database `enghabit`, `mysql://root:@localhost:3306/enghabit?connection_limit=5` (xem `README.md` > Bước 4). Mỗi máy một bộ dữ liệu riêng, chạy được khi không có mạng. Không còn database dev dùng chung trên Aiven (`enghabit_dev` đã bỏ từ 04/12/2026).
-  - `production`: database `defaultdb` trên Aiven, connection string cấu hình qua biến môi trường trên Render, không đặt trong file commit lên git
-- **Máy dev không bao giờ trỏ `DATABASE_URL` vào Aiven.** `defaultdb` là dữ liệu người dùng thật: máy dev ghi vào đó là ghi thẳng vào production, và một lần `migrate` chạy nhầm là đổi schema production.
-- **Đổi schema** chỉ được thực hiện qua `prisma migrate dev` (trên MySQL XAMPP của máy dev) và `prisma migrate deploy` (production) — không sửa tay bảng/cột trực tiếp trên MySQL, kể cả qua GUI.
-- **Không chạy `prisma migrate dev` lên database production.** `migrate dev` được phép xoá và tạo lại database khi thấy lệch. Ngoài máy dev chỉ dùng `pnpm db:deploy`.
-- **Đồng bộ máy sau `git pull` do hook `.githooks/post-merge` lo** — tự chạy `pnpm install`, `build:shared`, `migrate deploy`, `prisma generate` tuỳ theo commit đụng vào đâu. Mỗi máy bật một lần bằng `pnpm hooks:install`. Hook cố ý **không** chạy seed, vì seed đặt lại dữ liệu mẫu về trạng thái gốc.
-- `prisma migrate deploy` **chạy tự động trong bước deploy của CI**, không ai chạy tay lên production — chạy tay dễ bị quên và làm schema production lệch với code.
+- **Hệ thống chỉ chạy local, không còn môi trường deploy** (đã gỡ Vercel, Render và hướng dẫn Aiven ngày 10/12/2026). Mỗi máy dùng **MySQL (MariaDB) của XAMPP trên chính máy đó** — database `enghabit`, `mysql://root:@localhost:3306/enghabit?connection_limit=5` (xem `README.md` > Bước 4). Mỗi máy một bộ dữ liệu riêng, chạy được khi không có mạng. Không trỏ `DATABASE_URL` vào database hosted nào (kể cả `defaultdb` cũ trên Aiven nếu còn).
+- **Đổi schema** chỉ được thực hiện qua `prisma migrate dev` (người viết migration) và `prisma migrate deploy` (máy kéo migration về) — không sửa tay bảng/cột trực tiếp trên MySQL, kể cả qua GUI.
+- **Ngoài lúc tự viết migration chỉ dùng `pnpm db:deploy`.** `migrate dev` được phép xoá và tạo lại database khi thấy lệch, chạy tự động là mất sạch dữ liệu local.
+- **Đồng bộ máy sau khi kéo code có HAI lớp**, vì thiếu một bước là app vẫn chạy nhưng chạy bản cũ (`shared/dist` cũ, Prisma Client cũ, DB thiếu bảng) — nhìn từ ngoài giống "pull về mà không thấy thay đổi":
+  - Hook `.githooks/post-merge` + `post-rewrite` (cho `pull --rebase`), phần việc chung ở `sync.sh`: `pnpm install`, `build:shared`, `migrate deploy`, `prisma generate` tuỳ theo commit đụng vào đâu. `pnpm install` tự bật hook (script `prepare`); máy cũ bật tay bằng `pnpm hooks:install`. Hook cố ý **không** chạy seed, vì seed đặt lại dữ liệu mẫu về trạng thái gốc.
+  - `pnpm dev:be` / `pnpm dev:fe` chạy `scripts/dev-preflight.mjs` trước: tự phát hiện lockfile mới hơn lần cài, `shared/src` mới hơn `shared/dist`, schema khác bản Prisma Client đang có, rồi chạy `migrate deploy`. Lớp này bắt mọi cách kéo code mà hook không thấy (GitHub Desktop, tải zip, hook chưa bật, hook chạy lúc MySQL tắt).
+  - Trên Windows, `prisma generate` lỗi `EPERM` khi một backend khác đang chạy giữ file engine — tắt hết dev server trước khi pull/chạy lại.
 - **Quy ước đặt tên:** model trong Prisma dùng `PascalCase` số ít (`ActivityLog`), nhưng bắt buộc `@@map` sang tên bảng `snake_case` số nhiều (`activity_logs`) và `@map` cho cột (`local_date`). Không có quy ước này, tên trong code và tên nhìn thấy trong DBeaver sẽ khác nhau, gây nhầm lẫn khi debug.
 - **Bật Prisma query log ở môi trường dev** (`log: ['query', 'error', 'warn']`) để thấy SQL thật sinh ra — cần thiết khi truy vết sai lệch số liệu thống kê. Production chỉ log `error`, `warn`.
 - **Seed data** (`be/prisma/seed.ts`) phải đủ để chạy thử ngay sau khi clone: 1 tài khoản admin, 1 tài khoản user mẫu, vài chủ đề + từ vựng + câu hỏi quiz. Seed phải **idempotent** (dùng `upsert`), chạy nhiều lần không tạo dữ liệu trùng.
@@ -564,7 +559,6 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
   - `npx prisma studio` — dùng chính để xem, thêm/sửa/xoá dữ liệu nhanh khi dev/debug
   - **DBeaver Community** — dùng khi cần viết SQL thô để kiểm tra join phức tạp (vd đối chiếu `ActivityLog` với `UserStreak`), miễn phí, kết nối bằng cùng connection string
   - Không cài thêm công cụ khác ngoài 2 công cụ trên nếu không cần thiết, tránh mỗi người dùng một phần mềm khác nhau gây khó đồng bộ quy trình
-- Khi kết nối tới DB hosted để debug production: chỉ dùng tài khoản/connection string được cấp riêng cho việc đọc (nếu provider hỗ trợ read-only user), hạn chế sửa trực tiếp dữ liệu production — nếu cần sửa, ưu tiên viết migration hoặc script chạy qua Prisma thay vì sửa tay qua GUI.
 
 ## Quy tắc viết code
 
@@ -848,7 +842,7 @@ Chạy từ thư mục gốc:
 | `pnpm --filter @enghabit/fe check:i18n` | **Soát câu chưa có bản dịch tiếng Anh** — chạy sau mỗi lần thêm chữ mới lên giao diện (CI cũng chạy lệnh này) |
 | `pnpm db:migrate` | `prisma migrate dev` — tạo & áp migration |
 | `pnpm db:seed` | Nạp dữ liệu mẫu (idempotent) |
-| `pnpm --filter @enghabit/be db:seed-shop` | Nạp danh mục cửa hàng (20 linh vật) vào DB đang trỏ tới. Thường KHÔNG phải chạy tay: `startCommand` của Render đã chạy nó mỗi lần khởi động |
+| `pnpm --filter @enghabit/be db:seed-shop` | Nạp danh mục cửa hàng vào DB đang trỏ tới. Thường KHÔNG phải chạy tay: server tự nạp phần còn thiếu mỗi lần khởi động |
 | `pnpm --filter @enghabit/be db:seed-chat` | Chỉ nạp bạn bè + cuộc trò chuyện mẫu (thêm cái còn thiếu, không đặt lại dữ liệu khác). Đăng nhập `user@enghabit.com` hoặc `mai.nguyen@enghabit.com` / A1234567 |
 | `pnpm db:studio` | Prisma Studio xem/sửa dữ liệu |
 | `pnpm --filter @enghabit/be db:generate` | Generate lại Prisma Client sau khi sửa schema |

@@ -7,17 +7,19 @@ import { makeMascotPng } from './shop.mascot-image.js';
 /**
  * Nạp danh mục cửa hàng mặc định: mọi loại trong `CATALOGS` cùng vật phẩm và ảnh.
  *
- * Gọi từ hai chỗ:
- *   - `src/scripts/seed-shop.ts` — chạy tay, và chạy trong `startCommand` của Render nên
- *     **push git xong là production có dữ liệu**, không phải nạp tay lần nào.
- *   - `prisma/seed.ts` — phần cửa hàng của dữ liệu mẫu trên DB dev.
+ * Gọi từ ba chỗ:
+ *   - `server.ts` — mỗi lần backend khởi động, nên **`git pull` rồi chạy lại `pnpm dev:be`
+ *     là có loại/vật phẩm mới**, không phải nhớ chạy seed.
+ *   - `src/scripts/seed-shop.ts` — chạy tay (`pnpm --filter @enghabit/be db:seed-shop`).
+ *   - `prisma/seed.ts` — phần cửa hàng của dữ liệu mẫu.
  *
  * Vì sao danh mục nằm trong mã nguồn chứ không nằm trong migration hay trong seed:
  *
  *  - **Migration tạo bảng, không mang dữ liệu.** Dựa vào migration thì ảnh PNG phải nhúng
  *    dạng hex vào file `.sql`, và mỗi lần thêm vật phẩm lại phải viết migration mới.
- *  - **Seed không chạy trên production.** Gói free của Render không có tab Shell, nên seed
- *    chỉ chạy tay từ máy dev — deploy xong cửa hàng sẽ rỗng cho tới khi có người nhớ ra.
+ *  - **Seed không tự chạy.** Hook sau `git pull` cố ý không chạy seed (seed đặt lại dữ
+ *    liệu mẫu), nên máy vừa kéo bản có loại vật phẩm mới sẽ có cửa hàng thiếu loại đó cho
+ *    tới khi có người nhớ ra.
  *
  * Cùng tinh thần với danh mục tính năng (`shared/constants/features.ts`): thêm vật phẩm
  * mới là thêm code, không phải thêm một dòng DB ở production.
@@ -107,12 +109,12 @@ async function seedOneCatalog(
   /*
     Đường nhanh — xét RIÊNG TỪNG LOẠI, không xét cả bảng.
 
-    Bản trước so `tổng số vật phẩm >= 20`. Production đã có đủ 20 linh vật, nên khi thêm
-    loại Khung viền, đường nhanh đó sẽ thấy "đủ rồi" và bỏ qua luôn — deploy xong không có
-    khung nào mà không một dòng log nào báo. Đếm theo từng loại thì loại mới luôn được nạp.
+    Bản trước so `tổng số vật phẩm >= 20`. DB đã có đủ 20 linh vật, nên khi thêm loại
+    Khung viền, đường nhanh đó sẽ thấy "đủ rồi" và bỏ qua luôn — không có khung nào mà
+    không một dòng log nào báo. Đếm theo từng loại thì loại mới luôn được nạp.
 
-    Cần đường nhanh vì hàm này chạy ở MỖI lần server khởi động, mà gói free của Render ngủ
-    sau 15 phút không có request — tức là tỉnh lại rất nhiều lần mỗi ngày.
+    Cần đường nhanh vì hàm này chạy ở MỖI lần server khởi động, mà `tsx watch` khởi động
+    lại server sau mỗi lần lưu file.
 
     Đếm cả ảnh chứ không chỉ vật phẩm: vật phẩm có mà thiếu ảnh thì vẫn phải chạy tiếp để
     bù, nếu không thẻ đó mãi mãi là ô giữ chỗ.

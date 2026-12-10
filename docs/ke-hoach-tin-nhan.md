@@ -134,7 +134,7 @@ FE và BE dùng cùng một bộ luật đó.
 ### Kiến trúc
 
 - Máy chủ: `be/src/lib/realtime.ts`, Socket.IO gắn vào cùng HTTP server và cùng cổng với
-  API (đường `/socket.io`). Render chỉ mở một cổng.
+  API (đường `/socket.io`). Vite chỉ cần proxy thêm một đường.
 - Mỗi người một phòng `user:<id>`. Một người mở ba tab là ba socket cùng phòng.
 - **Socket chỉ để đẩy, không để ghi.** Gửi tin đi qua REST để dùng lại đủ lớp kiểm tra
   (token, cờ tính năng, Zod, trần dung lượng). Ghi DB xong service mới `emitToUser`. Chỉ
@@ -172,7 +172,7 @@ nghe thêm gì, vì tab bên gửi bị đóng ngang thì sự kiện "ngừng g
 
 ### Giới hạn đã biết
 
-Trạng thái trực tuyến nằm trong bộ nhớ tiến trình. Cách này đúng với một máy chủ (Render free).
+Trạng thái trực tuyến nằm trong bộ nhớ tiến trình. Cách này đúng với một máy chủ (cách chạy hiện tại).
 Chạy nhiều bản thì phải gắn `@socket.io/redis-adapter`, nếu không người nối vào máy A sẽ
 không nhận tin đẩy từ máy B.
 
@@ -218,7 +218,7 @@ không nhận tin đẩy từ máy B.
   cảm xúc và menu mở về phía giữa khung để không tràn mép.
 - Thả cảm xúc sửa cache lạc quan (`useReact`), máy chủ trả danh sách chuẩn thì ghi đè. Thu
   hồi và gỡ hỏi xác nhận bằng `useConfirm` rồi mới gọi API.
-- Production: socket nối thẳng tới `VITE_API_URL` (`REALTIME_URL` trong `config.ts`). CORS
+- Đặt `VITE_API_URL` (trang và API khác gốc): socket nối thẳng tới `VITE_API_URL` (`REALTIME_URL` trong `config.ts`). CORS
   của socket dùng chung `CORS_ORIGIN` với API.
 
 ## 7. Những thứ KHÔNG làm, và lý do

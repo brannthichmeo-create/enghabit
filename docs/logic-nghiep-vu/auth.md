@@ -64,7 +64,7 @@ Nhật ký ghi **email thật** khi lần ra tài khoản, ghi nguyên chuỗi n
 | --- | --- |
 | Access token | JWT chứa `{sub, role, timezone}`, hạn `JWT_ACCESS_EXPIRES_IN` (mặc định 15 phút), gửi qua header `Authorization` |
 | Refresh token | 48 byte ngẫu nhiên, lưu hash SHA-256, hạn `JWT_REFRESH_EXPIRES_IN` (mặc định 30 ngày) |
-| Web | Refresh token trong cookie `httpOnly`; production dùng `SameSite=None; Secure` vì FE (Vercel) và API (Render) khác tên miền |
+| Web | Refresh token trong cookie `httpOnly`, `SameSite=Lax` (trang và API cùng gốc qua Vite proxy); `Secure` theo đúng kết nối (`req.secure`), không theo `NODE_ENV` |
 | Mobile (dự kiến) | Refresh token trong body |
 | `POST /auth/refresh` | **Xoay vòng**: thu hồi token cũ, cấp token mới. Kiểm lại `status` — tài khoản vừa bị khoá bị chặn ngay |
 | `POST /auth/logout` | Thu hồi refresh token hiện tại |

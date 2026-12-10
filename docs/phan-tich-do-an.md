@@ -80,8 +80,8 @@ thói quen học đều đặn**. Hệ thống kết hợp bốn mảng:
 
 ### Database
 
-- **MySQL** qua Prisma, charset `utf8mb4`. Dev: database `enghabit_dev` trên Aiven hoặc MySQL local;
-  production: database `defaultdb` trên Aiven (bắt buộc TLS).
+- **MySQL** qua Prisma, charset `utf8mb4`. Mỗi máy chạy MySQL (MariaDB) của XAMPP, database
+  `enghabit`. Không có database hosted.
 - **38 bảng + 18 enum** (mục C1). Model Prisma `PascalCase` số ít, `@@map` sang bảng `snake_case`
   số nhiều.
 - Bắt buộc `connection_limit` trong `DATABASE_URL`; `be/src/lib/prisma.ts` export **một** Prisma
@@ -99,9 +99,9 @@ cửa hàng (`attachment/`, `avatar/`, `shop/`); kiểu `LocalDate`.
 
 | Thành phần | Nơi chạy |
 | --- | --- |
-| Web (SPA) | Vercel (`vercel.json`) |
-| API + 2 cron | Render (`render.yaml`: build `shared` rồi `be`; start = `migrate deploy` → nạp danh mục cửa hàng `--soft` → `node dist/server.js`) |
-| MySQL | Aiven |
+| Web (SPA) | Máy cá nhân — Vite dev server `localhost:5173`, proxy `/api` và `/socket.io` sang API |
+| API + 2 cron | Máy cá nhân — Express `localhost:4000` (`pnpm dev:be`); lúc khởi động áp migration, nạp danh mục cửa hàng và kho tri thức AI còn thiếu |
+| MySQL | Máy cá nhân — MySQL (MariaDB) của XAMPP |
 | Push notification | **OneSignal** — chỉ là kênh gửi; lịch gửi do cron của hệ thống quyết định |
 | CI | GitHub Actions: cài, build `shared`, `prisma generate`, typecheck, kiểm bản dịch, test, build |
 
@@ -581,9 +581,9 @@ sử hoạt động, XP hay chuỗi ngày.
 | 21 | `20260921000000_them_thoi_quen_tu_dong_muc_tieu_tich_luy` | `goals.paused_at`, chu kỳ `TOTAL`; thói quen tự động, lượng, mức tối thiểu, N lần/tuần, `habits.goal_id`; `habit_check_ins.amount` |
 | 22 | `20260922000000_them_nhat_ky_thao_tac_quan_tri` | `admin_audit_logs` |
 
-**Quy trình đổi schema:** `prisma migrate dev` chỉ với MySQL local; database dùng chung và
-production dùng `migrate deploy`. Production chạy `migrate deploy` tự động trong `startCommand` của
-Render. Không sửa tay bảng, kể cả qua GUI.
+**Quy trình đổi schema:** người viết migration chạy `prisma migrate dev`; máy kéo migration về
+chạy `migrate deploy` — tự động qua hook sau `git pull` và qua bước kiểm tra trước `pnpm dev:be`.
+Không sửa tay bảng, kể cả qua GUI.
 
 **Dữ liệu mẫu** (`be/prisma/seed.ts`, idempotent): tài khoản `admin@enghabit.com`,
 `user@enghabit.com` (45 ngày lịch sử, chuỗi hiện tại 10 / dài nhất 18), `newbie@enghabit.com` và sáu
@@ -844,7 +844,7 @@ Nếu trường bắt buộc thuần hướng đối tượng: nêu rõ hệ th�
 | 3 | **Use Case Diagram** | 5 tác nhân, quyền cưỡng chế ở router | `docs/use-case/`, `docs/chuc-nang-va-luong-nghiep-vu.md` |
 | 4 | **DFD mức 0 và mức 1** | Ba kho trung tâm (`activity_logs`, `coin_transactions`, `notifications`) | `docs/logic-nghiep-vu/README.md` — bản đồ phụ thuộc và "sáu trục" |
 | 5 | **Sequence Diagram (3–4 cái)** | (a) trả lời thẻ + cập nhật chuỗi; (b) đăng nhập + refresh xoay vòng; (c) cron nhắc nhở + OneSignal; (d) mua vật phẩm có khoá dòng | Mục D2, `docs/chuc-nang-va-luong-nghiep-vu.md` mục 4 |
-| 6 | **Sơ đồ triển khai** | Vercel — Render (API + cron) — Aiven MySQL — OneSignal | Mục A2 |
+| 6 | **Sơ đồ triển khai** | Trình duyệt — Vite dev server — Express (API + cron + Socket.IO) — MySQL XAMPP — OneSignal | Mục A2 |
 
 Nên có thêm nếu còn chỗ: **State Diagram** (thẻ theo SM-2; vòng đời chuỗi có vật phẩm giữ chuỗi; yêu
 cầu cấp lại mật khẩu; yêu cầu vào nhóm; báo cáo bộ thẻ), **Activity Diagram** cho cron nhắc nhở,

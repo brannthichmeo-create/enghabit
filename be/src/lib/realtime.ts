@@ -18,7 +18,7 @@ import { prisma } from './prisma.js';
  * 2. **Mỗi người một phòng `user:<id>`.** Một người mở ba tab là ba socket cùng phòng, nên
  *    đẩy một lần là cả ba tab nhận — không phải tự giữ danh sách socket.
  * 3. **Trạng thái trực tuyến nằm trong bộ nhớ của tiến trình.** Đúng với một máy chủ
- *    (Render free). Chạy nhiều bản thì phải gắn Redis adapter, nếu không người ở máy A
+ *    (cách chạy hiện tại). Chạy nhiều bản thì phải gắn Redis adapter, nếu không người ở máy A
  *    không thấy tin đẩy từ máy B.
  */
 

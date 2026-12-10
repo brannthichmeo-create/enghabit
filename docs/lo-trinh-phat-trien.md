@@ -35,6 +35,10 @@ thấy có những thứ đã xây gần xong nhưng chưa chạy thật, và đ
 
 ### 2.1 Toàn bộ tính năng nhắc nhở đang TẮT trên môi trường thật
 
+> **Cập nhật 10/12/2026:** đã bỏ deploy (gỡ `render.yaml`, `vercel.json`), hệ thống chỉ chạy
+> local. Cron chạy trong tiến trình `pnpm dev:be` mỗi khi backend bật, nên mục 2.1 và A1 bên
+> dưới không còn áp dụng — giữ lại làm hồ sơ phân tích.
+
 `render.yaml` ghi rõ:
 
 ```yaml

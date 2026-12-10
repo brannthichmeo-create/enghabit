@@ -62,7 +62,7 @@ export async function chatStream(req: Request, res: Response): Promise<void> {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
     Connection: 'keep-alive',
-    // Chặn proxy (nginx, Render) gom cả luồng lại rồi mới gửi một lần.
+    // Chặn proxy (nginx, Vite dev server) gom cả luồng lại rồi mới gửi một lần.
     'X-Accel-Buffering': 'no',
   });
   res.flushHeaders();

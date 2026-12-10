@@ -4,7 +4,6 @@
 học và thống kê tiến độ.
 
 Quy ước code và lý do đằng sau: [CLAUDE.md](CLAUDE.md).
-Đưa hệ thống lên Internet: [docs/deployment.md](docs/deployment.md).
 
 Chạy trên máy dùng **MySQL của XAMPP** — không cần mạng, không cần tài khoản dịch vụ nào.
 
@@ -150,7 +149,7 @@ pnpm db:deploy
 pnpm db:seed
 ```
 
-`pnpm hooks:install` chạy **một lần trên mỗi máy**.
+`pnpm hooks:install` chạy **một lần trên mỗi máy** (`pnpm install` cũng tự bật, lệnh này để chắc chắn).
 
 Mỗi máy có database riêng trong XAMPP: dữ liệu tạo trên máy này không hiện ở máy khác.
 
@@ -221,11 +220,18 @@ Mở trình duyệt vào `localhost:5173`.
 
 ## Cập nhật khi có bản mới
 
-```powershell
-git pull
-```
+1. **Tắt** hai cửa sổ đang chạy `pnpm dev:be` và `pnpm dev:fe` (`Ctrl` + `C`). Chương trình
+   đang chạy không tự nạp lại phần vừa kéo về, và trên Windows còn giữ khoá file khiến
+   bước cập nhật Prisma lỗi `EPERM`.
+2. MySQL của XAMPP đang bật, rồi:
 
-Một lệnh. Hook `post-merge` tự chạy phần cần chạy:
+   ```powershell
+   git pull
+   ```
+
+3. Chạy lại `pnpm dev:be` và `pnpm dev:fe` như Bước 7.
+
+Hook sau `git pull` (cả `git pull --rebase`) tự chạy phần cần chạy:
 
 | Commit đụng vào | Hook chạy |
 |---|---|
@@ -233,15 +239,19 @@ Một lệnh. Hook `post-merge` tự chạy phần cần chạy:
 | `shared/` | `pnpm build:shared` |
 | `be/prisma/` | `prisma migrate deploy` + `prisma generate` |
 
-Điều kiện: đã chạy `pnpm hooks:install`, và MySQL của XAMPP đang bật lúc pull.
+Kéo code bằng cách khác (GitHub Desktop, nút Sync của VS Code, tải zip) hay hook lỗi giữa
+chừng cũng không sao: `pnpm dev:be` và `pnpm dev:fe` tự kiểm tra trước khi chạy — thư viện,
+bản build của `shared`, Prisma Client, migration — và chạy bù bước còn thiếu. Dòng
+`[preflight] Đã đồng bộ.` là máy đã khớp với mã nguồn.
 
-Hook **không** chạy seed. Muốn nạp lại dữ liệu mẫu thì tự gọi `pnpm db:seed`.
+Hook **không** chạy seed. Muốn nạp lại dữ liệu mẫu thì tự gọi `pnpm db:seed`. Vật phẩm cửa
+hàng mới thì không cần: backend tự nạp phần còn thiếu mỗi lần khởi động.
 
-Hook lỗi, hoặc máy vừa clone:
+Kéo về mà vẫn thấy giao diện cũ:
 
-```powershell
-pnpm sync
-```
+1. `git log -1` — commit trên cùng có đúng là bản mới không
+2. Tắt cả hai cửa sổ, chạy `pnpm sync`, rồi chạy lại Bước 7
+3. Trình duyệt bấm `Ctrl` + `Shift` + `R` để tải lại không dùng cache
 
 ---
 
@@ -255,8 +265,10 @@ pnpm sync
 | `Unknown database 'enghabit'` | Làm lại mục 4.2 |
 | `Access denied for user 'root'` | Chép lại dòng `DATABASE_URL` ở Bước 5 |
 | `Port 4000 is already in use` | Đã có cửa sổ chạy `pnpm dev:be` — tìm và bấm `Ctrl` + `C` |
+| `Port 5173 is already in use` | Đã có cửa sổ chạy `pnpm dev:fe`, hoặc một chương trình khác đang dùng cổng 5173 — tắt nó đi rồi chạy lại |
 | Trình duyệt báo *không thể truy cập trang* | Chạy lại `pnpm dev:fe` |
-| Trang trắng | `Ctrl` + `C` cả hai cửa sổ, chạy `pnpm build:shared`, làm lại Bước 7 |
+| Trang trắng, hoặc lỗi `does not provide an export named` | `Ctrl` + `C` cả hai cửa sổ, chạy `pnpm sync`, làm lại Bước 7 |
+| `EPERM: operation not permitted, rename … query_engine` | Còn một cửa sổ `pnpm dev:be` khác đang chạy — tắt hết rồi chạy lại |
 | Tiếng Việt thành `?????` | phpMyAdmin → database `enghabit` → **Operations** → **Drop**, làm lại 4.2, rồi chạy lại `pnpm db:deploy` và `pnpm db:seed` |
 | Nút **Start** MySQL trong XAMPP bật rồi tắt ngay | Máy đã có MySQL khác chiếm cổng 3306, tắt nó đi |
 

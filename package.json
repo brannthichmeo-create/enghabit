@@ -5,8 +5,8 @@
   "description": "English Learning Habit Building Application",
   "scripts": {
     "build:shared": "pnpm --filter @enghabit/shared build",
-    "dev:be": "pnpm --filter @enghabit/be dev",
-    "dev:fe": "pnpm --filter @enghabit/fe dev",
+    "dev:be": "node scripts/dev-preflight.mjs be && pnpm --filter @enghabit/be dev",
+    "dev:fe": "node scripts/dev-preflight.mjs fe && pnpm --filter @enghabit/fe dev",
     "build": "pnpm --filter @enghabit/shared build && pnpm --filter @enghabit/be build && pnpm --filter @enghabit/fe build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
@@ -15,6 +15,7 @@
     "db:deploy": "pnpm --filter @enghabit/be db:deploy",
     "db:studio": "pnpm --filter @enghabit/be db:studio",
     "db:seed": "pnpm --filter @enghabit/be db:seed",
+    "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\"",
     "hooks:install": "git config core.hooksPath .githooks",
     "sync": "pnpm install && pnpm build:shared && pnpm db:deploy && pnpm --filter @enghabit/be db:generate"
   },

@@ -405,11 +405,10 @@ export async function getCoinBalance(
  * Trả đường dẫn DƯỚI GỐC API (`/shop/items/…`), KHÔNG kèm `/api/v1` và không kèm tên miền.
  * Frontend ghép với `API_BASE_URL` của nó ở tầng api (`fe/src/shared/lib/config.ts`).
  *
- * Từng trả `/api/v1/shop/items/…` và ảnh vỡ trên production dù local chạy tốt: đường
- * tương đối được trình duyệt ghép với tên miền của TRANG, tức Vercel — nơi rewrite SPA
- * trả về `index.html`. Local không lộ lỗi vì Vite proxy `/api` sang backend. Backend
- * không tự dựng URL tuyệt đối được vì nó đứng sau proxy của Render và không biết tên
- * miền công khai của chính mình; frontend thì đã biết sẵn qua `VITE_API_URL`.
+ * Đường tương đối được trình duyệt ghép với tên miền của TRANG, nên khi trang và API
+ * khác origin (đặt `VITE_API_URL`) thì `/api/v1/…` gọi nhầm vào máy phục vụ trang. Backend
+ * không tự dựng URL tuyệt đối được vì nó có thể đứng sau proxy và không biết tên miền
+ * công khai của chính mình; frontend thì đã biết sẵn gốc API của nó.
  */
 export function imageUrlFor(itemId: number, updatedAt: Date | null | undefined): string | null {
   if (!updatedAt) return null;
