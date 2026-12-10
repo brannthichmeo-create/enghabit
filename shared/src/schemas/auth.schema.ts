@@ -77,8 +77,16 @@ export const changePasswordSchema = z.object({
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
+/**
+ * Sửa hồ sơ của CHÍNH MÌNH.
+ *
+ * `username` dùng đúng `usernameSchema` của lúc đăng ký: một tên tài khoản chỉ có một
+ * bộ luật. Chỉ tài khoản người học đổi được — quản trị viên gửi trường này nhận 403
+ * (kiểm ở `auth.service.updateProfile`, không ở đây vì schema không biết vai trò).
+ */
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
+  username: usernameSchema.optional(),
   timezone: z.string().min(1).optional(),
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

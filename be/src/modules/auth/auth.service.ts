@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto';
 import {
   DEFAULT_TIMEZONE,
   LoginFailReason,
+  UserRole,
   UserStatus,
   parseImageDataUrl,
   type AuthResponse,
@@ -231,12 +232,49 @@ export async function getProfile(userId: number): Promise<PublicUser> {
 }
 
 export async function updateProfile(userId: number, input: UpdateProfileInput): Promise<PublicUser> {
-  const user = await prisma.user.update({
-    where: { id: userId },
-    data: input,
-    include: { avatar: true },
-  });
-  return toPublicUser(user);
+  const { username, ...rest } = input;
+  const data: Prisma.UserUpdateInput = { ...rest };
+
+  if (username !== undefined) {
+    const current = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { role: true, username: true },
+    });
+
+    // Gửi lại đúng tên đang dùng (form lưu cả họ tên lẫn tên tài khoản một lượt) thì
+    // không phải là đổi tên — kể cả với quản trị viên.
+    if (username !== current.username) {
+      // Chỉ người học tự đổi được tên tài khoản của mình; tên của quản trị viên cố
+      // định. Chặn ở đây chứ không chỉ ẩn ô nhập: token admin gọi thẳng API vẫn tới.
+      if (current.role !== UserRole.USER) {
+        throw new ForbiddenError('Quản trị viên không đổi được tên tài khoản');
+      }
+
+      // Kiểm trước chỉ để báo lỗi rõ; UNIQUE của DB mới chặn thật khi hai người cùng
+      // giành một tên (xem catch P2002 bên dưới).
+      const taken = await prisma.user.findFirst({
+        where: { username, NOT: { id: userId } },
+        select: { id: true },
+      });
+      if (taken) throw new ConflictError('Tên đã tồn tại');
+
+      data.username = username;
+    }
+  }
+
+  try {
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data,
+      include: { avatar: true },
+    });
+    return toPublicUser(user);
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      throw new ConflictError('Tên đã tồn tại');
+    }
+    throw err;
+  }
 }
 
 export async function changePassword(userId: number, input: ChangePasswordInput): Promise<void> {

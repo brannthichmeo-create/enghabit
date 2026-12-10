@@ -6,7 +6,7 @@
 
 ## 1. Mục đích
 
-Cho mỗi người xem và sửa thông tin của mình (tên, múi giờ, ảnh đại diện, ảnh bìa, mật khẩu),
+Cho mỗi người xem và sửa thông tin của mình (tên, tên tài khoản, ảnh đại diện, ảnh bìa, mật khẩu),
 chọn giao diện của ứng dụng, và — với người học — đặt lịch nhắc học.
 
 ## 2. Nghiệp vụ và logic
@@ -19,7 +19,7 @@ thanh mục, mỗi mục nằm trên URL (`?tab=`) để quay lại được đ�
 | Mục | Nội dung |
 | --- | --- |
 | Tổng quan | Người học: khối học tập (cấp độ, chuỗi, linh vật đang dùng). Quản trị viên: lối tắt vào các màn quản trị |
-| Thông tin cá nhân | Họ tên, email (chỉ xem), múi giờ |
+| Thông tin cá nhân | Họ tên, tên tài khoản (chỉ người học sửa), email (chỉ xem). Không hiện múi giờ |
 | Bảo mật | Đổi mật khẩu |
 | Giao diện | Chọn Neo Brutal hoặc Chibi Pastel, bấm là áp dụng |
 | Nhắc nhở (chỉ người học) | Công tắc tổng, cảnh báo chuỗi, các mốc giờ nhắc — xem [18](18-thong-bao-nhac-nho.md) |
@@ -31,7 +31,8 @@ tốn request.
 
 | Việc | Quy tắc |
 | --- | --- |
-| Sửa hồ sơ | Sửa tên và múi giờ. Đổi múi giờ ảnh hưởng mọi phép tính "hôm nay" **từ lần ghi kế tiếp**; các dòng hoạt động cũ giữ nguyên `local_date` |
+| Tên tài khoản | Người học tự đổi ở mục Thông tin cá nhân (`PATCH /auth/me`, trường `username`), cùng luật `usernameSchema` lúc đăng ký (hạ chữ thường, 3–30 ký tự, chữ không dấu, số, `. _ -`). Tên mới dùng đăng nhập được ngay, tên cũ thôi dùng được. Trùng tên người khác → 409. **Quản trị viên không đổi được** — kể cả tên của chính mình: ô nhập khoá ở FE, BE trả 403; gửi lại đúng tên đang dùng thì không tính là đổi. Không có màn nào cho quản trị viên đổi tên tài khoản của người khác. Các `@tên` đã viết trong bài nhóm là chữ thường, không tự đổi theo |
+| Sửa hồ sơ | Màn hình chỉ sửa họ tên và tên tài khoản. `PATCH /auth/me` vẫn nhận `timezone` nhưng không còn chỗ nào trên giao diện gửi trường này. Đổi múi giờ ảnh hưởng mọi phép tính "hôm nay" **từ lần ghi kế tiếp**; các dòng hoạt động cũ giữ nguyên `local_date` |
 | Ảnh đại diện | Người dùng tự cắt ảnh trên máy, FE thu về 256 px. BE kiểm lại (`parseImageDataUrl`): chỉ JPEG/PNG/WebP, tối đa 200 KB. Lưu blob ở bảng riêng `user_avatars` để truy vấn danh sách không kéo theo ảnh |
 | Ảnh bìa | Cắt khung 3:1, rộng 1500 px, tối đa 500 KB. Lưu ở bảng riêng `user_covers` và **không** nhúng vào `/auth/me` như avatar; tải qua endpoint có token (`/auth/me/cover`; ảnh bìa người khác qua `/friends/users/:publicId/cover`, cùng điều kiện xem với hồ sơ) |
 | Đổi mật khẩu | Phải nhập đúng mật khẩu hiện tại. Đổi xong **thu hồi mọi refresh token** |
@@ -56,7 +57,7 @@ trong `fe/src/index.css`, chọn bằng `data-theme`/`data-palette`/`data-skin` 
 | Method + đường dẫn | Việc |
 | --- | --- |
 | `GET /auth/me` | Thông tin người đang đăng nhập (kèm avatar dạng data URL) |
-| `PATCH /auth/me` | Sửa tên, múi giờ |
+| `PATCH /auth/me` | Sửa họ tên, tên tài khoản (chỉ người học), múi giờ (giao diện không dùng) |
 | `PUT /auth/me/avatar`, `DELETE /auth/me/avatar` | Đặt / gỡ ảnh đại diện |
 | `GET /auth/me/cover`, `PUT /auth/me/cover`, `DELETE /auth/me/cover` | Tải / đặt / gỡ ảnh bìa |
 | `POST /auth/me/change-password` | Đổi mật khẩu |

@@ -694,12 +694,6 @@ export const EN: Dictionary = {
   'Ảnh quá lớn (tối đa 200KB)': 'Image is too large (200KB max)',
   'Không đổi được email sau khi đăng ký': 'Email cannot be changed after signing up',
   'Múi giờ': 'Time zone',
-  'Quyết định mốc kết thúc một ngày học, ảnh hưởng tới chuỗi ngày và thống kê':
-    'Decides when a learning day ends — it affects your streak and statistics',
-  'Trình duyệt đang ở múi giờ': 'Your browser time zone is',
-  ', khác với cài đặt tài khoản.': ', which differs from your account setting.',
-  'Cập nhật theo trình duyệt': 'Use browser time zone',
-  'Đã cập nhật múi giờ': 'Time zone updated',
   'Lưu thay đổi': 'Save changes',
   'Đã lưu thông tin': 'Details saved',
   'Đổi mật khẩu': 'Change password',
@@ -1080,6 +1074,7 @@ export const EN: Dictionary = {
   'vidu: nguyenvana': 'e.g. johndoe',
   'Dùng để đăng nhập. Chỉ gồm chữ không dấu, số và . _ -':
     'Used to sign in. Letters, numbers and . _ - only',
+  'Quản trị viên không đổi được tên tài khoản': 'Administrators cannot change their username',
 
   'Quên mật khẩu': 'Forgot password',
   'Quên mật khẩu?': 'Forgot your password?',
@@ -2135,7 +2130,7 @@ export const EN: Dictionary = {
   'Mục cài đặt': 'Settings sections',
   'Điểm, chuỗi ngày và hoạt động của bạn': 'Your points, streak and activity',
   'Lối tắt tới các khu quản trị': 'Shortcuts to the admin areas',
-  'Họ tên, email và múi giờ': 'Name, email and time zone',
+  'Họ tên, tên tài khoản và email': 'Name, username and email',
   'Đổi mật khẩu đăng nhập': 'Change your sign-in password',
   'Giờ nhắc học và các loại cảnh báo': 'Study reminder times and alerts',
   'Trò chuyện': 'Chats',

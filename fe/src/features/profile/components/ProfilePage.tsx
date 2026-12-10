@@ -85,7 +85,7 @@ const SECTIONS: SectionDef[] = [
     description: 'Điểm, chuỗi ngày và hoạt động của bạn',
     adminDescription: 'Lối tắt tới các khu quản trị',
   },
-  { key: 'info', icon: UserRound, label: 'Thông tin cá nhân', description: 'Họ tên, email và múi giờ' },
+  { key: 'info', icon: UserRound, label: 'Thông tin cá nhân', description: 'Họ tên, tên tài khoản và email' },
   { key: 'security', icon: ShieldCheck, label: 'Bảo mật', description: 'Đổi mật khẩu đăng nhập' },
   { key: 'appearance', icon: Palette, label: 'Giao diện', description: 'Neo Brutal hoặc Chibi Pastel' },
   {
@@ -440,57 +440,38 @@ function Stat({
 }
 
 /**
- * Hai tên múi giờ có trỏ về cùng một nơi không.
+ * Sửa họ tên và tên tài khoản. Tiêu đề do `SectionHeading` vẽ, thẻ không lặp lại.
  *
- * So sánh chuỗi là không đủ: "Asia/Saigon" và "Asia/Ho_Chi_Minh" là cùng một
- * múi giờ, chỉ khác tên cũ/mới. So chuỗi sẽ báo lệch giả và khiến người dùng đi
- * "sửa" thứ vốn không hỏng. So bằng độ lệch giờ thực tế mới đúng.
+ * Không hiện múi giờ: nó vẫn nằm ở `User.timezone` và vẫn quyết định "một ngày học",
+ * chỉ không còn xem hay sửa ở đây.
  */
-function sameZone(a: string, b: string): boolean {
-  if (a === b) return true;
-  try {
-    const now = new Date();
-    const format = (tz: string): string =>
-      new Intl.DateTimeFormat('en-CA', {
-        timeZone: tz,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }).format(now);
-    return format(a) === format(b);
-  } catch {
-    // Tên múi giờ không hợp lệ thì coi như khác nhau để người dùng còn sửa được
-    return false;
-  }
-}
-
-/** Sửa tên hiển thị và múi giờ. Tiêu đề do `SectionHeading` vẽ, thẻ không lặp lại. */
 function ProfileForm(): JSX.Element {
   const t = useT();
   const user = useCurrentUser();
   const toast = useToast();
   const update = useUpdateProfile();
   const [name, setName] = useState(user?.name ?? '');
+  const [username, setUsername] = useState(user?.username ?? '');
   const [error, setError] = useState<string | null>(null);
-
-  const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const timezoneMismatch = user?.timezone ? !sameZone(user.timezone, browserTimezone) : false;
+  // Chỉ người học tự đổi tên tài khoản; backend cũng chặn quản trị viên (403).
+  const canEditUsername = user?.role === UserRole.USER;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
     setError(null);
 
-    const parsed = updateProfileSchema.safeParse({ name });
+    const parsed = updateProfileSchema.safeParse(canEditUsername ? { name, username } : { name });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? t('Dữ liệu không hợp lệ'));
       return;
     }
 
     update.mutate(parsed.data, {
-      onSuccess: () => toast.success(t('Đã lưu thông tin')),
+      onSuccess: (saved) => {
+        // Ô nhập về đúng dạng đã lưu (schema hạ chữ thường, bỏ khoảng trắng hai đầu)
+        setUsername(saved.username);
+        toast.success(t('Đã lưu thông tin'));
+      },
       onError: (e) => toast.error(getErrorMessage(e)),
     });
   };
@@ -504,38 +485,27 @@ function ProfileForm(): JSX.Element {
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
 
+        <Field
+          label={t('Tên tài khoản')}
+          hint={
+            canEditUsername
+              ? t('Dùng để đăng nhập. Chỉ gồm chữ không dấu, số và . _ -')
+              : t('Quản trị viên không đổi được tên tài khoản')
+          }
+        >
+          <Input
+            value={canEditUsername ? username : (user?.username ?? '')}
+            onChange={(e) => setUsername(e.target.value)}
+            disabled={!canEditUsername}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </Field>
+
         <Field label="Email" hint={t('Không đổi được email sau khi đăng ký')}>
           <Input value={user?.email ?? ''} disabled />
         </Field>
-
-        <Field
-          label={t('Múi giờ')}
-          hint={t('Quyết định mốc kết thúc một ngày học, ảnh hưởng tới chuỗi ngày và thống kê')}
-        >
-          <Input value={user?.timezone ?? ''} disabled />
-        </Field>
-
-        {/* Đi du lịch hay chuyển chỗ ở thì múi giờ lệch, mà lệch thì streak tính sai ngày */}
-        {timezoneMismatch && (
-          <div className="rounded-lg border border-accent/40 bg-accent-soft px-3 py-2.5 text-sm text-accent-ink">
-            {t('Trình duyệt đang ở múi giờ')}<strong>{browserTimezone}</strong>{t(', khác với cài đặt tài khoản.')}
-            <button
-              type="button"
-              onClick={() =>
-                update.mutate(
-                  { timezone: browserTimezone },
-                  {
-                    onSuccess: () => toast.success(t('Đã cập nhật múi giờ')),
-                    onError: (e) => toast.error(getErrorMessage(e)),
-                  },
-                )
-              }
-              className="ml-1 font-semibold underline"
-            >
-              {t('Cập nhật theo trình duyệt')}
-            </button>
-          </div>
-        )}
 
         <Button type="submit" icon={Save} loading={update.isPending}>
           {t('Lưu thay đổi')}
