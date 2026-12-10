@@ -56,7 +56,7 @@ const TRAILS: Record<string, Crumb[]> = {
   '/admin/study-sets': [{ label: 'Kiểm duyệt bộ thẻ' }],
   '/admin/shop': [{ label: 'Quản lý cửa hàng' }],
   '/admin/requests': [{ label: 'Quản lý yêu cầu' }],
-  // TẠM ẨN: '/admin/features': [{ label: 'Quản lý tính năng' }],
+  '/admin/features': [{ label: 'Quản lý tính năng' }],
 };
 
 /**

@@ -1,5 +1,5 @@
 import { ToggleRight } from 'lucide-react';
-import { AuditTargetType, FEATURES, findFeature, type AdminFeatureRow, type FeatureKey } from '@enghabit/shared';
+import { AuditTargetType, FEATURES, FeatureKey, findFeature, type AdminFeatureRow } from '@enghabit/shared';
 import { getErrorMessage } from '../../../shared/lib/api-client';
 import {
   Card,
@@ -15,6 +15,18 @@ import { useLocale, useT } from '../../../shared/i18n/language';
 import { formatDateTime } from '../../admin/components/AdminUsersPage';
 import { useAdminFeatures, useSetFeatureEnabled } from '../feature-flag.hooks';
 import { AdminLogTabs } from '../../admin/components/AdminLogTabs';
+
+/**
+ * TẠM ẨN: ba tính năng đang tạm ẩn khỏi giao diện người học thì cũng ẩn khỏi danh sách
+ * này. Chỉ ẩn ở FE — cờ và dữ liệu vẫn còn nguyên dưới DB. Không tính năng nào phụ
+ * thuộc ba cờ này, nên tắt tính năng khác không kéo chúng tắt theo một cách vô hình.
+ * Bỏ khỏi tập này để hiện lại.
+ */
+const HIDDEN_FEATURE_KEYS: ReadonlySet<FeatureKey> = new Set([
+  FeatureKey.AI_ASSISTANT,
+  FeatureKey.CALENDAR,
+  FeatureKey.TODO,
+]);
 
 /**
  * Quản lý tính năng — bật/tắt từng tính năng cho toàn bộ người học.
@@ -47,7 +59,7 @@ export function AdminFeaturesPage(): JSX.Element {
           <Card>
             <SectionTitle>{t('Tính năng của người học')}</SectionTitle>
             <ul className="divide-y divide-line">
-              {list.data.map((row) => (
+              {list.data.filter((row) => !HIDDEN_FEATURE_KEYS.has(row.key)).map((row) => (
                 <li key={row.key}>
                   <FeatureRow row={row} />
                 </li>

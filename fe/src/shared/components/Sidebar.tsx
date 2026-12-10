@@ -23,7 +23,7 @@ import {
   MessageCircle,
   UsersRound,
   Target,
-  // ToggleRight, // TẠM ẨN: Quản lý tính năng
+  ToggleRight,
   Trophy,
   Users,
   type LucideIcon,
@@ -170,7 +170,7 @@ export function Sidebar({
     // Nhãn phải GIỐNG HỆT `name` của route và nhãn trong TRAILS (xem CLAUDE.md) —
     // một màn hình chỉ có một tên, và chỉ cần một khoá dịch.
     { to: '/admin/requests', label: 'Quản lý yêu cầu', icon: Inbox },
-    // TẠM ẨN: { to: '/admin/features', label: 'Quản lý tính năng', icon: ToggleRight },
+    { to: '/admin/features', label: 'Quản lý tính năng', icon: ToggleRight },
     // Diễn đàn mở cho cả hai vai trò — quản trị viên vào để trả lời và kiểm duyệt.
     { to: '/admin/groups', label: 'Quản lý nhóm', icon: UsersRound },
     { to: '/admin/study-sets', label: 'Kiểm duyệt bộ thẻ', icon: Flag },

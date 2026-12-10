@@ -8,7 +8,7 @@ import { DashboardPage } from '../features/statistics/components/DashboardPage';
 import { ReportPage } from '../features/statistics/components/ReportPage';
 import { HabitsPage } from '../features/habits/components/HabitsPage';
 import { GoalsPage } from '../features/goals/components/GoalsPage';
-// TẠM ẨN: Việc cần làm, Trợ lý AI, Lịch, Quản lý tính năng — bỏ comment để bật lại
+// TẠM ẨN: Việc cần làm, Trợ lý AI, Lịch — bỏ comment để bật lại
 // import { TodosPage } from '../features/todos/components/TodosPage';
 // import { AssistantPage } from '../features/ai/components/AssistantPage';
 // import { CalendarPage } from '../features/calendar/components/CalendarPage';
@@ -32,7 +32,7 @@ import { AdminContentSetPage } from '../features/admin/components/AdminContentSe
 import { AdminRequestsPage } from '../features/admin/components/AdminRequestsPage';
 import { AdminStudySetsPage } from '../features/admin/components/AdminStudySetsPage';
 import { AdminShopPage } from '../features/admin/components/AdminShopPage';
-// import { AdminFeaturesPage } from '../features/feature-flags/components/AdminFeaturesPage';
+import { AdminFeaturesPage } from '../features/feature-flags/components/AdminFeaturesPage';
 import { ForgotPasswordPage } from '../features/auth/components/ForgotPasswordPage';
 import { GroupsPage } from '../features/groups/components/GroupsPage';
 import { GroupDetailPage } from '../features/groups/components/GroupDetailPage';
@@ -139,9 +139,7 @@ export function AppRoutes(): JSX.Element {
         <Route path="/admin/study-sets" element={<Admin name="Kiểm duyệt bộ thẻ"><AdminStudySetsPage /></Admin>} />
         <Route path="/admin/shop" element={<Admin name="Quản lý cửa hàng"><AdminShopPage /></Admin>} />
         <Route path="/admin/requests" element={<Admin name="Quản lý yêu cầu"><AdminRequestsPage /></Admin>} />
-        {/* TẠM ẨN: Quản lý tính năng
         <Route path="/admin/features" element={<Admin name="Quản lý tính năng"><AdminFeaturesPage /></Admin>} />
-        */}
         <Route
           path="/admin/announcements"
           element={<Admin name="Gửi thông báo"><AnnouncementPage /></Admin>}
