@@ -59,7 +59,8 @@ export function isImageMime(mimeType: string): boolean {
 }
 
 export type ParsedAttachment =
-  | { ok: true; mimeType: AttachmentMimeType; base64: string; byteLength: number }
+  /** `string` chứ không phải `AttachmentMimeType`: danh sách trắng truyền vào được (xem `rule`). */
+  | { ok: true; mimeType: string; base64: string; byteLength: number }
   | { ok: false; reason: string };
 
 const DATA_URL_PATTERN = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -70,14 +71,25 @@ const DATA_URL_PATTERN = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0
  * Trả lý do bằng tiếng Việt để hiện thẳng cho người dùng thay vì ném lỗi — người dùng
  * chọn nhầm tệp là chuyện bình thường, không phải sự cố hệ thống.
  */
-export function parseAttachmentDataUrl(dataUrl: string): ParsedAttachment {
+export function parseAttachmentDataUrl(
+  dataUrl: string,
+  /**
+   * Danh sách trắng khác mặc định — chỉ tin nhắn dùng tới (`CHAT_ATTACHMENT_MIME`, thêm
+   * tệp Office). Giới hạn dung lượng thì KHÔNG đổi được: nó bị chặn bởi MySQL, không phải
+   * bởi tính năng nào.
+   */
+  rule: { allowed: readonly string[]; typeError: string } = {
+    allowed: ALLOWED_ATTACHMENT_MIME,
+    typeError: 'Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc tệp PDF, TXT',
+  },
+): ParsedAttachment {
   const match = DATA_URL_PATTERN.exec(dataUrl.trim());
   if (!match) return { ok: false, reason: 'Tệp không đúng định dạng' };
 
   const [, mimeType, base64] = match as unknown as [string, string, string];
 
-  if (!(ALLOWED_ATTACHMENT_MIME as readonly string[]).includes(mimeType)) {
-    return { ok: false, reason: 'Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc tệp PDF, TXT' };
+  if (!rule.allowed.includes(mimeType)) {
+    return { ok: false, reason: rule.typeError };
   }
 
   const byteLength = base64ByteLength(base64);
@@ -89,7 +101,7 @@ export function parseAttachmentDataUrl(dataUrl: string): ParsedAttachment {
     };
   }
 
-  return { ok: true, mimeType: mimeType as AttachmentMimeType, base64, byteLength };
+  return { ok: true, mimeType, base64, byteLength };
 }
 
 /**

@@ -38,6 +38,7 @@ import { GroupsPage } from '../features/groups/components/GroupsPage';
 import { GroupDetailPage } from '../features/groups/components/GroupDetailPage';
 import { CommunityPage } from '../features/community/components/CommunityPage';
 import { FriendsPage } from '../features/friends/components/FriendsPage';
+import { ChatPage } from '../features/chat/components/ChatPage';
 import { NotificationsPage } from '../features/notifications/components/NotificationsPage';
 import { AnnouncementPage } from '../features/notifications/components/AnnouncementPage';
 import { FeatureErrorBoundary } from '../shared/components/FeatureErrorBoundary';
@@ -90,6 +91,9 @@ export function AppRoutes(): JSX.Element {
           element={<Gated flag={FeatureKey.LEADERBOARD} name="Bảng xếp hạng"><LeaderboardPage /></Gated>}
         />
         <Route path="/friends" element={<Gated flag={FeatureKey.FRIENDS} name="Bạn bè"><FriendsPage /></Gated>} />
+        {/* Hai route, MỘT trang: `/chat` là hộp thư, `/chat/:userId` mở thêm khung chat. */}
+        <Route path="/chat" element={<Gated flag={FeatureKey.CHAT} name="Trò chuyện"><ChatPage /></Gated>} />
+        <Route path="/chat/:userId" element={<Gated flag={FeatureKey.CHAT} name="Trò chuyện"><ChatPage /></Gated>} />
 
         {/* Cửa hàng, Ví và Kho vật phẩm dùng CHUNG một cờ: không có xu thì ví và kho
             đều vô nghĩa (xem shared/constants/features.ts). */}

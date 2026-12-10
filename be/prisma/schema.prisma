@@ -201,7 +201,7 @@ model User {
   /// Đăng nhập chấp nhận cả email lẫn tên này nên cả hai đều phải unique.
   username String @unique @db.VarChar(50)
 
-  passwordHash String @map("password_hash") @db.VarChar(255)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)
 
@@ -210,54 +210,58 @@ model User {
   lastLoginAt DateTime? @map("last_login_at")
 
   /// Timezone IANA, vd "Asia/Ho_Chi_Minh". Dùng để tính localDate của ActivityLog.
-  timezone String @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
+  timezone String  @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
   /// ID công khai dùng để tìm bạn, chỉ hiện ở profile/modal và không lộ ở danh sách chung.
   publicId String? @unique @map("public_id") @db.Char(8)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  goals               Goal[]
-  habits              Habit[]
-  habitCheckIns       HabitCheckIn[]
-  todos               Todo[]
-  vocabProgress       UserVocabProgress[]
-  activityLogs        ActivityLog[]
-  streak              UserStreak?
-  notificationSetting NotificationSetting?
-  avatar              UserAvatar?
-  reminders           Reminder[]
-  devices             UserDevice[]
-  refreshTokens       RefreshToken[]
-  loginEvents         LoginEvent[]
-  notifications       Notification[]
-  coinTransactions    CoinTransaction[]
-  streakFreezes       StreakFreeze[]
-  shopItems           UserItem[]
-  favoriteShopItems   UserItemFavorite[]
-  equippedShopItems   UserEquippedItem[]
-  createdShopItems    ShopItem[]           @relation("ShopItemCreatedBy")
-  createdTopics       Topic[]              @relation("TopicCreatedBy")
-  aiConversations     AiConversation[]
-  aiMemories          AiLearnerMemory[]
-  ownedTopics         Topic[]              @relation("TopicOwner")
-  blockedTopics       Topic[]              @relation("TopicBlockedBy")
-  cardReviews         CardReview[]
-  studySetReports     StudySetReport[]     @relation("StudySetReporter")
-  resolvedStudySetReports StudySetReport[] @relation("StudySetReportResolver")
-  adminAuditLogs      AdminAuditLog[]      @relation("AdminAuditActor")
-  createdGroups       Group[]              @relation("GroupCreatedBy")
-  blockedGroups       Group[]              @relation("GroupBlockedBy")
-  groupMemberships    GroupMember[]
-  groupJoinRequests   GroupJoinRequest[]   @relation("JoinRequestUser")
-  groupDecisions      GroupJoinRequest[]   @relation("JoinRequestDecidedBy")
-  sharedGroupStudySets GroupStudySet[]     @relation("GroupStudySetSharedBy")
-  posts               Post[]
-  postComments        PostComment[]
-  postLikes           PostLike[]
-  personalCalendars   PersonalCalendar[]
-  sentFriendships     Friendship[] @relation("FriendshipRequester")
-  receivedFriendships Friendship[] @relation("FriendshipAddressee")
+  goals                   Goal[]
+  habits                  Habit[]
+  habitCheckIns           HabitCheckIn[]
+  todos                   Todo[]
+  vocabProgress           UserVocabProgress[]
+  activityLogs            ActivityLog[]
+  streak                  UserStreak?
+  notificationSetting     NotificationSetting?
+  avatar                  UserAvatar?
+  reminders               Reminder[]
+  devices                 UserDevice[]
+  refreshTokens           RefreshToken[]
+  loginEvents             LoginEvent[]
+  notifications           Notification[]
+  coinTransactions        CoinTransaction[]
+  streakFreezes           StreakFreeze[]
+  shopItems               UserItem[]
+  favoriteShopItems       UserItemFavorite[]
+  equippedShopItems       UserEquippedItem[]
+  createdShopItems        ShopItem[]            @relation("ShopItemCreatedBy")
+  createdTopics           Topic[]               @relation("TopicCreatedBy")
+  aiConversations         AiConversation[]
+  aiMemories              AiLearnerMemory[]
+  ownedTopics             Topic[]               @relation("TopicOwner")
+  blockedTopics           Topic[]               @relation("TopicBlockedBy")
+  cardReviews             CardReview[]
+  studySetReports         StudySetReport[]      @relation("StudySetReporter")
+  resolvedStudySetReports StudySetReport[]      @relation("StudySetReportResolver")
+  adminAuditLogs          AdminAuditLog[]       @relation("AdminAuditActor")
+  createdGroups           Group[]               @relation("GroupCreatedBy")
+  blockedGroups           Group[]               @relation("GroupBlockedBy")
+  groupMemberships        GroupMember[]
+  groupJoinRequests       GroupJoinRequest[]    @relation("JoinRequestUser")
+  groupDecisions          GroupJoinRequest[]    @relation("JoinRequestDecidedBy")
+  sharedGroupStudySets    GroupStudySet[]       @relation("GroupStudySetSharedBy")
+  posts                   Post[]
+  postComments            PostComment[]
+  postLikes               PostLike[]
+  personalCalendars       PersonalCalendar[]
+  sentFriendships         Friendship[]          @relation("FriendshipRequester")
+  receivedFriendships     Friendship[]          @relation("FriendshipAddressee")
+  chatMemberships         ChatMember[]
+  chatMessages            ChatMessage[]
+  chatReactions           ChatMessageReaction[]
+  chatMessageHides        ChatMessageHide[]
 
   /// Yêu cầu cấp lại mật khẩu do CHÍNH người này gửi
   passwordResetRequests PasswordResetRequest[] @relation("ResetRequester")
@@ -568,18 +572,18 @@ model Todo {
 }
 
 model PersonalCalendar {
-  id               Int                 @id @default(autoincrement())
-  userId           Int                 @map("user_id")
-  title            String              @db.VarChar(100)
-  notes            String              @default("") @db.VarChar(200)
-  startsAt         DateTime            @map("starts_at")
-  endsAt           DateTime            @map("ends_at")
-  recurrence       CalendarRecurrence  @default(NONE)
-  recurrenceEndsAt DateTime?           @map("recurrence_ends_at") @db.Date
-  createdAt        DateTime            @default(now()) @map("created_at")
-  updatedAt        DateTime            @updatedAt @map("updated_at")
+  id               Int                @id @default(autoincrement())
+  userId           Int                @map("user_id")
+  title            String             @db.VarChar(100)
+  notes            String             @default("") @db.VarChar(200)
+  startsAt         DateTime           @map("starts_at")
+  endsAt           DateTime           @map("ends_at")
+  recurrence       CalendarRecurrence @default(NONE)
+  recurrenceEndsAt DateTime?          @map("recurrence_ends_at") @db.Date
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
 
-  user       User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
   exceptions PersonalCalendarException[]
 
   @@index([userId, startsAt])
@@ -587,12 +591,12 @@ model PersonalCalendar {
 }
 
 model PersonalCalendarException {
-  id             Int     @id @default(autoincrement())
-  calendarId     Int     @map("calendar_id")
-  occurrenceKey  String  @map("occurrence_key") @db.VarChar(30)
-  isDeleted      Boolean @default(false) @map("is_deleted")
-  title          String? @db.VarChar(100)
-  notes          String? @db.VarChar(200)
+  id              Int       @id @default(autoincrement())
+  calendarId      Int       @map("calendar_id")
+  occurrenceKey   String    @map("occurrence_key") @db.VarChar(30)
+  isDeleted       Boolean   @default(false) @map("is_deleted")
+  title           String?   @db.VarChar(100)
+  notes           String?   @db.VarChar(200)
   overriddenStart DateTime? @map("overridden_start")
   overriddenEnd   DateTime? @map("overridden_end")
 
@@ -1523,16 +1527,16 @@ model AiKnowledgeChunk {
   id Int @id @default(autoincrement())
 
   /// Tên tệp nguồn, vd `huong-dan/on-tap.md`.
-  docId    String @map("doc_id") @db.VarChar(150)
-  docTitle String @map("doc_title") @db.VarChar(200)
+  docId    String  @map("doc_id") @db.VarChar(150)
+  docTitle String  @map("doc_title") @db.VarChar(200)
   /// SYSTEM_GUIDE | FAQ | GRAMMAR | VOCABULARY | LEARNING_METHOD
-  category String @db.VarChar(30)
+  category String  @db.VarChar(30)
   /// Màn hình liên quan trong ứng dụng, nếu có.
   route    String? @db.VarChar(100)
 
   /// Tiêu đề mục chứa đoạn này, để trích nguồn chính xác tới mục.
-  heading String @db.VarChar(200)
-  content String @db.Text
+  heading     String @db.VarChar(200)
+  content     String @db.Text
   /// sha256 của nội dung — chống trùng và biết đoạn nào đổi để tính lại embedding.
   contentHash String @map("content_hash") @db.Char(64)
 
@@ -1546,4 +1550,125 @@ model AiKnowledgeChunk {
   @@unique([docId, contentHash])
   @@index([category])
   @@map("ai_knowledge_chunks")
+}
+
+// ---------------------------------------------------------------------------
+// Tin nhắn giữa bạn bè (module chat) — đặc tả: docs/ke-hoach-tin-nhan.md
+// ---------------------------------------------------------------------------
+
+/// Một cuộc trò chuyện 1-1. `pair_key` = "<id nhỏ>:<id lớn>" như `friendships`: unique
+/// chặn hai cuộc cho cùng một cặp khi hai người nhắn cho nhau cùng lúc lần đầu.
+///
+/// Cố ý KHÔNG có cột "tin cuối"/"giờ tin cuối": danh sách tính thẳng từ `chat_messages`
+/// mỗi lần đọc, như thống kê tính từ ActivityLog — thêm cột là thêm nguồn số liệu thứ hai.
+model ChatConversation {
+  id         Int      @id @default(autoincrement())
+  pairKey    String   @unique @map("pair_key") @db.VarChar(21)
+  /// Nền khung chat, CHUNG cho hai người (như chủ đề của Messenger). Khoá trong
+  /// `CHAT_BACKGROUNDS` của shared — chuỗi chứ không phải enum để thêm nền khỏi migrate.
+  background String   @default("default") @db.VarChar(20)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  members  ChatMember[]
+  messages ChatMessage[]
+
+  @@map("chat_conversations")
+}
+
+/// Thành viên của cuộc trò chuyện, kèm trạng thái đọc RIÊNG của từng người.
+/// Bảng riêng chứ không phải hai cột user_a/user_b: trạng thái đọc là của mỗi người.
+model ChatMember {
+  conversationId Int @map("conversation_id")
+  userId         Int @map("user_id")
+
+  /// Tin cuối cùng người này đã đọc. Số chưa đọc = tin của NGƯỜI KIA có id lớn hơn số này.
+  /// Chỉ tăng, không bao giờ lùi (xem chat.service.markRead).
+  lastReadMessageId Int? @map("last_read_message_id")
+
+  /// "Xoá cuộc trò chuyện" chỉ xoá PHÍA MÌNH, như Messenger: ẩn mọi tin có id <= số này.
+  /// Không xoá dòng nào trong `chat_messages` — người kia vẫn giữ nguyên lịch sử của họ.
+  clearedUpToMessageId Int? @map("cleared_up_to_message_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("chat_members")
+}
+
+model ChatMessage {
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  senderId       Int       @map("sender_id")
+  /// Văn bản thuần, có thể rỗng khi tin chỉ gửi tệp.
+  body           String    @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  /// Người gửi đã thu hồi tin ("Thu hồi với mọi người" của Messenger). Lúc thu hồi, nội dung
+  /// bị xoá trắng và tệp, cảm xúc bị xoá hẳn; dòng còn lại chỉ để giữ chỗ trong cuộc.
+  unsentAt       DateTime? @map("unsent_at")
+
+  conversation ChatConversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User                  @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  attachments  ChatAttachment[]
+  reactions    ChatMessageReaction[]
+  hides        ChatMessageHide[]
+
+  /// Phân trang theo id giảm dần trong một cuộc, và đếm tin chưa đọc.
+  @@index([conversationId, id])
+  @@index([senderId])
+  @@map("chat_messages")
+}
+
+/// Cảm xúc thả vào tin. Khoá chính (tin, người) ép "mỗi người MỘT cảm xúc mỗi tin" ngay
+/// dưới DB — thả cái khác là ghi đè, không thêm dòng.
+model ChatMessageReaction {
+  messageId Int      @map("message_id")
+  userId    Int      @map("user_id")
+  /// Khoá trong `CHAT_REACTIONS` của shared, không phải emoji (xem chú thích ở đó).
+  reaction  String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("chat_message_reactions")
+}
+
+/// "Gỡ ở phía bạn" của Messenger: tin chỉ biến mất khỏi mắt MỘT người. Bảng riêng chứ không
+/// phải cột trên tin, vì hai người gỡ độc lập với nhau.
+model ChatMessageHide {
+  messageId Int      @map("message_id")
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("chat_message_hides")
+}
+
+/// Tệp gửi kèm tin nhắn. Cùng cách lưu với `post_attachments` (blob, 900KB), bảng riêng vì
+/// quyền tải khác hẳn: chỉ HAI người trong cuộc, không phải thành viên nhóm.
+model ChatAttachment {
+  id        Int      @id @default(autoincrement())
+  messageId Int      @map("message_id")
+  data      Bytes    @db.MediumBlob
+  /// Giá trị đã qua danh sách trắng — trả tệp về luôn dùng cột này, không dùng thứ client gửi.
+  mimeType  String   @map("mime_type") @db.VarChar(100)
+  fileName  String   @map("file_name") @db.VarChar(255)
+  sizeBytes Int      @map("size_bytes")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("chat_attachments")
 }

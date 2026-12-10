@@ -18,6 +18,12 @@ export const API_BASE_URL = import.meta.env.VITE_API_URL
   : '/api/v1';
 
 /**
+ * Gốc của kênh Socket.IO (tin nhắn thời gian thực). Dev để `undefined` = cùng tên miền với
+ * trang, Vite proxy `/socket.io` sang backend; production trỏ thẳng tới backend như API.
+ */
+export const REALTIME_URL: string | undefined = import.meta.env.VITE_API_URL || undefined;
+
+/**
  * Biến một đường dẫn dưới gốc API (`/shop/items/1/image`) thành URL dùng được làm `src`.
  *
  * Cần cho mọi tài nguyên tải bằng THẺ HTML (`img`, `a href`) chứ không qua `apiClient`:

@@ -19,3 +19,4 @@ export * from './group.schema.js';
 export * from './calendar.schema.js';
 export * from './friends.schema.js';
 export * from './ai.schema.js';
+export * from './chat.schema.js';

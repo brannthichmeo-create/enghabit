@@ -43,6 +43,7 @@ import { GROUPS } from './seed-data/groups.js';
 import { FRAME_TYPE, MASCOT_TYPE } from '../src/modules/shop/shop.catalog-data.js';
 import { pngChunk } from '../src/modules/shop/shop.mascot-image.js';
 import { seedShopCatalog } from '../src/modules/shop/shop.catalog.js';
+import { seedChat } from './seed-chat.js';
 
 /**
  * Seed dữ liệu mẫu — IDEMPOTENT, chạy nhiều lần không tạo bản ghi trùng.
@@ -54,6 +55,7 @@ import { seedShopCatalog } from '../src/modules/shop/shop.catalog.js';
  *   user@enghabit.com   / A1234567   (có sẵn 45 ngày lịch sử học để xem thống kê)
  *   newbie@enghabit.com / A1234567   (tài khoản trắng, để xem giao diện lúc chưa có dữ liệu)
  *   Sáu thành viên trong seed-data/community.ts, cùng mật khẩu A1234567.
+ *   Bốn người trong seed-data/chat.ts (bạn bè + trò chuyện mẫu), cùng mật khẩu A1234567.
  *
  * Mỗi phần tự kiểm tra "đã có dữ liệu chưa" trước khi ghi, nên chạy lại seed trên một DB
  * đã seed từ bản cũ vẫn bổ sung được phần còn thiếu mà không nhân đôi phần đã có.
@@ -99,6 +101,8 @@ async function main(): Promise<void> {
   // tren vua tao ra, neu khong seed se de lai mot cai vi am.
   await seedShop(learner.id);
   await seedFrameTestData(learner.id, [...members.values()]);
+  // Bạn bè và Trò chuyện — chạy riêng được bằng `db:seed-chat` (xem seed-chat.ts).
+  await seedChat(prisma);
   await seedFeatureFlags();
 
   await printSummary();

@@ -24,6 +24,7 @@ Các feature FE còn lại (habits, goals, admin) đã có sẵn API backend và
 - Dùng xu mua vật phẩm trang trí trong cửa hàng (`/shop`), xem số dư và lịch sử thu chi trong ví (`/wallet`), giữ vật phẩm đã thích và đã mua trong kho (`/inventory`) rồi chọn một vật phẩm mỗi loại để hiển thị
 - Xem bảng xếp hạng theo tuần/tháng/toàn thời gian, biết mình đứng thứ mấy trong số người học
 - Lập nhóm lớp, đăng bài nội bộ, nhắc nhau bằng `@`, dùng chung kho tài liệu của nhóm và học các bộ thẻ trưởng nhóm chia sẻ
+- Nhắn tin thời gian thực với bạn bè đã kết bạn (`/chat`), gửi kèm ảnh và tệp, thả cảm xúc, thu hồi tin, thấy "đang soạn tin", "Đã xem" và ai đang trực tuyến
 - Hỏi **Trợ lý AI** (`/assistant` và khung chat nổi): giải đáp tiếng Anh, hướng dẫn dùng app, phân tích tiến độ thật của chính mình
 - Nhận thông báo nhắc nhở học hàng ngày (theo giờ local, timezone riêng mỗi user), cảnh báo chuỗi sắp đứt, chúc mừng đạt mục tiêu — xem trong chuông thông báo và trang `/notifications`
 
@@ -104,6 +105,35 @@ Năm quyết định bắt buộc giữ:
   chỉ là chỉ mục, đồng bộ lúc khởi động. Không nạp nội dung người dùng soạn vào đó.
 - **Không ghi `ActivityLog`**, ghi nhớ dài hạn chỉ khi người học yêu cầu và xoá được ở
   `/assistant`. Câu trả lời hiển thị bằng `MarkdownMessage` — không `dangerouslySetInnerHTML`.
+
+### Tin nhắn giữa bạn bè (module `chat`)
+
+Màn **Trò chuyện** (`/chat`): nhắn tin 1-1 thời gian thực, giao diện kiểu Messenger. Đặc tả đầy đủ:
+**`docs/ke-hoach-tin-nhan.md`** — đọc trước khi sửa. Năm quyết định bắt buộc giữ:
+
+- **Gửi cần đang là bạn bè, đọc chỉ cần là thành viên cuộc.** Huỷ kết bạn không xoá lịch
+  sử, chỉ khoá ô soạn tin. Quyền nằm ở MỘT chỗ: `resolveAccess` trong `chat.service.ts`;
+  không có quyền thì 404, kể cả tải tệp.
+- **Socket chỉ để ĐẨY, không để GHI.** Gửi tin đi qua REST (token, cờ, Zod, trần 5MB), ghi
+  DB xong mới `emitToUser`. Chỉ "đang soạn tin" đi thẳng qua socket vì không ghi gì — vẫn
+  phải kiểm dạng, cờ CHAT và còn là bạn. Lớp socket dùng chung ở `be/src/lib/realtime.ts`.
+- **Không cột "tin cuối", không bảng đếm chưa đọc.** Hộp thư tính từ `chat_messages` mỗi lần
+  đọc; chưa đọc = tin của người kia có id > `chat_members.last_read_message_id` (chỉ tăng).
+  **Xoá cuộc trò chuyện chỉ xoá ở phía mình**: đặt `cleared_up_to_message_id` (chỉ tăng),
+  không xoá dòng tin. Mọi lối đọc — hộp thư, trang tin, ảnh và tệp, tải tệp — lọc
+  `id > cleared_up_to_message_id`. Nền khung chat (`chat_conversations.background`) là
+  CHUNG cho hai người, lưu khoá `CHAT_BACKGROUNDS` chứ không lưu mã màu.
+  **Ba thao tác trên một tin như Messenger:** cảm xúc (lưu KHOÁ `CHAT_REACTIONS`, không lưu
+  emoji — collation coi nhiều emoji là bằng nhau), thu hồi (chỉ tin của mình, xoá THẬT nội
+  dung, tệp, cảm xúc; dòng tin ở lại làm chỗ "đã thu hồi") và gỡ ở phía bạn (bảng
+  `chat_message_hides`). Thêm lối đọc tin mới thì phải gắn `notHiddenBy(viewerId)`.
+- **Không ghi `ActivityLog`, không tạo `notifications` cho từng tin.** Nhắn "hi" không phải
+  học; tin nhắn có huy hiệu riêng trên sidebar.
+- **FE nối socket MỘT lần ở `AppLayout` (`ChatRealtime`)** và sự kiện sửa thẳng vào cache
+  `chatKeys` — hộp thư, khung chat, huy hiệu sidebar đọc chung cache, lọc trùng theo id
+  (socket đẩy cả về tab người gửi). Socket xác thực bằng `auth` lúc bắt tay, kiểm thêm
+  `status` dưới DB; khoá/xoá tài khoản gọi `disconnectUser`. Trạng thái trực tuyến nằm
+  trong bộ nhớ tiến trình — chạy nhiều bản thì phải gắn Redis adapter.
 
 ### Nhóm lớp (mọi người dùng)
 
@@ -280,7 +310,7 @@ thấy một dãy số 0 vô nghĩa và tưởng hệ thống đếm sai:
 
 ```
 enghabit/
-├── fe/                # Web (React + Vite) — features/{auth,goals,habits,todos,library,study,statistics,notifications,rewards,shop,admin}/
+├── fe/                # Web (React + Vite) — features/{auth,goals,habits,todos,library,study,statistics,notifications,rewards,shop,friends,chat,admin}/
 ├── be/                # Backend (Node + Prisma) — modules/{...cùng tên feature với fe...}/
 ├── mobile/            # React Native (Expo) — thêm sau, cùng tên feature
 ├── shared/            # @enghabit/shared: schemas (Zod), constants/enum, srs/ (SM-2), streak/ (tính streak)
@@ -291,7 +321,7 @@ enghabit/
 Bên trong `be/src/modules/<feature>/`: `routes.ts → controller.ts → service.ts → schema.ts`.
 Bên trong `fe/src/features/<feature>/`: `components/`, `hooks/`, `api.ts`, `types.ts`.
 
-Tên feature/module phải **giống hệt nhau giữa `fe` và `be`** (`auth`, `goals`, `habits`, `todos`, `library`, `study`, `statistics`, `notifications`, `rewards`, `shop`, `leaderboard`, `feature-flags`, `ai`, `admin`) — không đổi tên tuỳ tiện giữa hai phía.
+Tên feature/module phải **giống hệt nhau giữa `fe` và `be`** (`auth`, `goals`, `habits`, `todos`, `library`, `study`, `statistics`, `notifications`, `rewards`, `shop`, `leaderboard`, `friends`, `chat`, `feature-flags`, `ai`, `admin`) — không đổi tên tuỳ tiện giữa hai phía.
 
 **Hai quy ước bắt buộc khi scaffold:**
 
@@ -740,7 +770,7 @@ ngay lúc code — màn hình vẫn chạy, chỉ sai lệch dần so với ph�
 - Query param kiểu boolean **không dùng `z.coerce.boolean()`**: query string luôn là chuỗi và `Boolean('false') === true`, nên bộ lọc sẽ luôn bật. Dùng `z.preprocess` so khớp `'true'`/`'1'` (xem `notificationQuerySchema`).
 - Mọi route `/admin/*` bắt buộc đi qua role-guard middleware.
 - **Và ngược lại: module học tập chặn `requireRole(UserRole.USER)` ngay ở tầng router** —
-  `rewards`, `shop`, `library`, `study`, `habits`, `goals`, `todos`, `statistics`, `ai`, cùng
+  `rewards`, `shop`, `library`, `study`, `habits`, `goals`, `todos`, `statistics`, `ai`, `friends`, `chat`, cùng
   `/notifications/settings`. Ngoại lệ trong `shop`: đường ảnh vật phẩm cố ý công khai,
   vì thẻ `<img>` không gửi được token (xem mục Cửa hàng). Ẩn trên giao diện là chưa đủ: token admin gọi thẳng API vẫn
   điểm danh lấy xu hay ghi `ActivityLog` được. `/topics` giờ ngược lại — chỉ quản trị viên
@@ -816,6 +846,7 @@ Chạy từ thư mục gốc:
 | `pnpm db:migrate` | `prisma migrate dev` — tạo & áp migration |
 | `pnpm db:seed` | Nạp dữ liệu mẫu (idempotent) |
 | `pnpm --filter @enghabit/be db:seed-shop` | Nạp danh mục cửa hàng (20 linh vật) vào DB đang trỏ tới. Thường KHÔNG phải chạy tay: `startCommand` của Render đã chạy nó mỗi lần khởi động |
+| `pnpm --filter @enghabit/be db:seed-chat` | Chỉ nạp bạn bè + cuộc trò chuyện mẫu (thêm cái còn thiếu, không đặt lại dữ liệu khác). Đăng nhập `user@enghabit.com` hoặc `mai.nguyen@enghabit.com` / A1234567 |
 | `pnpm db:studio` | Prisma Studio xem/sửa dữ liệu |
 | `pnpm --filter @enghabit/be db:generate` | Generate lại Prisma Client sau khi sửa schema |
 | `pnpm --filter @enghabit/be db:ai-index` | Đồng bộ kho tri thức của Trợ lý AI (`be/knowledge/`) vào bảng chỉ mục. Server cũng tự chạy lúc khởi động |

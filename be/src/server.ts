@@ -6,6 +6,8 @@ import { startReminderJob } from './jobs/reminder.job.js';
 import { startStreakFreezeJob } from './jobs/streak-freeze.job.js';
 import { ensurePublicIds } from './modules/friends/friends.service.js';
 import { syncKnowledge } from './modules/ai/rag/knowledge.service.js';
+import { attachRealtime } from './lib/realtime.js';
+import { registerChatSocket } from './modules/chat/chat.socket.js';
 
 async function main(): Promise<void> {
   // Kiểm tra DB trước khi mở cổng — fail sớm với thông báo rõ ràng.
@@ -17,6 +19,10 @@ async function main(): Promise<void> {
   const server = app.listen(env.PORT, () => {
     logger.info(`API đang chạy tại http://localhost:${env.PORT} (${env.NODE_ENV})`);
   });
+
+  // Socket.IO dùng chung cổng với API (đường /socket.io) — Render chỉ mở một cổng.
+  attachRealtime(server);
+  registerChatSocket();
 
   /*
     Đồng bộ kho tri thức của trợ lý AI SAU khi đã mở cổng và không chờ: lỗi ở đây (tệp

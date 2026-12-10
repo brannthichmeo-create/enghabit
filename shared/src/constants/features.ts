@@ -23,6 +23,7 @@ export const FeatureKey = {
   REPORT: 'REPORT',
   LEADERBOARD: 'LEADERBOARD',
   FRIENDS: 'FRIENDS',
+  CHAT: 'CHAT',
   COMMUNITY: 'COMMUNITY',
   GROUPS: 'GROUPS',
   REWARDS: 'REWARDS',
@@ -117,6 +118,17 @@ export const FEATURES: readonly FeatureDefinition[] = [
     label: 'Bạn bè',
     description: 'Tìm, thêm và quản lý bạn bè, gửi và xử lý lời mời kết bạn.',
     routes: ['/friends'],
+  },
+  /*
+    Chỉ nhắn được với người đã kết bạn, nên tắt Bạn bè là Trò chuyện dừng theo. Tắt Trò chuyện
+    thì không xoá gì: bật lại là thấy lại nguyên lịch sử trò chuyện.
+  */
+  {
+    key: FeatureKey.CHAT,
+    label: 'Trò chuyện',
+    description: 'Nhắn tin trực tiếp với bạn bè, gửi kèm ảnh và tệp.',
+    routes: ['/chat'],
+    dependsOn: [FeatureKey.FRIENDS],
   },
   {
     key: FeatureKey.COMMUNITY,

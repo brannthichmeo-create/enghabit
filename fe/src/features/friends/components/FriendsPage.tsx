@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FeatureKey } from '@enghabit/shared';
+import { useFeature } from '../../feature-flags/feature-flag.hooks';
 import { Eye, MessageCircle, MoreHorizontal, Search, Sparkles, UserMinus } from 'lucide-react';
 import { Avatar } from '../../../shared/components/Sidebar';
 import { Button, Card, EmptyState, ErrorMessage, Input, PageHeader, SkeletonList } from '../../../shared/components/ui';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
-import { useToast } from '../../../shared/components/Toast';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { timeAgo } from '../../notifications/components/notification-display';
 import { useAcceptFriendRequest, useFriends, useRemoveFriend, useRemoveFriendRequest, useSearchFriend, useSendFriendRequest } from '../friends.hooks';
@@ -55,11 +56,12 @@ export function FriendsPage() {
   </div>;
 }
 
-function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user: { name: string; publicId: string; level: number; currentStreak: number; avatarDataUrl: string | null; avatarFrameUrl: string | null; lastActiveAt?: string | null }; action?: ReactNode; onOpen: () => void; onRemove?: () => void; isFriend?: boolean }) {
+function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user: { userId: number; name: string; publicId: string; level: number; currentStreak: number; avatarDataUrl: string | null; avatarFrameUrl: string | null; lastActiveAt?: string | null }; action?: ReactNode; onOpen: () => void; onRemove?: () => void; isFriend?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const confirm = useConfirm();
-  const toast = useToast();
+  const navigate = useNavigate();
+  const chatEnabled = useFeature(FeatureKey.CHAT);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const activeAt = user.lastActiveAt ? new Date(user.lastActiveAt) : null;
@@ -100,7 +102,7 @@ function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user:
     </button>
     <div className="flex shrink-0 items-center gap-2">
       {isFriend && <>
-        <Button variant="secondary" size="sm" aria-label={t('Nhắn tin với {name}', { name: user.name })} title={t('Nhắn tin')} onClick={() => toast.error(t('Tính năng nhắn tin chưa khả dụng'))}><MessageCircle className="h-4 w-4" /></Button>
+        {chatEnabled && <Button variant="secondary" size="sm" aria-label={t('Nhắn tin với {name}', { name: user.name })} title={t('Nhắn tin')} onClick={() => navigate(`/chat/${user.userId}`)}><MessageCircle className="h-4 w-4" /></Button>}
         <Button variant="secondary" size="sm" onClick={onOpen}><Eye className="h-4 w-4" /><span className="hidden sm:inline">{t('Xem hồ sơ')}</span></Button>
         <div ref={menuRef} className="relative">
           <button type="button" onClick={() => setMenuOpen((open) => !open)} className="inline-flex items-center justify-center rounded-md border border-line bg-surface p-2 text-content-muted hover:bg-sunken" aria-label={t('Thêm thao tác')} aria-haspopup="menu" aria-expanded={menuOpen}>

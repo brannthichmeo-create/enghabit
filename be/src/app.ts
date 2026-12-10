@@ -29,6 +29,7 @@ import { groupRoutes } from './modules/groups/group.routes.js';
 import { communityRoutes } from './modules/community/community.routes.js';
 import { calendarRoutes } from './modules/calendar/calendar.routes.js';
 import { friendsRoutes } from './modules/friends/friends.routes.js';
+import { chatRoutes } from './modules/chat/chat.routes.js';
 import { aiRoutes } from './modules/ai/ai.routes.js';
 
 export function createApp(): Express {
@@ -53,6 +54,8 @@ export function createApp(): Express {
     có lý do gì mở rộng bề mặt tấn công của chúng.
   */
   app.use('/api/v1/community', express.json({ limit: '5mb' }));
+  // Tin nhắn cũng kèm được 3 tệp × 900KB, cùng phép tính trần như bài đăng ở trên.
+  app.use('/api/v1/chat', express.json({ limit: '5mb' }));
   // Nhập thẻ từ file: tối đa 500 thẻ × (100 + 500 + 100 + 500) ký tự, chữ Việt tới 3 byte
   // mỗi ký tự trong UTF-8 ≈ 1,8MB cho trường hợp xấu nhất.
   app.use(['/api/v1/library/sets/import', '/api/v1/library/sets/:id/cards/import'], express.json({ limit: '3mb' }));
@@ -115,6 +118,8 @@ export function createApp(): Express {
   api.use('/shop', requireAuth, requireFeature(FeatureKey.SHOP), shopRoutes);
   api.use('/leaderboard', requireAuth, requireFeature(FeatureKey.LEADERBOARD), leaderboardRoutes);
   api.use('/friends', requireAuth, requireFeature(FeatureKey.FRIENDS), friendsRoutes);
+  // Cờ CHAT phụ thuộc FRIENDS trong danh mục, nên tắt Bạn bè là nhánh này tắt theo.
+  api.use('/chat', requireAuth, requireFeature(FeatureKey.CHAT), chatRoutes);
   api.use('/admin', adminRoutes);
   /*
     Bài đăng của nhóm dùng chung module community, nên tắt Cộng đồng là nhóm lớp mất

@@ -7,6 +7,7 @@ import { useLevel, useStreak } from '../../features/statistics/statistics.hooks'
 import { useRewards } from '../../features/rewards/rewards.hooks';
 import { useFeatureQueryEnabled } from '../../features/feature-flags/feature-flag.hooks';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
+import { ChatRealtime } from '../../features/chat/chat.realtime';
 // TẠM ẨN: Việc cần làm (TodoPopover) và Trợ lý AI (AssistantWidget)
 // import { TodoPopover } from '../../features/todos/components/TodoPopover';
 // import { AssistantWidget } from '../../features/ai/components/AssistantWidget';
@@ -53,6 +54,7 @@ function AppShell(): JSX.Element {
   const drawerRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const t = useT();
+  const fullBleed = fullBleedSection(location.pathname);
 
   /*
     Ngăn kéo là một hộp thoại thật, không chỉ là một lớp phủ được vẽ ra: đưa focus vào
@@ -87,6 +89,8 @@ function AppShell(): JSX.Element {
     <div className="min-h-screen">
       {/* Cảnh nền động — nằm dưới mọi nội dung, chỉ theme có skin hỗ trợ mới hiện (xem index.css) */}
       <AmbientScene />
+      {/* Kết nối tin nhắn thời gian thực — gắn ở khung app để tin mới làm sáng sidebar ở mọi trang. */}
+      <ChatRealtime />
 
       {/*
         Lối tắt bỏ qua thanh điều hướng, là phần tử focus được ĐẦU TIÊN của trang.
@@ -160,7 +164,9 @@ function AppShell(): JSX.Element {
         </>
       )}
 
-      <div className={collapsed ? 'lg:pl-[68px]' : 'lg:pl-60'}>
+      {/* Trang tràn khung (Trò chuyện) khoá cột nội dung đúng bằng chiều cao cửa sổ: chỉ các
+          vùng bên trong trang tự cuộn, còn trang thì không — ô soạn tin luôn nằm ở đáy. */}
+      <div className={`${collapsed ? 'lg:pl-[68px]' : 'lg:pl-60'} ${fullBleed ? 'flex h-dvh flex-col' : ''}`}>
         {/*
           Thanh trên cùng phải VỪA màn hình hẹp nhất, không phải co lại cho gần vừa.
 
@@ -214,14 +220,21 @@ function AppShell(): JSX.Element {
 
         {/* `tabIndex={-1}` để nút "Lên đầu trang" chuyển focus về đây được; không ai
             Tab tới vùng này vì -1 nằm ngoài thứ tự Tab. */}
-        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 outline-none">
+        <main
+          id={MAIN_CONTENT_ID}
+          tabIndex={-1}
+          className={fullBleed ? 'flex min-h-0 flex-1 flex-col outline-none' : 'mx-auto max-w-5xl px-4 py-6 outline-none'}
+        >
           {/*
             Đổi trang thì nội dung mờ dần lên. `key` theo đường dẫn để hiệu ứng chạy lại
             mỗi lần chuyển trang; đổi query (`?tab=`) không tính là chuyển trang.
             Hiệu ứng KHÔNG giữ transform sau khi chạy xong (xem `page-in` trong
             tailwind.config.js) — còn sót transform là mọi hộp thoại bên trong bị nhốt.
           */}
-          <div key={location.pathname} className="animate-page-in">
+          <div
+            key={fullBleed ?? location.pathname}
+            className={`animate-page-in ${fullBleed ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+          >
             <Outlet />
           </div>
         </main>
@@ -235,6 +248,16 @@ function AppShell(): JSX.Element {
 }
 
 const MAIN_CONTENT_ID = 'main-content';
+
+/**
+ * Khu vực vẽ TRÀN khung nội dung: không giới hạn bề ngang `max-w-5xl`, không đệm, cao đúng
+ * phần cửa sổ còn lại dưới thanh trên cùng — như Messenger. Trả về tên khu vực để làm
+ * `key` cho hiệu ứng chuyển trang: đổi cuộc trò chuyện (`/chat/1` → `/chat/2`) vẫn là cùng
+ * một trang, không được dựng lại cả hộp thư và chạy lại hiệu ứng mờ dần.
+ */
+function fullBleedSection(pathname: string): string | null {
+  return pathname === '/chat' || pathname.startsWith('/chat/') ? '/chat' : null;
+}
 
 /**
  * Xu, chuỗi ngày và cấp độ ngay trên thanh trên cùng.

@@ -30,6 +30,8 @@ const TRAILS: Record<string, Crumb[]> = {
   '/review/match': [{ label: 'Ôn tập', to: '/review' }, { label: 'Nối từ' }],
   '/leaderboard': [{ label: 'Bảng xếp hạng' }],
   '/friends': [{ label: 'Bạn bè' }],
+  // `to` để từ khung chat (`/chat/:userId`, tên người nối bằng useBreadcrumbTail) bấm về hộp thư.
+  '/chat': [{ label: 'Trò chuyện', to: '/chat' }],
   '/shop': [{ label: 'Cửa hàng' }],
   '/wallet': [{ label: 'Ví của tôi' }],
   '/inventory': [{ label: 'Kho vật phẩm' }],
@@ -71,7 +73,7 @@ export function crumbsForPath(pathname: string, isAdmin: boolean): Crumb[] {
   // nên không tra thẳng được từ bản đồ tĩnh. Mới có vài route kiểu này nên liệt kê từng
   // cái thay vì dựng cả cơ chế khớp mẫu. Trang tự nối thêm tên nhóm / tên bộ thẻ bằng
   // `useBreadcrumbTail`.
-  for (const parent of ['/groups', '/library', '/admin/content']) {
+  for (const parent of ['/groups', '/library', '/admin/content', '/chat']) {
     if (path !== parent && path.startsWith(`${parent}/`)) {
       return [root, ...(TRAILS[parent] ?? [])];
     }

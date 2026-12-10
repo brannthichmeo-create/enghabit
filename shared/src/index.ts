@@ -24,6 +24,7 @@ export * from './habit/habit-schedule.js';
 export * from './avatar/avatar.js';
 export * from './attachment/attachment.js';
 export * from './mention/mention.js';
+export * from './chat/chat.js';
 export * from './calendar/calendar-occurrences.js';
 export * from './leaderboard/leaderboard-period.js';
 export * from './schemas/index.js';

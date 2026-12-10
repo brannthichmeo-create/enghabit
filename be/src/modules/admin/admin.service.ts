@@ -25,6 +25,7 @@ import { BadRequestError, NotFoundError } from '../../common/errors/app-error.js
 import { toPublicUser } from '../auth/auth.service.js';
 import * as statisticsService from '../statistics/statistics.service.js';
 import { createdFields, diffFields, recordAdminAction } from './admin-audit.service.js';
+import { disconnectUser } from '../../lib/realtime.js';
 
 /** Tên hiển thị của một tài khoản trong nhật ký thao tác. */
 function userLabel(user: { name: string; username: string }): string {
@@ -302,6 +303,9 @@ export async function updateUserStatus(
     );
   });
 
+  // Socket đang mở sống lâu hơn token 15 phút — cắt ngay, như thu hồi refresh token ở trên.
+  if (status === UserStatus.LOCKED) disconnectUser(userId);
+
   return findRow(userId);
 }
 
@@ -325,6 +329,7 @@ export async function deleteUser(userId: number, actorId: number): Promise<void>
     );
     await tx.user.delete({ where: { id: userId } });
   });
+  disconnectUser(userId);
 }
 
 async function assertNotLastAdmin(userId: number): Promise<void> {

@@ -20,6 +20,7 @@ import {
   Wallet,
   LogOut,
   MessagesSquare,
+  MessageCircle,
   UsersRound,
   Target,
   // ToggleRight, // TẠM ẨN: Quản lý tính năng
@@ -35,6 +36,7 @@ import { useLogout } from '../../features/auth/auth.hooks';
 import { useDueCount } from '../../features/study/study.hooks';
 import { useLevel } from '../../features/statistics/statistics.hooks';
 import { useUnreadCount } from '../../features/notifications/notification.hooks';
+import { unreadConversationCount, useConversations } from '../../features/chat/chat.hooks';
 // import { remainingCount, useTodayLocalDate, useTodos } from '../../features/todos/todo.hooks'; // TẠM ẨN
 import { useMyFrameUrl } from '../../features/shop/shop.hooks';
 import { useT } from '../i18n/language';
@@ -88,6 +90,10 @@ export function Sidebar({
   const level = useLevel(isLearner);
   const unread = useUnreadCount();
   const myFrame = useMyFrameUrl(isLearner);
+  // Cùng khoá cache với hộp thư ở /chat và được socket cập nhật tại chỗ, nên số trên
+  // sidebar đổi ngay khi có tin mà không tốn thêm request nào.
+  const chatEnabled = useFeatureQueryEnabled(FeatureKey.CHAT);
+  const conversations = useConversations(isLearner && chatEnabled);
 
   // Cùng khoá cache với bảng thả xuống trên thanh trên cùng và với trang /todos, nên
   // con số ở ba chỗ không bao giờ lệch nhau và cả ba chỉ tốn MỘT request.
@@ -105,6 +111,13 @@ export function Sidebar({
       { to: '/review', label: 'Ôn tập', icon: Layers, badge: dueCount.data, flag: FeatureKey.FLASHCARDS },
       { to: '/leaderboard', label: 'Bảng xếp hạng', icon: Trophy, flag: FeatureKey.LEADERBOARD },
       { to: '/friends', label: 'Bạn bè', icon: Users, flag: FeatureKey.FRIENDS },
+      {
+        to: '/chat',
+        label: 'Trò chuyện',
+        icon: MessageCircle,
+        badge: unreadConversationCount(conversations.data),
+        flag: FeatureKey.CHAT,
+      },
       { to: '/community', label: 'Cộng đồng', icon: MessagesSquare, flag: FeatureKey.COMMUNITY },
       { to: '/groups', label: 'Nhóm lớp', icon: UsersRound, flag: FeatureKey.GROUPS },
       { to: '/notifications', label: 'Thông báo', icon: Bell, badge: unread.data },
@@ -406,6 +419,8 @@ const FRAME_OVERLAY_STYLE = {
 } as const;
 
 const AVATAR_BOX = {
+  /** Cạnh tin nhắn trong khung chat. */
+  sm: 'h-7 w-7 text-[10px]',
   md: 'h-9 w-9 text-xs',
   lg: 'h-16 w-16 text-xl',
   /** Chỉ dùng ở ô xem thử khung viền trong cửa hàng. */
@@ -413,6 +428,7 @@ const AVATAR_BOX = {
 } as const;
 
 const AVATAR_WITH_FRAME_BOX = {
+  sm: 'h-[36.4px] w-[36.4px]',
   md: 'h-[46.8px] w-[46.8px]',
   lg: 'h-[83.2px] w-[83.2px]',
   xl: 'h-[124.8px] w-[124.8px]',
