@@ -572,6 +572,12 @@ không tải từ trang nào: đồ án có thể công bố nên ảnh không r
   lúc chờ, không đặt được nhãn nút, và bị chặn hoàn toàn trên vài trình duyệt di động —
   người dùng bấm nút mà không có gì xảy ra.
 
+- **Không dùng `<select>` gốc, dùng `Select`** (`shared/components/Select.tsx`, xuất qua `ui`).
+  Danh sách của `<select>` gốc do hệ điều hành vẽ, không theo theme và chế độ tối. `Select`
+  giữ cách gọi của `<select>` (con `<option>`, `onChange(e)` đọc `e.target.value`), cả ô kể
+  cả mũi tên là vùng bấm, danh sách vẽ qua portal để không bị thân hộp thoại cắt cụt. Thanh
+  bộ lọc dạng viên dùng `variant="pill"` + `inlineLabel`.
+
 - TypeScript strict mode ở cả `fe`, `be`, `mobile`, `shared`. Không dùng `any` trừ khi kèm comment giải thích lý do.
 - Mỗi module BE bắt buộc theo đúng luồng `routes → controller → service → schema (Zod) → Prisma`. Không viết business logic trong route hoặc controller.
 - File tiện ích đặt tên cụ thể theo domain (`streak-calculator.ts`, `timezone.util.ts`) — không tạo `helpers.ts`/`common.ts` chung chung làm nơi chứa đồ tạp.

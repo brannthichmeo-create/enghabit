@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Loader2, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
+import { CONTROL_CLASS } from './control-class';
 import { useT } from '../i18n/language';
 import { ChibiMascot, type MascotMood } from './ChibiMascot';
 
@@ -143,8 +144,6 @@ export function Field({
   );
 }
 
-const CONTROL_CLASS =
-  'ui-control mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>): JSX.Element {
   return <input {...props} className={`${CONTROL_CLASS} ${props.className ?? ''}`} />;
@@ -192,9 +191,8 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>): JSX
   );
 }
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>): JSX.Element {
-  return <select {...props} className={`${CONTROL_CLASS} ${props.className ?? ''}`} />;
-}
+// Ô chọn tự dựng (danh sách theo theme, cả ô kể cả mũi tên đều bấm được) — xem Select.tsx.
+export { Select } from './Select';
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>): JSX.Element {
   return <textarea {...props} className={`${CONTROL_CLASS} resize-y ${props.className ?? ''}`} />;

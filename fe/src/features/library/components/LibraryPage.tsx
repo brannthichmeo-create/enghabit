@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, FileSpreadsheet, FolderOpen, Library, PencilLine, Plus, Search } from 'lucide-react';
+import { FileSpreadsheet, FolderOpen, Library, PencilLine, Plus, Search } from 'lucide-react';
 import {
   FeatureKey,
   STUDY_SET_SEARCH_MAX_LENGTH,
@@ -9,7 +9,7 @@ import {
   type StudySetSummary,
 } from '@enghabit/shared';
 import { getErrorMessage } from '../../../shared/lib/api-client';
-import { Button, EmptyState, ErrorMessage, PageHeader, SkeletonList } from '../../../shared/components/ui';
+import { Button, EmptyState, ErrorMessage, PageHeader, Select, SkeletonList } from '../../../shared/components/ui';
 import { VOCAB_LEVEL_LABELS } from '../../../shared/lib/labels';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { useFeature, useFeatureQueryEnabled } from '../../feature-flags/feature-flag.hooks';
@@ -314,8 +314,8 @@ function FilterBar({
 }
 
 /**
- * Hộp chọn dạng viên thuốc: nhãn cố định + giá trị đang chọn. Vẫn là `<select>` gốc
- * bên dưới — bàn phím, trình đọc màn hình và bộ chọn của điện thoại chạy sẵn.
+ * Hộp chọn dạng viên thuốc: "Nhãn: giá trị". Dùng `Select` chung (biến thể `pill`) nên cả
+ * viên — kể cả mũi tên — là vùng bấm, và danh sách thả xuống theo màu theme.
  */
 function FilterSelect({
   label,
@@ -330,22 +330,14 @@ function FilterSelect({
 }): JSX.Element {
   const t = useT();
   return (
-    <label className="ui-control relative inline-flex items-center gap-1 rounded-xl border border-line-strong bg-surface py-1.5 pl-3 pr-8 text-sm text-content-soft focus-within:ring-4 focus-within:ring-brand/15">
-      <span>{label}:</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="cursor-pointer appearance-none bg-transparent font-semibold text-content outline-none"
-      >
-        <option value="">{t('Tất cả')}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-content-muted" aria-hidden />
-    </label>
+    <Select variant="pill" inlineLabel={label} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+      <option value="">{t('Tất cả')}</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </Select>
   );
 }
 
