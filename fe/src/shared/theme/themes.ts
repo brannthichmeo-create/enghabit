@@ -11,13 +11,18 @@
  *
  * Bộ giá trị cho từng tổ hợp nằm trong `fe/src/index.css`. Vì selector là thuộc tính
  * chứ không phải `:root`, đặt ba thuộc tính này lên MỘT `div` là cả nhánh bên trong
- * đổi theme — Theme Studio dùng đúng cách đó để xem thử mà không đụng theme đã lưu.
+ * đổi theme — ảnh thu nhỏ ở mục Giao diện của trang cá nhân dùng đúng cách đó.
  *
  * Thêm theme mới: thêm một dòng vào `THEMES` + một khối token trong index.css + chạy
  * `node fe/scripts/check-contrast.mjs`. Không component nào phải sửa.
  */
 
-export type ThemeId = 'brutal' | 'cafe' | 'chibi-pastel' | 'chibi-bento' | 'chibi-glass' | 'chibi-dark' | 'classic';
+/**
+ * Người dùng chỉ chọn được hai theme. Khối token của các theme cũ (Quán cà phê, Bento,
+ * Glass, Chibi Dark, Cổ điển) vẫn còn trong index.css nhưng không còn lối chọn; ai đã lưu
+ * một theme cũ thì `readStoredTheme` trả về theme mặc định.
+ */
+export type ThemeId = 'brutal' | 'chibi-pastel';
 
 /** Lựa chọn sáng/tối của người dùng. `system` = theo hệ điều hành. */
 export type ModeChoice = 'light' | 'dark' | 'system';
@@ -33,7 +38,7 @@ export interface ThemeDefinition {
   skin?: 'pastel' | 'bento' | 'glass' | 'dark' | 'cafe' | 'brutal';
   /**
    * Theme ép một chế độ cố định. Bỏ trống nghĩa là theme theo lựa chọn sáng/tối của
-   * người dùng (Pastel, Bento, Glass đều có bản tối dùng bảng màu Chibi Dark).
+   * người dùng (Chibi Pastel có bản tối dùng bảng màu Chibi Dark).
    */
   forcedMode?: ResolvedMode;
 }
@@ -49,46 +54,11 @@ export const THEMES: readonly ThemeDefinition[] = [
     skin: 'brutal',
   },
   {
-    id: 'cafe',
-    name: 'Quán cà phê',
-    description: 'Nâu espresso, caramel và đồng thau. Quầy gỗ, đèn treo ấm và tách cà phê còn bốc khói.',
-    palette: 'cafe',
-    skin: 'cafe',
-  },
-  {
     id: 'chibi-pastel',
     name: 'Chibi Pastel',
     description: 'Tím lavender, xanh baby và hồng phấn trên nền sáng. Nhẹ nhàng, dễ thương.',
     palette: 'chibi',
     skin: 'pastel',
-  },
-  {
-    id: 'chibi-bento',
-    name: 'Chibi Bento',
-    description: 'Trang tổng quan xếp thành lưới ô bento, mỗi ô một mảng thông tin học tập.',
-    palette: 'chibi',
-    skin: 'bento',
-  },
-  {
-    id: 'chibi-glass',
-    name: 'Chibi Glass',
-    description: 'Nền chuyển sắc, thẻ trong mờ như kính và ánh sáng dịu tạo chiều sâu.',
-    palette: 'chibi',
-    skin: 'glass',
-  },
-  {
-    id: 'chibi-dark',
-    name: 'Chibi Dark',
-    description: 'Nền tím than sâu, điểm lavender, xanh cyan và hồng. Dịu mắt khi học buổi tối.',
-    palette: 'chibi',
-    skin: 'dark',
-    forcedMode: 'dark',
-  },
-  {
-    id: 'classic',
-    name: 'Cổ điển',
-    description: 'Bảng màu xanh dương pastel ban đầu của Enghabit.',
-    palette: 'classic',
   },
 ];
 

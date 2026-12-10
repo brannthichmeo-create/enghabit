@@ -24,8 +24,8 @@ lý mục tiêu và thói quen học, và theo dõi tiến độ (chuỗi ngày 
   **Nhóm lớp** (`/groups`).
 - **Lịch** (`/calendar`): lịch cá nhân theo ngày, tuần, tháng, năm.
 - **Cửa hàng** (`/shop`), **Kho vật phẩm** (`/inventory`), **Ví của tôi** (`/wallet`).
-- **Thông báo** (`/notifications`), **Trang cá nhân** (`/profile`), **Theme Studio**
-  (`/profile/theme-studio`).
+- **Thông báo** (`/notifications`), **Trang cá nhân** (`/profile`, mục **Giao diện** để
+  đổi theme).
 - **Trợ lý AI** (`/assistant`): hỏi đáp tiếng Anh, hướng dẫn dùng ứng dụng, phân tích tiến độ.
 
 Quản trị viên có thể tắt một số tính năng; tính năng đã tắt sẽ không hiện trên thanh bên trái.

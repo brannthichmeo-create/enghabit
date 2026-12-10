@@ -20,7 +20,7 @@
  * phần token, sau chế độ tối — xem fe/src/shared/theme/themes.ts.
  *
  * Selector là THUỘC TÍNH chứ không chỉ :root, để đặt data-theme/data-palette/data-skin
- * lên một phần tử con là cả nhánh đó đổi theme (bản xem thử của Theme Studio).
+ * lên một phần tử con là cả nhánh đó đổi theme (ảnh thu nhỏ ở mục Giao diện của trang cá nhân).
  */
 :root,
 [data-theme='light'] {
@@ -1055,7 +1055,7 @@
   font-weight: 800;
 }
 
-/* Tiêu đề kiểu chữ menu. Theo bảng màu nên vùng xem thử của Theme Studio cũng đổi theo. */
+/* Tiêu đề kiểu chữ menu. Theo bảng màu nên vùng mang thuộc tính theme riêng cũng đổi theo. */
 [data-palette='cafe'] :is(h1, h2, h3) {
   font-family: var(--font-display);
   letter-spacing: -0.005em;
@@ -1069,7 +1069,7 @@
   }
 
   /*
-   * Thân trang và vùng xem thử của Theme Studio dùng chung một luật: vùng xem thử
+   * Thân trang và ảnh thu nhỏ theme (`.theme-scope`) dùng chung một luật: ảnh thu nhỏ
    * mang thuộc tính theme riêng nên phải tự vẽ lại nền, chữ và font của theme đó —
    * font-family đã tính xong ở <html> rồi mới truyền xuống, không tự đổi theo token.
    */

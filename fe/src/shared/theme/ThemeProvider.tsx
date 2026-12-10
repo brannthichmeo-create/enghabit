@@ -16,7 +16,7 @@ import {
  * Nơi DUY NHẤT giữ theme đang dùng của cả app.
  *
  * Component không tự đọc localStorage hay tự đặt thuộc tính lên `<html>`: nút sáng/tối
- * trên thanh trên cùng và Theme Studio cùng gọi vào đây, nên hai chỗ không thể lệch nhau.
+ * trên thanh trên cùng và mục Giao diện ở trang cá nhân cùng gọi vào đây, nên hai chỗ không thể lệch nhau.
  * Component cũng không rẽ nhánh theo tên theme — mọi khác biệt về màu, bo góc, font nằm
  * trong token của index.css.
  */
@@ -26,8 +26,6 @@ interface ThemeContextValue {
   mode: ModeChoice;
   /** Chế độ thật đang hiện sau khi xét theme ép chế độ và cài đặt hệ điều hành. */
   resolvedMode: ResolvedMode;
-  /** Chế độ hệ điều hành — Theme Studio cần nó để vẽ bản xem thử "theo hệ thống". */
-  systemDark: boolean;
   setTheme: (theme: ThemeId) => void;
   setMode: (mode: ModeChoice) => void;
   /** Về theme mặc định, chế độ theo hệ thống. */
@@ -59,15 +57,7 @@ export function ThemeProvider({ children }: { children: ReactNode }): JSX.Elemen
 
   const setTheme = useCallback((next: ThemeId) => setThemeState(next), []);
 
-  const setMode = useCallback((next: ModeChoice) => {
-    setModeState(next);
-    /*
-      Chibi Dark luôn tối. Người đang dùng nó mà chọn "Sáng" là muốn thấy giao diện
-      sáng — chuyển sang Chibi Pastel, bản sáng của cùng bảng màu, thay vì để nút bấm
-      không có tác dụng gì.
-    */
-    if (next === 'light') setThemeState((current) => (current === 'chibi-dark' ? 'chibi-pastel' : current));
-  }, []);
+  const setMode = useCallback((next: ModeChoice) => setModeState(next), []);
 
   const reset = useCallback(() => {
     setThemeState(DEFAULT_THEME);
@@ -75,8 +65,8 @@ export function ThemeProvider({ children }: { children: ReactNode }): JSX.Elemen
   }, []);
 
   const value = useMemo(
-    () => ({ theme, mode, resolvedMode, systemDark, setTheme, setMode, reset }),
-    [theme, mode, resolvedMode, systemDark, setTheme, setMode, reset],
+    () => ({ theme, mode, resolvedMode, setTheme, setMode, reset }),
+    [theme, mode, resolvedMode, setTheme, setMode, reset],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -36,9 +36,7 @@ import { Avatar } from '../../../shared/components/Sidebar';
 import { useBreadcrumbTail } from '../../../shared/components/Breadcrumb';
 import { AvatarPicker } from './AvatarPicker';
 import { ProfileCoverBanner, ProfileCoverControls } from './ProfileCover';
-import { ThemeThumbnail } from './ThemeStudioPage';
-import { useTheme } from '../../../shared/theme/ThemeProvider';
-import { findTheme } from '../../../shared/theme/themes';
+import { ThemePicker } from './ThemePicker';
 import { EquippedMascot } from '../../shop/components/EquippedMascot';
 import { useToast } from '../../../shared/components/Toast';
 import { useCurrentUser } from '../../auth/auth.store';
@@ -89,7 +87,7 @@ const SECTIONS: SectionDef[] = [
   },
   { key: 'info', icon: UserRound, label: 'Thông tin cá nhân', description: 'Họ tên, email và múi giờ' },
   { key: 'security', icon: ShieldCheck, label: 'Bảo mật', description: 'Đổi mật khẩu đăng nhập' },
-  { key: 'appearance', icon: Palette, label: 'Giao diện', description: 'Chủ đề màu và Theme Studio' },
+  { key: 'appearance', icon: Palette, label: 'Giao diện', description: 'Neo Brutal hoặc Chibi Pastel' },
   {
     key: 'reminders',
     icon: Bell,
@@ -370,30 +368,13 @@ function LearnerOverview(): JSX.Element {
 }
 
 /**
- * Giao diện đang dùng, kèm lối vào Theme Studio. Dùng chung cho hai vai trò: chọn giao
+ * Chọn giao diện: Neo Brutal hoặc Chibi Pastel. Dùng chung cho hai vai trò: chọn giao
  * diện là cài đặt của tài khoản trên máy này, không phải tính năng học.
  */
 function AppearanceCard(): JSX.Element {
-  const t = useT();
-  const { theme } = useTheme();
-  const current = findTheme(theme);
-
   return (
     <Card>
-      <div className="flex flex-wrap items-center gap-4">
-        <ThemeThumbnail id={theme} />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-content">{t('Đang dùng: {name}', { name: t(current.name) })}</p>
-          <p className="mt-0.5 text-sm text-content-muted">{t(current.description)}</p>
-        </div>
-        <Link
-          to="/profile/theme-studio"
-          className="ui-press ui-button inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover"
-        >
-          <Palette className="h-4 w-4" aria-hidden />
-          {t('Mở Theme Studio')}
-        </Link>
-      </div>
+      <ThemePicker />
     </Card>
   );
 }

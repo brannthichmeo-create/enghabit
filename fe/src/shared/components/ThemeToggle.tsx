@@ -6,7 +6,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import type { ModeChoice } from '../theme/themes';
 
 /**
- * Chọn chế độ giao diện: Sáng / Tối / Theo hệ thống, kèm lối vào Theme Studio.
+ * Chọn chế độ giao diện: Sáng / Tối / Theo hệ thống, kèm lối vào mục Giao diện của
+ * trang cá nhân (chọn Neo Brutal hoặc Chibi Pastel).
  *
  * Ba trạng thái chứ không phải hai: "theo hệ thống" là mặc định và đi theo cài đặt
  * của hệ điều hành. Trạng thái nằm ở `ThemeProvider` — nút này chỉ là một cách bấm.
@@ -20,7 +21,7 @@ const OPTIONS: { value: ModeChoice; icon: typeof Sun; label: string }[] = [
 
 export function ThemeToggle(): JSX.Element {
   const t = useT();
-  const { mode: choice, setMode: setChoice, resolvedMode, theme } = useTheme();
+  const { mode: choice, setMode: setChoice } = useTheme();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -43,10 +44,7 @@ export function ThemeToggle(): JSX.Element {
     };
   }, [open]);
 
-  // Theme ép chế độ (Chibi Dark) thì lựa chọn đã lưu không còn nói đúng thứ đang hiện —
-  // biểu tượng và dấu chọn đi theo chế độ thật.
-  const shown: ModeChoice = theme === 'chibi-dark' ? resolvedMode : choice;
-  const current = OPTIONS.find((o) => o.value === shown) ?? OPTIONS[2]!;
+  const current = OPTIONS.find((o) => o.value === choice) ?? OPTIONS[2]!;
   const CurrentIcon = current.icon;
 
   return (
@@ -68,7 +66,7 @@ export function ThemeToggle(): JSX.Element {
         >
           {OPTIONS.map((option) => {
             const Icon = option.icon;
-            const selected = option.value === shown;
+            const selected = option.value === choice;
 
             return (
               <button
@@ -92,13 +90,13 @@ export function ThemeToggle(): JSX.Element {
 
           <div className="my-1 border-t border-line" />
           <Link
-            to="/profile/theme-studio"
+            to="/profile?tab=appearance"
             role="menuitem"
             onClick={() => setOpen(false)}
             className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-soft transition-colors hover:bg-sunken"
           >
             <Palette className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="flex-1 text-left">{t('Theme Studio')}</span>
+            <span className="flex-1 text-left">{t('Chọn giao diện')}</span>
           </Link>
         </div>
       )}

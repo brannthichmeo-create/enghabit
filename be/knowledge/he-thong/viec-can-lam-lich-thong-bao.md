@@ -25,9 +25,9 @@ Trong [Thông báo](/notifications) bạn xem mọi thông báo và cài nhắc 
 
 ## Đổi giao diện
 
-Mở [Theme Studio](/profile/theme-studio) (hoặc từ Trang cá nhân) để chọn giao diện: Chibi
-Pastel, Chibi Bento, Chibi Glass, Chibi Dark hoặc Cổ điển. Bấm **Xem thử** để xem trước, bấm
-**Áp dụng** để dùng cho toàn bộ ứng dụng.
+Mở [Trang cá nhân](/profile?tab=appearance), mục **Giao diện**, rồi bấm vào một trong hai giao
+diện: **Neo Brutal** (mặc định) hoặc **Chibi Pastel**. Bấm là áp dụng ngay cho toàn bộ ứng dụng.
+Chế độ Sáng / Tối / Theo hệ thống chọn ở nút trên thanh trên cùng.
 
 ## Tài khoản
 

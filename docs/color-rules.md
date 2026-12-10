@@ -334,9 +334,13 @@ Hai file ảnh giữ nguyên, **không cần chạy lại** `fe/scripts/make-wor
 
 ---
 
-## Bảng màu Chibi và Theme Studio
+## Bảng màu Chibi và các theme
 
-Từ khi có Theme Studio, app có **bảy theme** (`fe/src/shared/theme/themes.ts`): Neo Brutal
+> **Cập nhật 10/12/2026:** Theme Studio đã gỡ. Người dùng chỉ chọn được **Neo Brutal**
+> (mặc định) và **Chibi Pastel**. Khối token của năm theme còn lại vẫn nằm trong
+> `index.css` và vẫn được đo, chỉ không còn lối chọn.
+
+Trước đó app có **bảy theme** (`fe/src/shared/theme/themes.ts`): Neo Brutal
 (mặc định), Quán cà phê (xem mục riêng bên dưới), Chibi Pastel, Chibi Bento, Chibi Glass, Chibi Dark và Cổ điển
 (bảng xanh dương pastel ở mục trên).
 Bốn theme Chibi dùng chung **một bảng màu Chibi** có bản sáng và bản tối; chúng khác nhau ở

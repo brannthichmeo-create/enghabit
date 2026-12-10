@@ -11,7 +11,7 @@ import { defineTool } from './tool.types.js';
 const CORE_SCREENS = [
   { ten: 'Tổng quan', duongDan: '/', moTa: 'Chuỗi ngày học, việc hôm nay, mục tiêu, hoạt động gần đây, lịch hoạt động.' },
   { ten: 'Trang cá nhân', duongDan: '/profile', moTa: 'Thông tin tài khoản, đổi mật khẩu, ảnh đại diện, giao diện.' },
-  { ten: 'Theme Studio', duongDan: '/profile/theme-studio', moTa: 'Chọn giao diện Chibi Pastel, Bento, Glass, Dark hoặc Cổ điển.' },
+  { ten: 'Giao diện', duongDan: '/profile?tab=appearance', moTa: 'Chọn giao diện Neo Brutal (mặc định) hoặc Chibi Pastel.' },
   { ten: 'Thông báo', duongDan: '/notifications', moTa: 'Lời nhắc học, cảnh báo chuỗi sắp đứt, chúc mừng đạt mục tiêu; cài giờ nhắc.' },
 ];
 

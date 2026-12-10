@@ -1,7 +1,7 @@
 # 2. Trang cá nhân và giao diện
 
-> **Màn hình:** `/profile` (các mục `?tab=info|security|appearance|reminders`),
-> `/profile/theme-studio` · **Module BE:** `auth` (nhánh `/auth/me*`) ·
+> **Màn hình:** `/profile` (các mục `?tab=info|security|appearance|reminders`)
+> · **Module BE:** `auth` (nhánh `/auth/me*`) ·
 > **Cờ tính năng:** không có · **Ai dùng:** cả hai vai trò (mục Nhắc nhở chỉ người học)
 
 ## 1. Mục đích
@@ -21,7 +21,7 @@ thanh mục, mỗi mục nằm trên URL (`?tab=`) để quay lại được đ�
 | Tổng quan | Người học: khối học tập (cấp độ, chuỗi, linh vật đang dùng). Quản trị viên: lối tắt vào các màn quản trị |
 | Thông tin cá nhân | Họ tên, email (chỉ xem), múi giờ |
 | Bảo mật | Đổi mật khẩu |
-| Giao diện | Chọn theme, sáng/tối, mở Theme Studio |
+| Giao diện | Chọn Neo Brutal hoặc Chibi Pastel, bấm là áp dụng |
 | Nhắc nhở (chỉ người học) | Công tắc tổng, cảnh báo chuỗi, các mốc giờ nhắc — xem [18](18-thong-bao-nhac-nho.md) |
 
 Quản trị viên vào trang này **không gọi API của người học** (cấp độ, chuỗi): gọi rồi bỏ đi chỉ
@@ -35,8 +35,8 @@ tốn request.
 | Ảnh đại diện | Người dùng tự cắt ảnh trên máy, FE thu về 256 px. BE kiểm lại (`parseImageDataUrl`): chỉ JPEG/PNG/WebP, tối đa 200 KB. Lưu blob ở bảng riêng `user_avatars` để truy vấn danh sách không kéo theo ảnh |
 | Ảnh bìa | Cắt khung 3:1, rộng 1500 px, tối đa 500 KB. Lưu ở bảng riêng `user_covers` và **không** nhúng vào `/auth/me` như avatar; tải qua endpoint có token (`/auth/me/cover`; ảnh bìa người khác qua `/friends/users/:publicId/cover`, cùng điều kiện xem với hồ sơ) |
 | Đổi mật khẩu | Phải nhập đúng mật khẩu hiện tại. Đổi xong **thu hồi mọi refresh token** |
-| Giao diện | Bảy theme (Neo Brutal mặc định, Quán cà phê, Chibi Pastel, Chibi Bento, Chibi Glass, Chibi Dark, Cổ điển) × sáng/tối. Lưu ở **localStorage** (`enghabit-skin`, `enghabit-theme`), không lưu DB |
-| Theme Studio | Xem thử theme bằng cách đặt thuộc tính theme lên một khung `div` — không đụng theme đang dùng cho tới khi bấm áp dụng |
+| Giao diện | Hai theme (Neo Brutal mặc định, Chibi Pastel) × sáng/tối (chọn ở nút trên thanh trên cùng). Lưu ở **localStorage** (`enghabit-skin`, `enghabit-theme`), không lưu DB. Theme cũ đã lưu (Quán cà phê, Bento, Glass, Chibi Dark, Cổ điển) tự về Neo Brutal |
+| Ảnh thu nhỏ theme | Đặt thuộc tính theme lên một phần tử con — vẽ đúng theme đó mà không đụng theme đang dùng |
 
 Component **không rẽ nhánh theo tên theme**: mọi khác biệt (màu, font, bo góc, bóng) là token CSS
 trong `fe/src/index.css`, chọn bằng `data-theme`/`data-palette`/`data-skin` trên `<html>`.
@@ -78,7 +78,7 @@ trong `fe/src/index.css`, chọn bằng `data-theme`/`data-palette`/`data-skin` 
 | `fe/src/features/profile/components/ProfilePage.tsx` | Trang cá nhân: ảnh bìa + avatar, thanh mục theo `?tab=`, các form Thông tin, Bảo mật, Giao diện; chèn `ReminderSettings` cho người học, `EquippedMascot` ở mục Tổng quan |
 | `fe/src/features/profile/components/AvatarPicker.tsx` | Chọn ảnh, cắt thủ công, thu nhỏ trên máy rồi gửi data URL |
 | `fe/src/features/profile/components/ProfileCover.tsx` | `ProfileCoverBanner` (vẽ ảnh bìa, tải bằng token) và `ProfileCoverControls` (đổi / gỡ ảnh bìa) |
-| `fe/src/features/profile/components/ThemeStudioPage.tsx` | Lưới xem thử bảy theme (`ThemeThumbnail`), chọn và áp dụng |
+| `fe/src/features/profile/components/ThemePicker.tsx` | Chọn một trong hai theme (`ThemeThumbnail` vẽ ảnh thu nhỏ), bấm là áp dụng |
 | `fe/src/features/profile/profile.hooks.ts` | `useUpdateProfile`, `useChangePassword`, `useUpdateAvatar`, `useRemoveAvatar` (thành công thì cập nhật `user` trong `useAuthStore`), `useMyCover`, `useUpdateCover`, `useRemoveCover` |
 | `fe/src/features/auth/auth.api.ts` | Các hàm `getMe`, `updateMe`, `changePassword`, `updateAvatar`, `removeAvatar`, `getMyCover`, `updateMyCover`, `removeMyCover` |
 | `fe/src/shared/theme/ThemeProvider.tsx` | Đọc/ghi theme trong localStorage, đặt ba thuộc tính theme lên `<html>` |

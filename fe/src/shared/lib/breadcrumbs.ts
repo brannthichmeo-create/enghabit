@@ -44,7 +44,6 @@ const TRAILS: Record<string, Crumb[]> = {
   '/groups': [{ label: 'Nhóm lớp' }],
   // `to` để khi đang ở một mục con (?tab=…, gắn bằng useBreadcrumbTail) bấm được về Tổng quan.
   '/profile': [{ label: 'Trang cá nhân', to: '/profile' }],
-  '/profile/theme-studio': [{ label: 'Trang cá nhân', to: '/profile' }, { label: 'Theme Studio' }],
   '/notifications': [{ label: 'Thông báo' }],
 
   '/admin': [],

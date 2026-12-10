@@ -324,7 +324,12 @@ container, not at random.
 - **Mobile:** the sidebar becomes a `shadow-xl` slide-in drawer over a `bg-black/50
   backdrop-blur-sm` scrim, closing on outside click, Escape, or navigation.
 
-## Themes (Theme Studio)
+## Themes
+
+> **Update 2026-12-10:** Theme Studio was removed. Users pick only **Neo Brutal** (default)
+> or **Chibi Pastel** in the Appearance section of the profile page
+> (`/profile?tab=appearance`). The token blocks of the other themes remain in `index.css`
+> but cannot be selected. The notes below predate that change.
 
 Everything above describes the **Classic** theme. The app now ships five themes, chosen in
 Theme Studio (`/profile/theme-studio`) and applied by `ThemeProvider` as three attributes on

@@ -661,18 +661,25 @@ Bốn quy tắc khi làm nút hay giao diện mới:
   pastel vì iOS tô đen vùng trong suốt) đều xuất từ cùng hình đó — đổi logo thì xuất lại cả
   bộ, không sửa lẻ. Không còn `mark.svg`. Luôn dùng qua component `Logo`, không tự chèn thẻ `img`.
 
-### Giao diện (theme) và Theme Studio
+### Giao diện (theme)
 
-Bảy theme — **Neo Brutal** (mặc định), Quán cà phê, Chibi Pastel, Chibi Bento, Chibi Glass,
-Chibi Dark, Cổ điển — chọn ở `/profile/theme-studio`, lưu localStorage (`enghabit-skin` + `enghabit-theme`
-cho sáng/tối). Năm quy tắc bắt buộc giữ:
+Người dùng chọn được **hai theme**: **Neo Brutal** (mặc định) và **Chibi Pastel**, ở mục
+**Giao diện** của trang cá nhân (`/profile?tab=appearance`, `ThemePicker`) — bấm là áp dụng,
+không có bước xem thử. Lưu localStorage (`enghabit-skin` + `enghabit-theme` cho sáng/tối);
+sáng/tối chọn ở `ThemeToggle` trên thanh trên cùng. Theme Studio (`/profile/theme-studio`)
+đã gỡ. Khối token của năm theme cũ (Quán cà phê, Chibi Bento, Chibi Glass, Chibi Dark, Cổ
+điển) **vẫn còn trong `index.css`** và vẫn được `check-contrast.mjs` đo, chỉ không còn lối
+chọn — ai đã lưu theme cũ thì `readStoredTheme` trả về Neo Brutal. Bản tối của Chibi Pastel
+dùng bảng màu Chibi Dark, và `:root` vẫn là token Cổ điển, nên đừng xoá các khối đó tuỳ tiện.
+Năm quy tắc bắt buộc giữ:
 
 - **Component KHÔNG rẽ nhánh theo tên theme.** `ThemeProvider` (`fe/src/shared/theme/`) đặt
   ba thuộc tính `data-theme`/`data-palette`/`data-skin` lên `<html>`; mọi khác biệt (màu, font,
   bo góc, bóng, độ trong, bố cục Bento) là token hoặc luật CSS trong `fe/src/index.css`.
   Tailwind trỏ `rounded-lg/xl/2xl`, `shadow-card*`, `font-sans` vào token.
-- **Selector theme là THUỘC TÍNH, không chỉ `:root`** — nhờ vậy Theme Studio xem thử bằng
-  cách đặt ba thuộc tính lên một `div` mà không đụng theme đã lưu. Đừng viết lại token theo
+- **Selector theme là THUỘC TÍNH, không chỉ `:root`** — nhờ vậy ảnh thu nhỏ theme
+  (`ThemeThumbnail`) vẽ đúng theme của nó bằng cách đặt ba thuộc tính lên một phần tử con
+  mà không đụng theme đã lưu. Đừng viết lại token theo
   kiểu `:root[data-theme=…]`, và khối token Chibi giữ specificity (0,2,0) để thắng khối
   `@media` chế độ tối của theme Cổ điển.
 - **Thêm theme = một dòng ở `THEMES` + một khối token + chạy `check-contrast.mjs`** (đo mười

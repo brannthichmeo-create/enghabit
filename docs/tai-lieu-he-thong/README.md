@@ -200,7 +200,7 @@ Mỗi guard nhận `name` = tên màn hình, dùng cho Error Boundary riêng c�
 | # | Tính năng | Ai dùng | Màn hình | Module BE | Cờ tính năng | Tệp chi tiết |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tài khoản và xác thực | Khách, mọi vai trò | `/login`, `/register`, `/forgot-password` | `auth` | — | [01-tai-khoan-xac-thuc.md](01-tai-khoan-xac-thuc.md) |
-| 2 | Trang cá nhân và giao diện | Mọi vai trò | `/profile`, `/profile/theme-studio` | `auth` | — | [02-trang-ca-nhan-giao-dien.md](02-trang-ca-nhan-giao-dien.md) |
+| 2 | Trang cá nhân và giao diện | Mọi vai trò | `/profile` | `auth` | — | [02-trang-ca-nhan-giao-dien.md](02-trang-ca-nhan-giao-dien.md) |
 | 3 | Thư viện bộ thẻ | Người học; admin soạn bộ Hệ thống | `/library`, `/library/:id` | `library`, `topics` | `VOCABULARY` | [03-thu-vien-bo-the.md](03-thu-vien-bo-the.md) |
 | 4 | Học, Ôn tập, Nối từ | Người học | `/learn`, `/review`, `/review/match` | `study` | `LEARN`, `FLASHCARDS` | [04-hoc-on-tap-noi-tu.md](04-hoc-on-tap-noi-tu.md) |
 | 5 | Nhật ký hoạt động và chuỗi ngày | (nội bộ) | — | `activity-logs` | — | [05-nhat-ky-hoat-dong-chuoi-ngay.md](05-nhat-ky-hoat-dong-chuoi-ngay.md) |
@@ -323,7 +323,7 @@ Các file dưới đây không thuộc riêng tính năng nào nhưng mọi tín
 | `fe/src/shared/lib/labels.ts` | Nhãn hiển thị: `goalName`, loại thói quen, loại hoạt động, mức hiệu quả, thứ trong tuần |
 | `fe/src/shared/lib/date-time.ts`, `focus-trap.ts` | Định dạng giờ theo ngôn ngữ; giữ focus trong hộp thoại, khoá cuộn nền |
 | `fe/src/shared/i18n/language.tsx`, `en.ts` | `t()` — khoá dịch là câu tiếng Việt; bản tiếng Anh |
-| `fe/src/shared/theme/ThemeProvider.tsx`, `themes.ts` | Bảy theme, chế độ sáng/tối, gắn `data-theme`/`data-palette`/`data-skin` lên `<html>` |
+| `fe/src/shared/theme/ThemeProvider.tsx`, `themes.ts` | Hai theme (Neo Brutal, Chibi Pastel), chế độ sáng/tối, gắn `data-theme`/`data-palette`/`data-skin` lên `<html>` |
 | `fe/src/index.css` | Token màu, font, bo góc, bóng của mọi theme |
 
 ### 4.3 Gói `shared`

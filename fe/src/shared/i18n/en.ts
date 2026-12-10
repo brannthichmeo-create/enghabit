@@ -1924,31 +1924,13 @@ export const EN: Dictionary = {
   'Hủy kết bạn với {name}?': 'Remove friend {name}?',
   'Hai bạn sẽ không còn xuất hiện trong danh sách bạn bè.': 'You will no longer appear in each other\'s friends lists.',
 
-  // --- Theme Studio, linh vật Chibi, băng chào -------------------------------
-  'Theme Studio': 'Theme Studio',
-  'Mở Theme Studio': 'Open Theme Studio',
+  // --- Giao diện, linh vật Chibi, băng chào -----------------------------------
+  'Chọn giao diện': 'Choose a theme',
+  'Neo Brutal hoặc Chibi Pastel': 'Neo Brutal or Chibi Pastel',
   'Giao diện': 'Appearance',
-  'Đang dùng: {name}': 'In use: {name}',
-  'Xem trước và chọn giao diện cho Enghabit. Xem thử không đổi giao diện đang dùng cho tới khi bạn bấm Áp dụng.':
-    'Preview and choose the look of Enghabit. Previewing does not change your current theme until you press Apply.',
-  'Khôi phục mặc định': 'Reset to default',
-  'Đã khôi phục giao diện mặc định': 'Restored the default theme',
-  'Xem thử': 'Preview',
-  'Xem thử: {name}': 'Preview: {name}',
-  'Chế độ xem thử': 'Preview mode',
-  'Áp dụng': 'Apply',
-  'Áp dụng {name}': 'Apply {name}',
-  'Đã áp dụng': 'Applied',
   'Đã áp dụng giao diện {name}': 'Applied the {name} theme',
-  'Đang dùng giao diện này': 'This theme is in use',
-  'Đang xem thử': 'Previewing',
-  'Số liệu trong khung này là dữ liệu minh hoạ.': 'The figures in this frame are sample data.',
-  'Mục tiêu minh hoạ': 'Sample goal',
-  'Để sau': 'Later',
   'Mới': 'New',
-  'Cần ôn': 'Due',
   'Tìm bộ thẻ…': 'Search study sets…',
-  'Quán cà phê': 'Coffee House',
   'Neo Brutal': 'Neo Brutal',
   'Viền đậm, bóng đổ khối, ba sắc xanh Periwinkle, Atlantis, Phthalo điểm vàng tươi. Thanh bên xanh Phthalo, chữ tiêu đề dày.': 'Bold outlines, solid block shadows, three blues (periwinkle, Atlantis, phthalo) with a bright yellow accent. A phthalo sidebar and heavy headings.',
   '{n} bộ': '{n} sets',
@@ -1972,22 +1954,9 @@ export const EN: Dictionary = {
   'Tạo bộ thẻ mới': 'Create a new set',
   'Thử từ khoá hoặc bộ lọc khác, hoặc tự tạo một bộ thẻ.': 'Try another keyword or filter, or create a set yourself.',
   'Tự soạn từng thẻ, hoặc nhập cả danh sách từ file Excel/CSV.': 'Write cards one by one, or import a whole list from an Excel/CSV file.',
-  'Nâu espresso, caramel và đồng thau. Quầy gỗ, đèn treo ấm và tách cà phê còn bốc khói.':
-    'Espresso brown, caramel and brass. A wooden bar, warm pendant lamps and a steaming cup of coffee.',
   'Chibi Pastel': 'Chibi Pastel',
-  'Chibi Bento': 'Chibi Bento',
-  'Chibi Glass': 'Chibi Glass',
-  'Chibi Dark': 'Chibi Dark',
-  'Cổ điển': 'Classic',
   'Tím lavender, xanh baby và hồng phấn trên nền sáng. Nhẹ nhàng, dễ thương.':
     'Lavender, baby blue and soft pink on a light background. Gentle and cute.',
-  'Trang tổng quan xếp thành lưới ô bento, mỗi ô một mảng thông tin học tập.':
-    'The overview becomes a bento grid, one tile per area of your learning.',
-  'Nền chuyển sắc, thẻ trong mờ như kính và ánh sáng dịu tạo chiều sâu.':
-    'Gradient background, frosted translucent cards and soft light for depth.',
-  'Nền tím than sâu, điểm lavender, xanh cyan và hồng. Dịu mắt khi học buổi tối.':
-    'Deep indigo background with lavender, cyan and pink accents. Easy on the eyes at night.',
-  'Bảng màu xanh dương pastel ban đầu của Enghabit.': 'The original pastel blue palette of Enghabit.',
   'Chào mừng': 'Welcome',
   'Vui vẻ': 'Happy',
   'Suy nghĩ': 'Thinking',
@@ -2168,7 +2137,6 @@ export const EN: Dictionary = {
   'Lối tắt tới các khu quản trị': 'Shortcuts to the admin areas',
   'Họ tên, email và múi giờ': 'Name, email and time zone',
   'Đổi mật khẩu đăng nhập': 'Change your sign-in password',
-  'Chủ đề màu và Theme Studio': 'Color theme and Theme Studio',
   'Giờ nhắc học và các loại cảnh báo': 'Study reminder times and alerts',
   'Trò chuyện': 'Chats',
   'Nhắn tin trực tiếp với bạn bè, gửi kèm ảnh và tệp.':

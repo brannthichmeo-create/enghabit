@@ -327,7 +327,7 @@ function Sparkle({ x, y, className = '' }: { x: number; y: number; className?: s
 
 /**
  * Trạng thái đang tải có linh vật — dùng khi cả một vùng lớn chưa có gì để vẽ (bắt đầu
- * phiên học, mở Theme Studio). Danh sách và thẻ vẫn dùng `Skeleton` để giữ đúng chỗ.
+ * phiên học). Danh sách và thẻ vẫn dùng `Skeleton` để giữ đúng chỗ.
  */
 export function MascotLoader({ label }: { label: string }): JSX.Element {
   return (
