@@ -5,7 +5,7 @@ import { Badge, Card } from '../../../shared/components/ui';
 import { VOCAB_LEVEL_LABELS } from '../../../shared/lib/labels';
 import { useT, type TranslateFn } from '../../../shared/i18n/language';
 import { useAuthedImageSrc } from '../../../shared/lib/authed-image';
-import { COVER_FRAME_CLASS, CoverImage } from './SetCover';
+import { COVER_FRAME_CLASS, CoverImage, SystemSetCoverArt } from './SetCover';
 
 /** Tên tác giả hiển thị. Bộ của quản trị viên hiện "Hệ thống", không lộ tên tài khoản quản trị. */
 export function authorLabel(set: Pick<StudySetSummary, 'author'>, t: TranslateFn): string {
@@ -94,7 +94,8 @@ export function StudySetCard({
 
 /**
  * Đầu thẻ: ảnh bìa do tác giả tải lên, cắt theo vùng "Màn danh sách"; chưa có ảnh (hoặc
- * đang tải, tải lỗi) thì vẽ ảnh xem trước từ chữ. Cùng khung 5:2 ở cả hai trường hợp để
+ * đang tải, tải lỗi) thì bộ "Hệ thống" vẽ bìa logo mặc định, bộ người học vẽ ảnh xem trước
+ * từ chữ. Cùng khung 5:2 ở cả hai trường hợp để
  * lưới thẻ không nhảy khi ảnh về.
  */
 function SetCoverOrPreview({ set }: { set: StudySetSummary }): JSX.Element {
@@ -103,6 +104,13 @@ function SetCoverOrPreview({ set }: { set: StudySetSummary }): JSX.Element {
     return (
       <div className={`relative shrink-0 overflow-hidden border-b border-line bg-sunken ${COVER_FRAME_CLASS.card}`}>
         <CoverImage src={src} crop={set.coverCrop?.card ?? null} />
+      </div>
+    );
+  }
+  if (set.author.isSystem) {
+    return (
+      <div className={`relative shrink-0 overflow-hidden border-b border-line ${COVER_FRAME_CLASS.card}`}>
+        <SystemSetCoverArt />
       </div>
     );
   }

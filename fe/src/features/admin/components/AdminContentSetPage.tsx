@@ -136,6 +136,7 @@ function Detail({
         coverUrl={topic.coverUrl}
         coverCrop={topic.coverCrop}
         editable
+        isSystem
         saving={updateCover.isPending}
         removing={removeCover.isPending}
         onSave={async (input) => {

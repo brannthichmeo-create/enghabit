@@ -14,6 +14,7 @@ import {
 } from '@enghabit/shared';
 import { Button, Card, ErrorMessage } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
+import { Logo } from '../../../shared/components/Logo';
 import { useAuthedImageSrc } from '../../../shared/lib/authed-image';
 import { getErrorMessage } from '../../../shared/lib/api-client';
 import { useT } from '../../../shared/i18n/language';
@@ -55,10 +56,36 @@ export function CoverImage({ src, crop, alt = '' }: { src: string; crop: CoverCr
 }
 
 /**
+ * Ảnh bìa mặc định của bộ "Hệ thống" (do quản trị viên soạn) khi chưa tải ảnh riêng: logo
+ * mèo giữa nền chuyển sắc `brand-soft → accent-soft`.
+ *
+ * Màu nền là TOKEN, không phải mã màu: mỗi theme và chế độ sáng/tối tự đổi giá trị, nên
+ * bìa luôn hợp với giao diện người xem đang dùng mà không phải rẽ nhánh theo tên theme.
+ * Vẽ bằng CSS chứ không lưu thành ảnh: lưu ảnh là đóng cứng một bảng màu.
+ *
+ * Lấp đầy khung cha (khung cha đặt tỉ lệ và `relative`). Logo cao ~58% khung để cân ở cả
+ * khung 3:1 lẫn 5:2.
+ */
+export function SystemSetCoverArt(): JSX.Element {
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-brand-soft via-surface to-accent-soft" aria-hidden>
+      <span className="absolute -left-[8%] -top-1/2 aspect-square h-[150%] rounded-full bg-brand/10" />
+      <span className="absolute -bottom-1/2 -right-[6%] aspect-square h-[130%] rounded-full bg-accent/15" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="aspect-square h-[58%] drop-shadow-md">
+          <Logo size="fill" withText={false} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Ảnh bìa ở trang chi tiết bộ thẻ — CHỈ phần hiển thị, dùng chung cho Thư viện (chủ bộ
  * thẻ) và màn Nội dung học tập của quản trị viên. Mỗi phía tự nối API qua `onSave`/`onRemove`.
  *
- * Người không sửa được (`editable` false) chỉ thấy ảnh, và không thấy gì nếu bộ chưa có ảnh.
+ * Người không sửa được (`editable` false) chỉ thấy ảnh, và không thấy gì nếu bộ chưa có ảnh
+ * — trừ bộ "Hệ thống" (`isSystem`), luôn có bìa mặc định `SystemSetCoverArt`.
  */
 export function SetCover({
   coverUrl,
@@ -68,10 +95,12 @@ export function SetCover({
   onRemove,
   saving = false,
   removing = false,
+  isSystem = false,
 }: {
   coverUrl: string | null;
   coverCrop: StudySetCoverCrops | null;
   editable: boolean;
+  isSystem?: boolean;
   onSave: (input: StudySetCoverInput) => Promise<void>;
   onRemove: () => Promise<void>;
   saving?: boolean;
@@ -84,7 +113,7 @@ export function SetCover({
   const [editing, setEditing] = useState<{ src: string; newImage: string | null } | null>(null);
   const src = useAuthedImageSrc(coverUrl);
 
-  if (!editable && !coverUrl) return null;
+  if (!editable && !coverUrl && !isSystem) return null;
 
   const pick = async (file: File): Promise<void> => {
     setError(null);
@@ -127,6 +156,8 @@ export function SetCover({
       <div className={`relative w-full overflow-hidden bg-sunken ${COVER_FRAME_CLASS.detail}`}>
         {src ? (
           <CoverImage src={src} crop={coverCrop?.detail ?? null} alt={t('Ảnh bìa bộ thẻ')} />
+        ) : isSystem ? (
+          <SystemSetCoverArt />
         ) : (
           coverUrl === null && (
             <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-content-muted">

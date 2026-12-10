@@ -7,12 +7,14 @@ import { Wordmark } from './Wordmark';
  * tránh mỗi trang tự dựng lại rồi lệch nhau.
  */
 
-type LogoSize = 'sm' | 'md' | 'lg';
+/** `fill`: mèo lấp đầy khung cha (khung cha đặt kích thước) — dùng cho ảnh bìa mặc định. */
+type LogoSize = 'sm' | 'md' | 'lg' | 'fill';
 
 const MARK_SIZES: Record<LogoSize, string> = {
   sm: 'h-8 w-8',
   md: 'h-11 w-11',
   lg: 'h-16 w-16',
+  fill: 'h-full w-full',
 };
 
 /**
@@ -37,7 +39,7 @@ export function Logo({
   onLight?: boolean;
 }): JSX.Element {
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className={size === 'fill' ? 'flex h-full w-full' : 'inline-flex items-center gap-2'}>
       <img
         src={MARK_SRC}
         alt=""
@@ -47,7 +49,7 @@ export function Logo({
         loading="eager"
         decoding="async"
       />
-      {withText && <Wordmark size={size} on={onLight ? 'light' : 'auto'} />}
+      {withText && size !== 'fill' && <Wordmark size={size} on={onLight ? 'light' : 'auto'} />}
     </span>
   );
 }

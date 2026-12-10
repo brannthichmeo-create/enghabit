@@ -136,6 +136,7 @@ function Detail({ set }: { set: StudySetDetail }): JSX.Element {
         coverUrl={set.coverUrl}
         coverCrop={set.coverCrop}
         editable={set.isOwner}
+        isSystem={set.author.isSystem}
         saving={updateCover.isPending}
         removing={removeCover.isPending}
         onSave={async (input) => {

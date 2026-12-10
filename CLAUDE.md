@@ -79,6 +79,10 @@ trước khi sửa. Thay cho module `lessons` (gỡ 12/09/2026) và màn `/flash
   Không lưu ảnh đã cắt — như vậy thì không chỉnh lại vùng cắt được. Tỉ lệ khung nằm ở
   `STUDY_SET_COVER_ASPECT` (shared) và `COVER_FRAME_CLASS` (FE); đổi một bên phải đổi bên kia.
   `res.send` blob phải bọc `Buffer.from`: Prisma 6 trả `Uint8Array` và Express gửi nó thành JSON.
+  Bộ "Hệ thống" chưa có ảnh thì vẽ **bìa mặc định** `SystemSetCoverArt` (logo mèo trên nền
+  chuyển sắc `brand-soft → accent-soft`) ở cả thẻ danh sách lẫn màn chi tiết — vẽ bằng token
+  CSS, không lưu thành ảnh, để màu tự đổi theo theme người xem đang dùng. Bộ người học chưa
+  có ảnh vẫn dùng ảnh xem trước dựng từ chữ.
 - Cờ tính năng giữ khoá cũ để không mất trạng thái đã lưu: `VOCABULARY` = Thư viện,
   `FLASHCARDS` = Ôn tập, thêm `LEARN` = Học. `/study` kiểm tra cờ theo `source` trong service.
 
