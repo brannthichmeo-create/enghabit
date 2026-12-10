@@ -1,5 +1,13 @@
-import type { FriendProfile, FriendUser, FriendsPageData } from '@enghabit/shared';
+import type { FriendDiscoveryData, FriendProfile, FriendUser, FriendsPageData } from '@enghabit/shared';
 import { apiClient } from '../../shared/lib/api-client';
+
+export async function getDiscovery(): Promise<FriendDiscoveryData> {
+  const { data } = await apiClient.get('/friends/discovery');
+  return data;
+}
+export async function setDiscovery(enabled: boolean): Promise<void> {
+  await apiClient.put('/friends/discovery', { enabled });
+}
 
 export async function getFriends(search = ''): Promise<FriendsPageData> {
   const { data } = await apiClient.get('/friends', { params: { search } });

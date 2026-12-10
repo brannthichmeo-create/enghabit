@@ -213,6 +213,9 @@ model User {
   timezone String  @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
   /// ID công khai dùng để tìm bạn, chỉ hiện ở profile/modal và không lộ ở danh sách chung.
   publicId String? @unique @map("public_id") @db.Char(8)
+  /// Bật thì hiện trong "Gợi ý kết bạn" ở tab Tìm bạn của người học khác, không cần mã.
+  /// Mặc định TẮT: lộ tên và ảnh cho người lạ phải là việc người dùng tự chọn.
+  isDiscoverable Boolean @default(false) @map("is_discoverable")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

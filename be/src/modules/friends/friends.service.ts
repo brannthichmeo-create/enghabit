@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { NotificationType, UserRole, UserStatus, startOfMonth, todayLocalDate, type FriendProfile, type FriendUser, type FriendsPageData, type FriendshipRelation } from '@enghabit/shared';
+import { FRIEND_SUGGESTION_LIMIT, NotificationType, UserRole, UserStatus, startOfMonth, todayLocalDate, type FriendDiscoveryData, type FriendProfile, type FriendUser, type FriendsPageData, type FriendshipRelation } from '@enghabit/shared';
 import { prisma } from '../../lib/prisma.js';
 import { toDbDate } from '../../common/utils/db-date.js';
 import { avatarToDataUrl } from '../auth/avatar-data.js';
@@ -33,6 +33,43 @@ export async function searchPublicId(viewerId: number, publicId: string): Promis
   const users = await buildFriendUsers([user.id]);
   if (!users[0]) throw new NotFoundError('Không tìm thấy người dùng');
   return users[0];
+}
+
+/**
+ * Tab Tìm bạn: công tắc của người xem + người học khác đã bật công tắc.
+ *
+ * Loại sẵn mọi người đã có dòng `friendships` với người xem (bạn, lời mời đi, lời mời
+ * đến): họ đã nằm ở tab khác, gợi ý lại thì bấm "Thêm bạn bè" chỉ nhận 409. Không cần
+ * người xem cũng bật mới thấy người khác — bật là cho người khác tìm mình, không phải
+ * điều kiện để tìm người khác.
+ */
+export async function getDiscovery(viewerId: number): Promise<FriendDiscoveryData> {
+  const [me, related] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: viewerId }, select: { isDiscoverable: true } }),
+    prisma.friendship.findMany({
+      where: { OR: [{ requesterId: viewerId }, { addresseeId: viewerId }] },
+      select: { requesterId: true, addresseeId: true },
+    }),
+  ]);
+  const excluded = [viewerId, ...related.map((row) => (row.requesterId === viewerId ? row.addresseeId : row.requesterId))];
+  const candidates = await prisma.user.findMany({
+    where: {
+      isDiscoverable: true,
+      role: UserRole.USER,
+      status: UserStatus.ACTIVE,
+      publicId: { not: null },
+      id: { notIn: excluded },
+    },
+    // Người vừa đăng nhập lên trước: gợi ý người đã bỏ app từ lâu thì lời mời không ai nhận.
+    orderBy: [{ lastLoginAt: 'desc' }, { id: 'desc' }],
+    take: FRIEND_SUGGESTION_LIMIT,
+    select: { id: true },
+  });
+  return { enabled: me.isDiscoverable, suggestions: await buildFriendUsers(candidates.map((user) => user.id)) };
+}
+
+export async function setDiscovery(viewerId: number, enabled: boolean): Promise<void> {
+  await prisma.user.update({ where: { id: viewerId }, data: { isDiscoverable: enabled } });
 }
 
 /**

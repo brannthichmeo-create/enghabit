@@ -12,6 +12,16 @@ export const publicIdSchema = z
 
 export const friendSearchSchema = z.object({ publicId: publicIdSchema });
 export type FriendSearchInput = z.infer<typeof friendSearchSchema>;
+
+/**
+ * Bật/tắt "cho người khác tìm thấy tôi" — hiện trong Gợi ý kết bạn ở tab Tìm bạn của
+ * người học khác mà không cần mã. Mặc định tắt.
+ */
+export const friendDiscoverySchema = z.object({ enabled: z.boolean() }).strict();
+export type FriendDiscoveryInput = z.infer<typeof friendDiscoverySchema>;
+
+/** Số người tối đa trong Gợi ý kết bạn mỗi lần tải. */
+export const FRIEND_SUGGESTION_LIMIT = 20;
 export type FriendshipStatus = z.infer<typeof friendshipStatusSchema>;
 export type FriendshipRelation = z.infer<typeof friendshipRelationSchema>;
 
@@ -52,4 +62,15 @@ export interface FriendsPageData {
   friends: FriendUser[];
   incoming: FriendRequest[];
   outgoing: FriendRequest[];
+}
+
+/** Tab Tìm bạn: công tắc của chính mình + những người đã bật công tắc đó. */
+export interface FriendDiscoveryData {
+  /** Người xem có đang cho người khác tìm thấy mình không. */
+  enabled: boolean;
+  /**
+   * Người học khác đã bật, chưa có quan hệ gì với người xem (chưa là bạn, chưa có lời
+   * mời theo chiều nào). Hoạt động gần nhất lên trước, tối đa `FRIEND_SUGGESTION_LIMIT`.
+   */
+  suggestions: FriendUser[];
 }

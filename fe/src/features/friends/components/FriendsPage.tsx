@@ -4,11 +4,13 @@ import { FeatureKey } from '@enghabit/shared';
 import { useFeature } from '../../feature-flags/feature-flag.hooks';
 import { Eye, MessageCircle, MoreHorizontal, Search, Sparkles, UserMinus } from 'lucide-react';
 import { Avatar } from '../../../shared/components/Sidebar';
-import { Button, Card, EmptyState, ErrorMessage, Input, PageHeader, SkeletonList } from '../../../shared/components/ui';
+import { Button, Card, EmptyState, ErrorMessage, Input, PageHeader, SectionTitle, SkeletonList, Switch } from '../../../shared/components/ui';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
+import { useToast } from '../../../shared/components/Toast';
+import { getErrorMessage } from '../../../shared/lib/api-client';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { timeAgo } from '../../notifications/components/notification-display';
-import { useAcceptFriendRequest, useFriends, useRemoveFriend, useRemoveFriendRequest, useSearchFriend, useSendFriendRequest } from '../friends.hooks';
+import { useAcceptFriendRequest, useFriendDiscovery, useFriends, useRemoveFriend, useRemoveFriendRequest, useSearchFriend, useSendFriendRequest, useSetFriendDiscovery } from '../friends.hooks';
 import { UserProfileDialog } from './UserProfileDialog';
 
 const tabs = ['friends', 'find', 'incoming', 'outgoing'] as const;
@@ -26,15 +28,20 @@ export function FriendsPage() {
   const accept = useAcceptFriendRequest();
   const removeRequest = useRemoveFriendRequest();
   const removeFriend = useRemoveFriend();
+  // Chỉ tải khi đang ở tab Tìm bạn — ba tab kia không dùng tới.
+  const discovery = useFriendDiscovery(current === 'find');
   const tabLabel: Record<typeof tabs[number], string> = { friends: 'Bạn hệ thống', find: 'Tìm bạn', incoming: 'Yêu cầu kết bạn', outgoing: 'Đã gửi' };
 
   return <div>
     <PageHeader title={t('Bạn bè')} description={t('Kết nối và theo dõi việc học cùng bạn bè')} />
-    <div className="mb-4 flex flex-wrap gap-1 rounded-lg bg-sunken p-1" role="tablist">
-      {tabs.map((tab) => <button key={tab} role="tab" aria-selected={current === tab} onClick={() => setParams({ tab })} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${current === tab ? 'bg-surface font-medium text-content shadow-sm' : 'text-content-soft'}`}>
-        <span>{t(tabLabel[tab])}</span>
-        {tab === 'incoming' && data.data && data.data.incoming.length > 0 && <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs font-semibold text-on-brand" aria-label={t('{n} lời mời đang chờ', { n: data.data.incoming.length })}>{data.data.incoming.length}</span>}
-      </button>)}
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap gap-1 rounded-lg bg-sunken p-1" role="tablist">
+        {tabs.map((tab) => <button key={tab} role="tab" aria-selected={current === tab} onClick={() => setParams({ tab })} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${current === tab ? 'bg-surface font-medium text-content shadow-sm' : 'text-content-soft'}`}>
+          <span>{t(tabLabel[tab])}</span>
+          {tab === 'incoming' && data.data && data.data.incoming.length > 0 && <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs font-semibold text-on-brand" aria-label={t('{n} lời mời đang chờ', { n: data.data.incoming.length })}>{data.data.incoming.length}</span>}
+        </button>)}
+      </div>
+      {current === 'find' && <DiscoveryToggle />}
     </div>
     {data.isLoading && <SkeletonList rows={4} />}
     {data.isError && <ErrorMessage>{t('Không thể tải danh sách bạn bè')}</ErrorMessage>}
@@ -43,17 +50,51 @@ export function FriendsPage() {
       <Card>{(data.data?.friends ?? []).filter((user) => user.name.toLowerCase().includes(search.toLowerCase())).map((user) => <FriendRow key={user.userId} user={user} onOpen={() => setProfileId(user.publicId)} onRemove={() => removeFriend.mutate(user.userId)} isFriend />)}
       {data.data && data.data.friends.length === 0 && <EmptyState icon={Sparkles} title={t('Chưa có bạn bè')} description={t('Mở tab Tìm bạn để gửi lời mời đầu tiên')} />}</Card>
     </>}
-    {current === 'find' && <Card>
-      <div className="flex gap-2"><Input value={publicId} onChange={(event) => setPublicId(event.target.value.toUpperCase())} placeholder={t('Nhập mã bạn bè 8 ký tự')} /><Button onClick={() => searchFriend.mutate(publicId)}><Search className="mr-2 h-4 w-4" />{t('Tìm')}</Button></div>
-      {searchFriend.data && <div className="mt-4"><FriendRow user={searchFriend.data} onOpen={() => setProfileId(searchFriend.data!.publicId)} action={<Button onClick={() => send.mutate(searchFriend.data!.publicId)}>{t('Thêm bạn bè')}</Button>} /></div>}
-      {searchFriend.isError && <p className="mt-3 text-sm text-danger">{t('Không tìm thấy người dùng với mã này')}</p>}
-    </Card>}
+    {current === 'find' && <div className="space-y-4">
+      <Card>
+        <div className="flex gap-2"><Input value={publicId} onChange={(event) => setPublicId(event.target.value.toUpperCase())} placeholder={t('Nhập mã bạn bè 8 ký tự')} /><Button onClick={() => searchFriend.mutate(publicId)}><Search className="mr-2 h-4 w-4" />{t('Tìm')}</Button></div>
+        {searchFriend.data && <div className="mt-4"><FriendRow user={searchFriend.data} onOpen={() => setProfileId(searchFriend.data!.publicId)} action={<Button onClick={() => send.mutate(searchFriend.data!.publicId)}>{t('Thêm bạn bè')}</Button>} /></div>}
+        {searchFriend.isError && <p className="mt-3 text-sm text-danger">{t('Không tìm thấy người dùng với mã này')}</p>}
+      </Card>
+      <Card>
+        <SectionTitle>{t('Gợi ý kết bạn')}</SectionTitle>
+        {discovery.isLoading && <SkeletonList rows={3} />}
+        {discovery.isError && <ErrorMessage>{t('Không tải được gợi ý kết bạn')}</ErrorMessage>}
+        {discovery.data?.suggestions.map((user) => <FriendRow key={user.userId} user={user} onOpen={() => setProfileId(user.publicId)} action={<Button onClick={() => send.mutate(user.publicId)} disabled={send.isPending && send.variables === user.publicId}>{t('Thêm bạn bè')}</Button>} />)}
+        {discovery.data && discovery.data.suggestions.length === 0 && <EmptyState icon={Sparkles} title={t('Chưa có gợi ý nào')} />}
+      </Card>
+    </div>}
     {current === 'incoming' && <Card>{data.data?.incoming.map((request) => <FriendRow key={request.id} user={request.user} onOpen={() => setProfileId(request.user.publicId)} action={<><Button variant="secondary" onClick={() => removeRequest.mutate(request.id)}>{t('Từ chối')}</Button><Button onClick={() => accept.mutate(request.id)}>{t('Chấp nhận')}</Button></>} />)}
       {data.data && data.data.incoming.length === 0 && <EmptyState icon={Sparkles} title={t('Không có lời mời')} description={t('Lời mời kết bạn mới sẽ hiện ở đây')} />}</Card>}
     {current === 'outgoing' && <Card>{data.data?.outgoing.map((request) => <FriendRow key={request.id} user={request.user} onOpen={() => setProfileId(request.user.publicId)} action={<Button variant="secondary" onClick={() => removeRequest.mutate(request.id)}>{t('Thu hồi')}</Button>} />)}
       {data.data && data.data.outgoing.length === 0 && <EmptyState icon={Sparkles} title={t('Chưa gửi lời mời')} description={t('Tìm bạn bằng mã công khai để bắt đầu')} />}</Card>}
     {profileId && <UserProfileDialog publicId={profileId} onClose={() => setProfileId(null)} />}
   </div>;
+}
+
+/**
+ * Công tắc "Cho người khác tìm thấy tôi", nằm cùng hàng với các tab, chỉ hiện ở tab Tìm
+ * bạn. Bật thì người dùng hiện trong Gợi ý kết bạn của người học khác. Đọc cùng ô cache
+ * với danh sách gợi ý.
+ *
+ * Đứng trên nền hệ thống (ngoài thẻ) nên chữ dùng `on-page`, không dùng `content`.
+ */
+function DiscoveryToggle() {
+  const t = useT();
+  const toast = useToast();
+  const discovery = useFriendDiscovery();
+  const setDiscovery = useSetFriendDiscovery();
+  const label = t('Cho người khác tìm thấy tôi');
+
+  return <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-on-page">
+    <span>{label}</span>
+    <Switch
+      checked={discovery.data?.enabled ?? false}
+      label={label}
+      busy={discovery.isLoading || setDiscovery.isPending}
+      onChange={(value) => setDiscovery.mutate(value, { onError: (error) => toast.error(getErrorMessage(error)) })}
+    />
+  </label>;
 }
 
 function FriendRow({ user, action, onOpen, onRemove, isFriend = false }: { user: { userId: number; name: string; publicId: string; level: number; currentStreak: number; avatarDataUrl: string | null; avatarFrameUrl: string | null; lastActiveAt?: string | null }; action?: ReactNode; onOpen: () => void; onRemove?: () => void; isFriend?: boolean }) {

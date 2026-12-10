@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { UserRole, friendSearchSchema } from '@enghabit/shared';
+import { UserRole, friendDiscoverySchema, friendSearchSchema, type FriendDiscoveryInput } from '@enghabit/shared';
 import { asyncHandler } from '../../common/middlewares/async-handler.js';
 import { currentUser, requireAuth, requireRole } from '../../common/middlewares/auth-guard.js';
-import { validateQuery } from '../../common/middlewares/validate.js';
+import { validateBody, validateQuery } from '../../common/middlewares/validate.js';
 import { getValidatedQuery } from '../../common/middlewares/validate.js';
 import * as service from './friends.service.js';
 import { sendProfileCover } from '../auth/profile-cover.js';
@@ -16,6 +16,14 @@ friendsRoutes.get('/', asyncHandler(async (req, res) => {
 friendsRoutes.get('/search', validateQuery(friendSearchSchema), asyncHandler(async (req, res) => {
   const { publicId } = getValidatedQuery(req, friendSearchSchema);
   res.json(await service.searchPublicId(currentUser(req).id, publicId));
+}));
+// Gợi ý kết bạn ở tab Tìm bạn + công tắc "cho người khác tìm thấy tôi" của người xem.
+friendsRoutes.get('/discovery', asyncHandler(async (req, res) => {
+  res.json(await service.getDiscovery(currentUser(req).id));
+}));
+friendsRoutes.put('/discovery', validateBody(friendDiscoverySchema), asyncHandler(async (req, res) => {
+  await service.setDiscovery(currentUser(req).id, (req.body as FriendDiscoveryInput).enabled);
+  res.status(204).send();
 }));
 friendsRoutes.get('/users/:publicId/profile', asyncHandler(async (req, res) => {
   res.json(await service.getProfile(currentUser(req).id, req.params.publicId ?? ''));

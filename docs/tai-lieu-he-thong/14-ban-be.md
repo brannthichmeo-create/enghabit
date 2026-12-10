@@ -15,6 +15,7 @@ Kết bạn giữa người học bằng lời mời hai chiều, xem hồ sơ c
 | --- | --- |
 | Ai tham gia | Chỉ tài khoản `USER` đang `ACTIVE`. Quản trị viên và tài khoản bị khoá không có trong mạng bạn bè |
 | Tìm bạn | Bằng **mã công khai** 8 ký tự (bảng chữ không dễ nhầm `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`), sinh ngẫu nhiên bằng `crypto` ở backend, unique, không sửa được. Server tự cấp mã cho người dùng cũ còn thiếu lúc khởi động (`ensurePublicIds`) |
+| Gợi ý kết bạn | Công tắc **Cho người khác tìm thấy tôi** ở tab Tìm bạn (`users.is_discoverable`, mặc định **tắt**). Bật thì hiện trong mục Gợi ý kết bạn của người học khác, họ gửi lời mời không cần mã. Danh sách chỉ gồm tài khoản `USER` đang `ACTIVE`, đã bật, **chưa có dòng `friendships` nào** với người xem (bạn, lời mời đi/đến đều loại), xếp theo đăng nhập gần nhất, tối đa `FRIEND_SUGGESTION_LIMIT` (20). Người xem không cần tự bật mới thấy người khác |
 | Hiện mã ở đâu | Chỉ trong hồ sơ và kết quả tìm theo mã — không hiện ở danh sách chung, bài đăng, bảng xếp hạng |
 | Một cặp, một dòng | `friendships.pair_key = "<id nhỏ>:<id lớn>"` unique, bất kể chiều lời mời. Đã có lời mời chờ mà gửi ngược lại → 409 |
 | Trạng thái | `PENDING` (đang mời) hoặc `ACCEPTED`. Chỉ **người nhận** chấp nhận được |
@@ -27,6 +28,7 @@ Kết bạn giữa người học bằng lời mời hai chiều, xem hồ sơ c
 | Bảng | Tác dụng |
 | --- | --- |
 | `users.public_id` | Mã công khai, unique |
+| `users.is_discoverable` | Có hiện trong Gợi ý kết bạn không, mặc định `false` |
 | `friendships` | `requester_id`, `addressee_id`, `pair_key` (unique), `status`, `accepted_at` |
 | `user_covers`, `user_avatars`, `user_streaks` | Đọc để dựng hồ sơ |
 
@@ -36,6 +38,8 @@ Kết bạn giữa người học bằng lời mời hai chiều, xem hồ sơ c
 | --- | --- |
 | `GET /friends?search=` | Một lần trả cả ba: bạn bè (lọc theo tên), lời mời nhận, lời mời đã gửi |
 | `GET /friends/search?publicId=` | Tìm chính xác theo mã công khai |
+| `GET /friends/discovery` | Công tắc của người xem (`enabled`) + danh sách gợi ý (`suggestions`) |
+| `PUT /friends/discovery` | Bật/tắt công tắc, body `{ enabled }` (`friendDiscoverySchema`, `.strict()`) |
 | `GET /friends/users/:publicId/profile` | Hồ sơ + trạng thái quan hệ |
 | `GET /friends/users/:publicId/cover` | Ảnh bìa người đó (cần token) |
 | `POST /friends/requests/:publicId` | Gửi lời mời |
@@ -57,7 +61,7 @@ Kết bạn giữa người học bằng lời mời hai chiều, xem hồ sơ c
 
 | File | Tác dụng |
 | --- | --- |
-| `fe/src/features/friends/components/FriendsPage.tsx` | Trang Bạn bè, bốn tab trên URL: **Bạn hệ thống**, **Tìm bạn** (nhập mã), **Yêu cầu kết bạn** (có huy hiệu số lời mời), **Đã gửi** |
+| `fe/src/features/friends/components/FriendsPage.tsx` | Trang Bạn bè, bốn tab trên URL: **Bạn hệ thống**, **Tìm bạn** (công tắc Cho người khác tìm thấy tôi, nhập mã, Gợi ý kết bạn), **Yêu cầu kết bạn** (có huy hiệu số lời mời), **Đã gửi** |
 | `fe/src/features/friends/components/UserProfileDialog.tsx` | Hộp thoại hồ sơ: ảnh bìa, avatar, cấp độ, chuỗi ngày, số hoạt động trong tháng, ngày tham gia, lần hoạt động gần nhất; nút Thêm bạn bè / Chấp nhận / Từ chối / Thu hồi lời mời / Huỷ kết bạn / Nhắn tin. Dùng lại ở nhóm lớp khi bấm vào thành viên hoặc tác giả bài |
 | `fe/src/features/friends/friends.api.ts` | Hàm gọi `/friends/*` |
 | `fe/src/features/friends/friends.hooks.ts` | `friendKeys`; `useFriends`, `useFriendProfile`, `useSearchFriend`, `useSendFriendRequest`, `useAcceptFriendRequest`, `useRemoveFriendRequest`, `useRemoveFriend` |
@@ -66,7 +70,7 @@ Kết bạn giữa người học bằng lời mời hai chiều, xem hồ sơ c
 
 | File | Tác dụng |
 | --- | --- |
-| `shared/src/schemas/friends.schema.ts` | `FRIENDSHIP_PUBLIC_ID_LENGTH`, `publicIdSchema`, `friendSearchSchema`; kiểu `FriendUser`, `FriendRequest`, `FriendProfile`, `FriendsPageData`, `FriendshipRelation` |
+| `shared/src/schemas/friends.schema.ts` | `FRIENDSHIP_PUBLIC_ID_LENGTH`, `publicIdSchema`, `friendSearchSchema`, `friendDiscoverySchema`, `FRIEND_SUGGESTION_LIMIT`; kiểu `FriendDiscoveryData`, `FriendUser`, `FriendRequest`, `FriendProfile`, `FriendsPageData`, `FriendshipRelation` |
 
 ## 8. Luồng lấy dữ liệu — gửi và nhận lời mời
 
