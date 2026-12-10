@@ -66,6 +66,60 @@ function mtime(path) {
   return existsSync(path) ? statSync(path).mtimeMs : 0;
 }
 
+/**
+ * PID đang LẮNG NGHE trên cổng, hoặc null. Chỉ soát trên Windows (netstat -ano) — đó là nơi
+ * hay gặp: đóng cửa sổ terminal của VS Code không phải lúc nào cũng tắt tiến trình con, và
+ * `tsx watch` mồ côi vẫn giữ cổng lẫn file engine của Prisma.
+ */
+function listeningPid(port) {
+  if (process.platform !== 'win32') return null;
+  try {
+    const output = execSync('netstat -ano -p tcp', { encoding: 'utf8' });
+    for (const line of output.split(/\r?\n/)) {
+      const cols = line.trim().split(/\s+/);
+      if (cols[3] === 'LISTENING' && cols[1]?.endsWith(`:${port}`)) return cols[4];
+    }
+    const output6 = execSync('netstat -ano -p tcpv6', { encoding: 'utf8' });
+    for (const line of output6.split(/\r?\n/)) {
+      const cols = line.trim().split(/\s+/);
+      if (cols[3] === 'LISTENING' && cols[1]?.endsWith(`:${port}`)) return cols[4];
+    }
+  } catch {
+    // Không đọc được netstat thì bỏ qua bước này, dev server tự báo nếu cổng bận.
+  }
+  return null;
+}
+
+function commandLineOf(pid) {
+  try {
+    return execSync(
+      `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine"`,
+      { encoding: 'utf8' },
+    ).trim();
+  } catch {
+    return '(không đọc được)';
+  }
+}
+
+// 0. Cổng phải trống. Cổng bận mà vẫn chạy tiếp thì `prisma generate` lỗi EPERM (backend cũ
+//    giữ file engine) rồi server sập với EADDRINUSE — hai lỗi không nói gì về nguyên nhân thật.
+// Cổng frontend đọc thẳng từ vite.config.ts để hai nơi không lệch nhau khi đổi cổng.
+const vitePort = /\bport:\s*(\d+)/.exec(readFileSync(join(ROOT, 'fe', 'vite.config.ts'), 'utf8'))?.[1];
+const port = target === 'be' ? 4000 : Number(vitePort ?? 5180);
+const busyPid = listeningPid(port);
+if (busyPid) {
+  const command = commandLineOf(busyPid);
+  log(`LỖI: cổng ${port} đang bị tiến trình PID ${busyPid} giữ:`);
+  log(`  ${command}`);
+  if (/enghabit/i.test(command)) {
+    log('Đây là bản ENG//HABIT cũ còn chạy ngầm (cửa sổ đã đóng nhưng tiến trình chưa tắt).');
+  } else {
+    log('Đây là chương trình KHÁC — tắt nó, hoặc để nó dùng cổng khác.');
+  }
+  log(`Tắt bằng: taskkill /PID ${busyPid} /T /F   rồi chạy lại lệnh này.`);
+  process.exit(1);
+}
+
 // 1. Hook đồng bộ sau `git pull` — bật cho máy clone từ trước khi `prepare` có mặt.
 try {
   const hooksPath = execSync('git config core.hooksPath', { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -110,7 +164,7 @@ if (target === 'be') {
   if (generatedSchema.replace(/\r\n/g, '\n') !== readFileSync(schemaPath, 'utf8').replace(/\r\n/g, '\n')) {
     if (!run('Schema đổi — prisma generate', 'pnpm --filter @enghabit/be db:generate')) {
       // Lỗi hay gặp nhất trên Windows: một backend khác đang chạy giữ file engine (EPERM).
-      log('Gặp EPERM thì đang có backend khác chạy (cửa sổ terminal khác?) — tắt nó rồi chạy lại.');
+      log('Gặp EPERM thì một tiến trình khác đang giữ file engine (Prisma Studio, script seed…) — tắt nó rồi chạy lại.');
     }
   }
 

@@ -4,7 +4,7 @@
       "Bash(pnpm install *)",
       "Bash(pnpm --filter @enghabit/shared test)",
       "Bash(grep -v \"^$\")",
-      "ClaudeInChromeDomain(localhost:5173)"
+      "ClaudeInChromeDomain(localhost:5180)"
     ]
   },
   "enabledPlugins": {

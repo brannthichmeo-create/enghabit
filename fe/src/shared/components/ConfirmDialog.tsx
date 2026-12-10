@@ -9,7 +9,7 @@ import { useT } from '../i18n/language';
  *
  * Vì sao không dùng `confirm()` nữa:
  * - Nó do trình duyệt vẽ nên không theo bảng màu, phông chữ hay chế độ tối của app;
- *   giữa một giao diện tiếng Việt lại hiện hộp thoại mang tên miền "localhost:5173".
+ *   giữa một giao diện tiếng Việt lại hiện hộp thoại mang tên miền "localhost:5180".
  * - Nó KHOÁ CỨNG toàn bộ tab trong lúc chờ: mọi ảnh động dừng, dữ liệu đang tải cũng
  *   treo theo, và trên vài trình duyệt di động nó bị chặn hoàn toàn — người dùng bấm
  *   nút xoá mà không có gì xảy ra.

@@ -99,7 +99,7 @@ cửa hàng (`attachment/`, `avatar/`, `shop/`); kiểu `LocalDate`.
 
 | Thành phần | Nơi chạy |
 | --- | --- |
-| Web (SPA) | Máy cá nhân — Vite dev server `localhost:5173`, proxy `/api` và `/socket.io` sang API |
+| Web (SPA) | Máy cá nhân — Vite dev server `localhost:5180`, proxy `/api` và `/socket.io` sang API |
 | API + 2 cron | Máy cá nhân — Express `localhost:4000` (`pnpm dev:be`); lúc khởi động áp migration, nạp danh mục cửa hàng và kho tri thức AI còn thiếu |
 | MySQL | Máy cá nhân — MySQL (MariaDB) của XAMPP |
 | Push notification | **OneSignal** — chỉ là kênh gửi; lịch gửi do cron của hệ thống quyết định |

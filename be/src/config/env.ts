@@ -20,7 +20,7 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().min(1, 'Thiếu DATABASE_URL — xem be/.env.example'),
 
-  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  CORS_ORIGIN: z.string().default('http://localhost:5180'),
 
   JWT_ACCESS_SECRET: z.string().min(16, 'JWT_ACCESS_SECRET phải dài ít nhất 16 ký tự'),
   JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET phải dài ít nhất 16 ký tự'),

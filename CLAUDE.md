@@ -834,7 +834,7 @@ Chạy từ thư mục gốc:
 | `pnpm install` | Cài dependencies toàn workspace |
 | `pnpm build:shared` | **Build `shared/` — bắt buộc chạy lại sau mỗi lần sửa `shared/`**, nếu không `be`/`fe` vẫn dùng bản cũ |
 | `pnpm dev:be` | Chạy API dev (tsx watch) tại `http://localhost:4000` |
-| `pnpm dev:fe` | Chạy web dev tại `http://localhost:5173` (proxy `/api` sang backend) |
+| `pnpm dev:fe` | Chạy web dev tại `http://localhost:5180` (proxy `/api` sang backend) |
 | `pnpm test` | Test toàn workspace |
 | `pnpm --filter @enghabit/shared test` | Chỉ test `shared` (streak, SM-2) |
 | `pnpm --filter @enghabit/be typecheck` | Typecheck backend |

@@ -188,7 +188,7 @@ pnpm dev:fe
 > Hai cửa sổ này **không** quay lại dấu `>` mà đứng yên. Đó là chương trình đang chạy.
 > Đóng cửa sổ là tắt chương trình.
 
-Mở trình duyệt vào `localhost:5173`.
+Mở trình duyệt vào `localhost:5180`.
 
 ---
 
@@ -214,7 +214,7 @@ Mở trình duyệt vào `localhost:5173`.
 1. Mở XAMPP → **Start** ở dòng **MySQL**
 2. Hai cửa sổ PowerShell, mỗi cửa sổ `cd $HOME\Desktop\enghabit`, rồi `pnpm dev:be` và
    `pnpm dev:fe`
-3. Trình duyệt vào `localhost:5173`
+3. Trình duyệt vào `localhost:5180`
 
 ---
 
@@ -264,11 +264,11 @@ Kéo về mà vẫn thấy giao diện cũ:
 | `Too many connections` | Đóng bớt Prisma Studio; kiểm `connection_limit=5` có trong `DATABASE_URL` |
 | `Unknown database 'enghabit'` | Làm lại mục 4.2 |
 | `Access denied for user 'root'` | Chép lại dòng `DATABASE_URL` ở Bước 5 |
-| `Port 4000 is already in use` | Đã có cửa sổ chạy `pnpm dev:be` — tìm và bấm `Ctrl` + `C` |
-| `Port 5173 is already in use` | Đã có cửa sổ chạy `pnpm dev:fe`, hoặc một chương trình khác đang dùng cổng 5173 — tắt nó đi rồi chạy lại |
+| `cổng 4000 đang bị tiến trình PID … giữ` | Bản cũ còn chạy ngầm dù cửa sổ đã đóng. Gõ đúng lệnh `taskkill /PID … /T /F` mà dòng báo lỗi in ra, rồi chạy lại |
+| `cổng 5180 đang bị tiến trình PID … giữ` | Cửa sổ `pnpm dev:fe` cũ còn chạy ngầm, hoặc một chương trình khác dùng cổng 5180 — dòng báo lỗi in tên chương trình và lệnh tắt |
 | Trình duyệt báo *không thể truy cập trang* | Chạy lại `pnpm dev:fe` |
 | Trang trắng, hoặc lỗi `does not provide an export named` | `Ctrl` + `C` cả hai cửa sổ, chạy `pnpm sync`, làm lại Bước 7 |
-| `EPERM: operation not permitted, rename … query_engine` | Còn một cửa sổ `pnpm dev:be` khác đang chạy — tắt hết rồi chạy lại |
+| `EPERM: operation not permitted, rename … query_engine` | Một tiến trình khác đang giữ file Prisma (Prisma Studio, backend cũ chạy ngầm) — tắt nó rồi chạy lại |
 | Tiếng Việt thành `?????` | phpMyAdmin → database `enghabit` → **Operations** → **Drop**, làm lại 4.2, rồi chạy lại `pnpm db:deploy` và `pnpm db:seed` |
 | Nút **Start** MySQL trong XAMPP bật rồi tắt ngay | Máy đã có MySQL khác chiếm cổng 3306, tắt nó đi |
 
