@@ -6,6 +6,7 @@ import {
   passwordResetRequestSchema,
   registerSchema,
   updateAvatarSchema,
+  updateProfileCoverSchema,
   updateProfileSchema,
 } from '@enghabit/shared';
 import { asyncHandler } from '../../common/middlewares/async-handler.js';
@@ -44,6 +45,11 @@ authRoutes.put(
   asyncHandler(controller.updateAvatar),
 );
 authRoutes.delete('/me/avatar', requireAuth, asyncHandler(controller.removeAvatar));
+// Ảnh bìa trang cá nhân: mọi vai trò, như ảnh đại diện. Ảnh đọc qua endpoint có token,
+// không nhúng vào `/auth/me` (xem be/src/modules/auth/profile-cover.ts).
+authRoutes.get('/me/cover', requireAuth, asyncHandler(controller.getCover));
+authRoutes.put('/me/cover', requireAuth, validateBody(updateProfileCoverSchema), asyncHandler(controller.updateCover));
+authRoutes.delete('/me/cover', requireAuth, asyncHandler(controller.removeCover));
 
 authRoutes.post(
   '/me/change-password',

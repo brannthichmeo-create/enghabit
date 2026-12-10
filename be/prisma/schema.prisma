@@ -226,6 +226,7 @@ model User {
   streak                  UserStreak?
   notificationSetting     NotificationSetting?
   avatar                  UserAvatar?
+  cover                   UserCover?
   reminders               Reminder[]
   devices                 UserDevice[]
   refreshTokens           RefreshToken[]
@@ -315,6 +316,28 @@ model UserAvatar {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_avatars")
+}
+
+/// Ảnh bìa trang cá nhân (băng ảnh ngang kiểu Zalo), lưu thẳng trong DB.
+///
+/// Bảng RIÊNG, cùng lý do với `user_avatars`. KHÁC avatar ở chỗ không nhúng vào `/auth/me`:
+/// ảnh bìa nặng gấp vài lần avatar mà chỉ hiện ở trang cá nhân, nhúng vào là mọi lần tải
+/// app đều kéo theo. Ảnh tải qua endpoint riêng có token (`/auth/me/cover`,
+/// `/friends/users/:publicId/cover`).
+model UserCover {
+  userId Int @id @map("user_id")
+
+  /// Ảnh ĐÃ CẮT ở client theo `PROFILE_COVER_ASPECT` (shared/avatar). MEDIUMBLOB đủ cho 500KB.
+  data Bytes @db.MediumBlob
+
+  /// image/jpeg | image/png | image/webp — cần để đặt Content-Type khi trả ảnh.
+  mimeType String @map("mime_type") @db.VarChar(30)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_covers")
 }
 
 /// Nhật ký đăng nhập — nguồn dữ liệu cho phần "lượt truy cập" của trang quản trị.

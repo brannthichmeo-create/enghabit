@@ -2258,4 +2258,13 @@ export const EN: Dictionary = {
   'Bạn đã thu hồi một tin nhắn': 'You unsent a message',
   '{name} đã thu hồi một tin nhắn': '{name} unsent a message',
   'Tin nhắn đã bị thu hồi': 'A message was unsent',
+  // Ảnh bìa trang cá nhân
+  'Ảnh bìa': 'Cover photo',
+  'Ảnh bìa của {name}': "{name}'s cover photo",
+  'Cắt ảnh bìa': 'Crop cover photo',
+  'Đã đổi ảnh bìa': 'Cover photo updated',
+  'Gỡ ảnh bìa?': 'Remove cover photo?',
+  'Trang cá nhân sẽ trở về dải màu mặc định.': 'Your profile will go back to the default colour band.',
+  'Đổi ảnh đại diện': 'Change profile photo',
+  'Tải ảnh đại diện lên': 'Upload profile photo',
 };

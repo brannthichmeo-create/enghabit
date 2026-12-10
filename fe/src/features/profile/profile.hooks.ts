@@ -1,7 +1,8 @@
-import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import type { ChangePasswordInput, PublicUser, UpdateProfileInput } from '@enghabit/shared';
 import * as authApi from '../auth/auth.api';
-import { useAuthStore } from '../auth/auth.store';
+import { useAuthStore, useCurrentUser } from '../auth/auth.store';
 
 /**
  * Thao tác trên tài khoản của chính mình.
@@ -59,5 +60,62 @@ export function useRemoveAvatar(): UseMutationResult<PublicUser, Error, void> {
         queryClient.invalidateQueries({ queryKey: ['groups'] }),
       ]);
     },
+  });
+}
+
+// --- Ảnh bìa trang cá nhân ---
+//
+// Ảnh bìa KHÔNG nằm trong `PublicUser` (khác avatar): nặng gấp vài lần mà chỉ hiện ở trang
+// cá nhân. Khoá cache mang id người dùng để đổi tài khoản trên cùng tab không hiện ảnh
+// của người trước.
+
+const coverKey = (userId: number | undefined) => ['profile-cover', userId] as const;
+
+export interface MyCover {
+  /** Object URL để gắn vào `<img>`, null khi chưa có ảnh hoặc đang tải. */
+  src: string | null;
+  hasCover: boolean;
+  isLoading: boolean;
+}
+
+export function useMyCover(): MyCover {
+  const user = useCurrentUser();
+  const query = useQuery({
+    queryKey: coverKey(user?.id),
+    queryFn: authApi.getMyCover,
+    enabled: Boolean(user),
+    staleTime: Infinity,
+  });
+
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!query.data) {
+      setSrc(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(query.data);
+    setSrc(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [query.data]);
+
+  return { src, hasCover: Boolean(query.data), isLoading: query.isLoading };
+}
+
+export function useUpdateCover(): UseMutationResult<void, Error, string> {
+  const user = useCurrentUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.updateMyCover,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: coverKey(user?.id) }),
+  });
+}
+
+export function useRemoveCover(): UseMutationResult<void, Error, void> {
+  const user = useCurrentUser();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.removeMyCover,
+    // Gỡ xong là biết chắc không còn ảnh — đặt thẳng null, khỏi gọi lại để nhận 404.
+    onSuccess: () => queryClient.setQueryData(coverKey(user?.id), null),
   });
 }

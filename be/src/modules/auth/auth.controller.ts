@@ -6,6 +6,7 @@ import type {
   PasswordResetRequestInput,
   RegisterInput,
   UpdateAvatarInput,
+  UpdateProfileCoverInput,
   UpdateProfileInput,
 } from '@enghabit/shared';
 import { BadRequestError } from '../../common/errors/app-error.js';
@@ -13,6 +14,7 @@ import { currentUser } from '../../common/middlewares/auth-guard.js';
 import { isProduction } from '../../config/env.js';
 import * as authService from './auth.service.js';
 import * as passwordResetService from './password-reset.service.js';
+import * as profileCover from './profile-cover.js';
 
 /**
  * Controller chỉ nhận request / trả response.
@@ -76,6 +78,22 @@ export async function updateAvatar(req: Request, res: Response): Promise<void> {
 
 export async function removeAvatar(req: Request, res: Response): Promise<void> {
   res.json(await authService.removeAvatar(currentUser(req).id));
+}
+
+// Ảnh bìa trang cá nhân: trả 204, FE tự tải lại ảnh qua GET — ảnh không nằm trong PublicUser.
+export async function getCover(req: Request, res: Response): Promise<void> {
+  profileCover.sendProfileCover(res, await profileCover.getProfileCover(currentUser(req).id), false);
+}
+
+export async function updateCover(req: Request, res: Response): Promise<void> {
+  const { dataUrl } = req.body as UpdateProfileCoverInput;
+  await profileCover.saveProfileCover(currentUser(req).id, dataUrl);
+  res.status(204).send();
+}
+
+export async function removeCover(req: Request, res: Response): Promise<void> {
+  await profileCover.removeProfileCover(currentUser(req).id);
+  res.status(204).send();
 }
 
 export async function changePassword(req: Request, res: Response): Promise<void> {

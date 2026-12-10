@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AVATAR_MAX_BYTES } from '../avatar/avatar.js';
+import { AVATAR_MAX_BYTES, PROFILE_COVER_MAX_BYTES } from '../avatar/avatar.js';
 import { UserRole, UserStatus } from '../constants/enums.js';
 
 export const passwordSchema = z
@@ -130,3 +130,15 @@ export const updateAvatarSchema = z.object({
     .max(Math.ceil((AVATAR_MAX_BYTES * 4) / 3) + 100, 'Ảnh quá lớn'),
 });
 export type UpdateAvatarInput = z.infer<typeof updateAvatarSchema>;
+
+/**
+ * Đổi ảnh bìa trang cá nhân. Ảnh gửi lên dạng data URL đã cắt theo `PROFILE_COVER_ASPECT`
+ * ở client; luật thật nằm ở `parseProfileCoverDataUrl` và được gọi lại ở service.
+ */
+export const updateProfileCoverSchema = z.object({
+  dataUrl: z
+    .string()
+    .min(1, 'Chưa chọn ảnh')
+    .max(Math.ceil((PROFILE_COVER_MAX_BYTES * 4) / 3) + 100, 'Ảnh quá lớn'),
+});
+export type UpdateProfileCoverInput = z.infer<typeof updateProfileCoverSchema>;

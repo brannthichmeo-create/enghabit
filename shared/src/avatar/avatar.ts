@@ -40,8 +40,11 @@ const DATA_URL_PATTERN = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0
  *
  * Trả về lý do bằng tiếng Việt để hiển thị thẳng cho người dùng, thay vì ném lỗi —
  * đây là dữ liệu người dùng nhập, sai là chuyện bình thường chứ không phải sự cố.
+ *
+ * `maxBytes` mặc định là ngưỡng ảnh đại diện; ảnh bìa trang cá nhân truyền ngưỡng riêng
+ * (`parseProfileCoverDataUrl`) — cùng một luật định dạng, chỉ khác dung lượng.
  */
-export function parseImageDataUrl(dataUrl: string): ParsedAvatar {
+export function parseImageDataUrl(dataUrl: string, maxBytes: number = AVATAR_MAX_BYTES): ParsedAvatar {
   const match = DATA_URL_PATTERN.exec(dataUrl.trim());
   if (!match) return { ok: false, reason: 'Ảnh không đúng định dạng' };
 
@@ -53,9 +56,29 @@ export function parseImageDataUrl(dataUrl: string): ParsedAvatar {
 
   const byteLength = base64ByteLength(base64);
   if (byteLength === 0) return { ok: false, reason: 'Ảnh rỗng' };
-  if (byteLength > AVATAR_MAX_BYTES) {
-    return { ok: false, reason: `Ảnh quá lớn (tối đa ${Math.round(AVATAR_MAX_BYTES / 1000)}KB)` };
+  if (byteLength > maxBytes) {
+    return { ok: false, reason: `Ảnh quá lớn (tối đa ${Math.round(maxBytes / 1000)}KB)` };
   }
 
   return { ok: true, mimeType: mimeType as AvatarMimeType, base64, byteLength };
+}
+
+// --- Ảnh bìa trang cá nhân ---
+//
+// Băng ảnh ngang ở đầu trang cá nhân (kiểu Zalo), avatar tròn đè lên mép dưới. Ảnh được
+// CẮT SẴN ở client theo đúng tỉ lệ khung rồi mới gửi — khác ảnh bìa bộ thẻ (lưu ảnh gốc
+// + hai vùng cắt) vì ảnh bìa hồ sơ chỉ hiện ở MỘT dạng khung, muốn chỉnh thì chọn lại ảnh.
+
+/** Tỉ lệ khung ảnh bìa (rộng / cao). FE vẽ khung và khung cắt theo đúng số này. */
+export const PROFILE_COVER_ASPECT = 3;
+
+/** Bề rộng ảnh sau khi cắt — thẻ hồ sơ rộng nhất cỡ 1100px, 1500 đủ cho màn retina vừa. */
+export const PROFILE_COVER_WIDTH = 1500;
+
+/** Ảnh bìa không nhúng vào `/auth/me` (khác avatar) nên được rộng hơn ngưỡng 200KB. */
+export const PROFILE_COVER_MAX_BYTES = 500_000;
+
+/** Kiểm tra ảnh bìa — FE gọi trước khi gửi để báo lỗi ngay, BE gọi lại vì API gọi thẳng được. */
+export function parseProfileCoverDataUrl(dataUrl: string): ParsedAvatar {
+  return parseImageDataUrl(dataUrl, PROFILE_COVER_MAX_BYTES);
 }

@@ -9,6 +9,7 @@ import type {
   RegisterInput,
   UpdateProfileInput,
 } from '@enghabit/shared';
+import { isAxiosError } from 'axios';
 import { apiClient } from '../../shared/lib/api-client';
 
 /** Tầng gọi API của feature auth. Component không gọi axios trực tiếp. */
@@ -69,4 +70,27 @@ export async function updateAvatar(dataUrl: string): Promise<PublicUser> {
 export async function removeAvatar(): Promise<PublicUser> {
   const { data } = await apiClient.delete<PublicUser>('/auth/me/avatar');
   return data;
+}
+
+/**
+ * Ảnh bìa trang cá nhân của chính mình. Endpoint cần token nên tải bằng fetch rồi tạo
+ * object URL. Chưa đặt ảnh thì server trả 404 — đó là trạng thái bình thường, trả null.
+ */
+export async function getMyCover(): Promise<Blob | null> {
+  try {
+    const { data } = await apiClient.get<Blob>('/auth/me/cover', { responseType: 'blob' });
+    return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+}
+
+/** `dataUrl` là ảnh ĐÃ cắt theo `PROFILE_COVER_ASPECT` ở client (xem shared/avatar). */
+export async function updateMyCover(dataUrl: string): Promise<void> {
+  await apiClient.put('/auth/me/cover', { dataUrl });
+}
+
+export async function removeMyCover(): Promise<void> {
+  await apiClient.delete('/auth/me/cover');
 }

@@ -5,6 +5,7 @@ import { currentUser, requireAuth, requireRole } from '../../common/middlewares/
 import { validateQuery } from '../../common/middlewares/validate.js';
 import { getValidatedQuery } from '../../common/middlewares/validate.js';
 import * as service from './friends.service.js';
+import { sendProfileCover } from '../auth/profile-cover.js';
 
 export const friendsRoutes: Router = Router();
 friendsRoutes.use(requireAuth, requireRole(UserRole.USER));
@@ -18,6 +19,9 @@ friendsRoutes.get('/search', validateQuery(friendSearchSchema), asyncHandler(asy
 }));
 friendsRoutes.get('/users/:publicId/profile', asyncHandler(async (req, res) => {
   res.json(await service.getProfile(currentUser(req).id, req.params.publicId ?? ''));
+}));
+friendsRoutes.get('/users/:publicId/cover', asyncHandler(async (req, res) => {
+  sendProfileCover(res, await service.getProfileCoverByPublicId(req.params.publicId ?? ''), true);
 }));
 friendsRoutes.post('/requests/:publicId', asyncHandler(async (req, res) => {
   res.status(201).json(await service.sendRequest(currentUser(req).id, req.params.publicId ?? ''));

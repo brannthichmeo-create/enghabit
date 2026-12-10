@@ -41,6 +41,11 @@ export interface FriendProfile extends FriendUser {
   monthlyActivities: number;
   relation: FriendshipRelation;
   friendshipId: number | null;
+  /**
+   * Ảnh bìa trang cá nhân — đường dẫn DƯỚI GỐC API, mang `?v=<updatedAt>`; null nếu chưa
+   * đặt. Endpoint cần token nên FE tải bằng `useAuthedImageSrc`, không gắn thẳng vào `<img>`.
+   */
+  coverUrl: string | null;
 }
 
 export interface FriendsPageData {

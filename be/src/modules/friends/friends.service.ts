@@ -7,6 +7,8 @@ import { getEquippedFrameUrls } from '../shop/shop.frame.js';
 import { getLevel } from '../statistics/statistics.service.js';
 import { ConflictError, NotFoundError } from '../../common/errors/app-error.js';
 import { createNotification } from '../notifications/notification.service.js';
+import { getProfileCover, profileCoverStamp } from '../auth/profile-cover.js';
+import type { UserCover } from '@prisma/client';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -33,17 +35,34 @@ export async function searchPublicId(viewerId: number, publicId: string): Promis
   return users[0];
 }
 
+/**
+ * Ai xem được hồ sơ (và ảnh bìa) theo mã công khai: tài khoản người học đang hoạt động.
+ * Hồ sơ và ảnh bìa dùng CHUNG điều kiện này — lệch nhau là ảnh bìa lộ ở chỗ hồ sơ không lộ.
+ */
+function profileWhere(publicId: string) {
+  return { publicId: publicId.toUpperCase(), role: UserRole.USER, status: UserStatus.ACTIVE };
+}
+
 export async function getProfile(viewerId: number, publicId: string): Promise<FriendProfile> {
-  const user = await prisma.user.findFirst({ where: { publicId: publicId.toUpperCase(), role: UserRole.USER, status: UserStatus.ACTIVE }, include: { avatar: true, streak: true } });
+  const user = await prisma.user.findFirst({ where: profileWhere(publicId), include: { avatar: true, streak: true } });
   if (!user) throw new NotFoundError('Không tìm thấy người dùng');
-  const [base, level, monthlyActivities, relation] = await Promise.all([
+  const [base, level, monthlyActivities, relation, coverStamp] = await Promise.all([
     buildFriendUsers([user.id]),
     getLevel(user.id),
     prisma.activityLog.count({ where: { userId: user.id, localDate: { gte: toDbDate(startOfMonth(todayLocalDate(user.timezone))) } } }),
     getRelation(viewerId, user.id),
+    profileCoverStamp(user.id),
   ]);
   if (!base[0]) throw new NotFoundError('Không tìm thấy người dùng');
-  return { ...base[0], createdAt: user.createdAt.toISOString(), longestStreak: user.streak?.longestStreak ?? 0, xp: level.xp, xpToNextLevel: level.xpToNextLevel, progressPercent: level.progressPercent, monthlyActivities, relation: relation.relation, friendshipId: relation.id };
+  const coverUrl = coverStamp ? `/friends/users/${user.publicId}/cover?v=${coverStamp.getTime()}` : null;
+  return { ...base[0], createdAt: user.createdAt.toISOString(), longestStreak: user.streak?.longestStreak ?? 0, xp: level.xp, xpToNextLevel: level.xpToNextLevel, progressPercent: level.progressPercent, monthlyActivities, relation: relation.relation, friendshipId: relation.id, coverUrl };
+}
+
+/** Ảnh bìa của người khác — cùng điều kiện xem với `getProfile`, không có thì 404. */
+export async function getProfileCoverByPublicId(publicId: string): Promise<UserCover> {
+  const user = await prisma.user.findFirst({ where: profileWhere(publicId), select: { id: true } });
+  if (!user) throw new NotFoundError('Không tìm thấy người dùng');
+  return getProfileCover(user.id);
 }
 
 export async function sendRequest(viewerId: number, publicId: string): Promise<{ id: number; relation: FriendshipRelation }> {

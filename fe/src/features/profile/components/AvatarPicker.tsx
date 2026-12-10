@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Cropper, { type Area, type Point } from 'react-easy-crop';
-import { Camera, Trash2 } from 'lucide-react';
+import { Camera, Loader2, Trash2 } from 'lucide-react';
 import {
   ALLOWED_AVATAR_MIME,
   AVATAR_DIMENSION,
@@ -30,6 +30,25 @@ export function AvatarPicker({ user }: { user: PublicUser }): JSX.Element {
   const remove = useRemoveAvatar();
   const toast = useToast();
   const myFrame = useMyFrameUrl(user.role !== UserRole.ADMIN);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Bấm ra ngoài hoặc Esc thì đóng menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (event: MouseEvent): void => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   const closeCrop = (): void => {
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
@@ -75,38 +94,69 @@ export function AvatarPicker({ user }: { user: PublicUser }): JSX.Element {
     }
   };
 
+  const removeAvatar = (): void => {
+    setMenuOpen(false);
+    remove.mutate(undefined, {
+      onSuccess: () => toast.success(t('Đã gỡ ảnh đại diện')),
+      onError: (mutationError) => toast.error(getErrorMessage(mutationError)),
+    });
+  };
+
+  const pickFile = (): void => {
+    setMenuOpen(false);
+    inputRef.current?.click();
+  };
+
   return (
-    <div className="flex flex-col items-center gap-3">
+    /*
+      Bố cục kiểu Zalo: nút máy ảnh tròn gắn ở góc dưới phải avatar thay cho hàng nút bên
+      dưới — avatar đè lên mép ảnh bìa nên bên dưới nó là tên, không còn chỗ cho nút.
+    */
+    <div ref={menuRef} className="relative inline-flex">
       <Avatar name={user.name} src={user.avatarDataUrl} frameUrl={myFrame} size="xl" />
 
-      <div className="flex flex-col items-center">
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button size="sm" icon={Camera} loading={update.isPending} onClick={() => inputRef.current?.click()}>
-            {user.avatarDataUrl ? t('Đổi ảnh') : t('Tải ảnh lên')}
-          </Button>
-
-          {user.avatarDataUrl && (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={Trash2}
-              loading={remove.isPending}
-              onClick={() =>
-                remove.mutate(undefined, {
-                  onSuccess: () => toast.success(t('Đã gỡ ảnh đại diện')),
-                  onError: (mutationError) => setError(getErrorMessage(mutationError)),
-                })
-              }
-            >
-              {t('Gỡ ảnh')}
-            </Button>
-          )}
-        </div>
-
-        {error && !cropOpen && (
-          <div className="mt-2"><ErrorMessage>{error}</ErrorMessage></div>
+      <button
+        type="button"
+        onClick={() => (user.avatarDataUrl ? setMenuOpen((open) => !open) : pickFile())}
+        disabled={update.isPending || remove.isPending}
+        className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-content-soft shadow-card hover:bg-sunken hover:text-content disabled:opacity-60"
+        aria-label={user.avatarDataUrl ? t('Đổi ảnh đại diện') : t('Tải ảnh đại diện lên')}
+        title={user.avatarDataUrl ? t('Đổi ảnh đại diện') : t('Tải ảnh đại diện lên')}
+        aria-haspopup={user.avatarDataUrl ? 'menu' : undefined}
+        aria-expanded={user.avatarDataUrl ? menuOpen : undefined}
+      >
+        {update.isPending || remove.isPending ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        ) : (
+          <Camera className="h-4 w-4" aria-hidden />
         )}
-      </div>
+      </button>
+
+      {menuOpen && (
+        <div
+          role="menu"
+          className="absolute left-1/2 top-full z-30 mt-2 min-w-44 -translate-x-1/2 rounded-lg border border-line bg-surface surface-solid p-1 shadow-lg"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={pickFile}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-content hover:bg-sunken"
+          >
+            <Camera className="h-4 w-4" aria-hidden />
+            {t('Đổi ảnh')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={removeAvatar}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-sunken"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+            {t('Gỡ ảnh')}
+          </button>
+        </div>
+      )}
 
       <input
         ref={inputRef}

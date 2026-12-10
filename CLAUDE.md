@@ -13,7 +13,7 @@ Các feature FE còn lại (habits, goals, admin) đã có sẵn API backend và
 **ENG//HABIT** (English Learning Habit Building Application) — ứng dụng hỗ trợ xây dựng và duy trì thói quen học tiếng Anh. Vấn đề cốt lõi cần giải quyết: người học thường không thiếu tài liệu mà thiếu cơ chế duy trì thói quen học đều đặn. Hệ thống kết hợp: **học tiếng Anh (từ vựng, quiz) + quản lý mục tiêu/thói quen + theo dõi tiến độ (streak, thống kê)**.
 
 ### Chức năng cho người học
-- Tạo tài khoản, quản lý thông tin cá nhân
+- Tạo tài khoản, quản lý thông tin cá nhân; trang cá nhân bố cục kiểu Zalo (ảnh bìa 3:1 + avatar đè mép dưới). Ảnh bìa ở bảng riêng `user_covers`, **không** nhúng vào `/auth/me` như avatar — tải qua endpoint có token (`/auth/me/cover`, `/friends/users/:publicId/cover` cùng điều kiện xem với hồ sơ), logic ở `auth/profile-cover.ts`
 - Thiết lập mục tiêu học (số từ, lượt ôn, phiên học theo ngày/tuần hoặc cộng dồn tới hạn kèm dự báo ngày đạt; streak N ngày), tạm dừng và kết thúc mục tiêu
 - Tạo và quản lý thói quen học tập (hằng ngày, N lần/tuần, theo thứ), có lượng mỗi lần và mức tối thiểu cho ngày bận; thói quen tự tích (việc ngoài app) hoặc tự động hoàn thành khi học trong app; gắn thói quen vào mục tiêu
 - Ghi danh sách việc cần làm trong ngày (`/todos`), đánh dấu xong ngay trên thanh trên cùng mà không rời màn hình đang mở

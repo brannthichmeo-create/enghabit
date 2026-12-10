@@ -35,13 +35,14 @@ import {
 import { Avatar } from '../../../shared/components/Sidebar';
 import { useBreadcrumbTail } from '../../../shared/components/Breadcrumb';
 import { AvatarPicker } from './AvatarPicker';
+import { ProfileCoverBanner, ProfileCoverControls } from './ProfileCover';
 import { ThemeThumbnail } from './ThemeStudioPage';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { findTheme } from '../../../shared/theme/themes';
 import { EquippedMascot } from '../../shop/components/EquippedMascot';
 import { useToast } from '../../../shared/components/Toast';
 import { useCurrentUser } from '../../auth/auth.store';
-import { useChangePassword, useUpdateProfile } from '../profile.hooks';
+import { useChangePassword, useMyCover, useUpdateProfile } from '../profile.hooks';
 import { useLevel, useStatsSummary, useStreak } from '../../statistics/statistics.hooks';
 import { ReminderSettings } from '../../notifications/components/ReminderSettings';
 import { useLocale, useT } from '../../../shared/i18n/language';
@@ -175,7 +176,11 @@ export function ProfilePage(): JSX.Element {
   );
 }
 
-/** Thẻ hồ sơ: ảnh đại diện, tên, mã người dùng, linh vật và thanh lên cấp. */
+/**
+ * Thẻ hồ sơ, bố cục kiểu Zalo: ảnh bìa trải ngang trên cùng, avatar tròn đè lên mép dưới
+ * ảnh bìa ở giữa, tên và thông tin căn giữa bên dưới; linh vật ở góc phải; thanh lên cấp
+ * ở đáy thẻ.
+ */
 function ProfileHeader({ isLearner }: { isLearner: boolean }): JSX.Element {
   const t = useT();
   const locale = useLocale();
@@ -183,20 +188,38 @@ function ProfileHeader({ isLearner }: { isLearner: boolean }): JSX.Element {
   // Không gọi API của người học khi là admin — gọi rồi bỏ đi chỉ tốn request và làm
   // log server nhiễu (cùng cách làm với Sidebar và QuickStats).
   const level = useLevel(isLearner);
+  const cover = useMyCover();
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-4">
-        {user ? <AvatarPicker user={user} /> : <Avatar name="?" size="xl" />}
+    <Card className="overflow-hidden !p-0">
+      <ProfileCoverBanner src={cover.src} alt={t('Ảnh bìa')}>
+        {user && <ProfileCoverControls hasCover={cover.hasCover} />}
+      </ProfileCoverBanner>
 
-        <div className="min-w-0 flex-1">
-          <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-content">
+      {/*
+        `flex flex-col`: margin âm của hàng avatar KHÔNG collapse ra khối cha — collapse thì
+        cả khối (và linh vật `top-3`) bị kéo lên đè ảnh bìa, che mất nút đổi ảnh bìa.
+      */}
+      <div className="relative flex flex-col px-5 pb-5">
+        {/*
+          Kéo avatar lên nửa chiều cao để đè lên mép ảnh bìa. Hàng này rộng hết thẻ nên
+          `pointer-events-none` — không thì phần trống hai bên avatar nuốt mất cú bấm vào
+          nút ảnh bìa nằm bên dưới; chỉ riêng avatar nhận bấm.
+        */}
+        <div className="pointer-events-none -mt-12 flex justify-center sm:-mt-14">
+          <div className="pointer-events-auto">
+            {user ? <AvatarPicker user={user} /> : <Avatar name="?" size="xl" />}
+          </div>
+        </div>
+
+        <div className="mt-3 text-center">
+          <h2 className="flex flex-wrap items-center justify-center gap-2 text-xl font-bold text-content">
             {user?.name}
             {!isLearner && <Badge tone="brand">{t('Quản trị viên')}</Badge>}
             {isLearner && level.data && <Badge tone="brand" icon={Sparkles}>{t('Cấp {n}', { n: level.data.level })}</Badge>}
           </h2>
           <p className="text-sm text-content-muted">{user?.email}</p>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-content-muted">
+          <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-content-muted">
             {user?.createdAt && (
               <span className="flex items-center gap-1.5">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden />
@@ -207,12 +230,17 @@ function ProfileHeader({ isLearner }: { isLearner: boolean }): JSX.Element {
           </div>
         </div>
 
-        {/* Quản trị viên không có vật phẩm nên KHÔNG gọi API của người học. */}
-        <EquippedMascot size="lg" enabled={isLearner} />
+        {/*
+          Linh vật: góc phải ngang hàng avatar trên màn rộng; màn hẹp không đủ chỗ hai bên
+          avatar nên xuống dưới, căn giữa. Quản trị viên không có vật phẩm nên KHÔNG gọi API.
+        */}
+        <div className="mt-3 flex justify-center sm:absolute sm:right-5 sm:top-3 sm:mt-0">
+          <EquippedMascot size="lg" enabled={isLearner} />
+        </div>
       </div>
 
       {isLearner && level.data && (
-        <div className="mt-5 border-t border-line pt-4">
+        <div className="border-t border-line px-5 py-4">
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
             <span className="flex items-center gap-1.5 text-content-soft">
               <Sparkles className="h-3.5 w-3.5 text-brand-strong" aria-hidden />
