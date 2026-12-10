@@ -866,6 +866,7 @@ Chạy từ thư mục gốc:
 | `pnpm db:seed` | Nạp dữ liệu mẫu (idempotent) |
 | `pnpm --filter @enghabit/be db:seed-shop` | Nạp danh mục cửa hàng vào DB đang trỏ tới. Thường KHÔNG phải chạy tay: server tự nạp phần còn thiếu mỗi lần khởi động |
 | `pnpm --filter @enghabit/be db:seed-chat` | Chỉ nạp bạn bè + cuộc trò chuyện mẫu (thêm cái còn thiếu, không đặt lại dữ liệu khác). Đăng nhập `user@enghabit.com` hoặc `mai.nguyen@enghabit.com` / A1234567 |
+| `pnpm --filter @enghabit/be db:seed-demo` | Thêm dữ liệu demo cho mọi màn: 10 người học, 5 bộ "Hệ thống" + 20 bộ người học, bài cộng đồng, nhóm lớp, rồi giả lập ~60 ngày học (SRS, ActivityLog, xu, đăng nhập) cho mọi người học trừ `newbie`. Chạy lại không nhân đôi. `db:seed` cũng gọi |
 | `pnpm db:studio` | Prisma Studio xem/sửa dữ liệu |
 | `pnpm --filter @enghabit/be db:generate` | Generate lại Prisma Client sau khi sửa schema |
 | `pnpm --filter @enghabit/be db:ai-index` | Đồng bộ kho tri thức của Trợ lý AI (`be/knowledge/`) vào bảng chỉ mục. Server cũng tự chạy lúc khởi động |

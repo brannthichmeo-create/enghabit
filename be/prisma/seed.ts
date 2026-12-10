@@ -44,6 +44,7 @@ import { FRAME_TYPE, MASCOT_TYPE } from '../src/modules/shop/shop.catalog-data.j
 import { pngChunk } from '../src/modules/shop/shop.mascot-image.js';
 import { seedShopCatalog } from '../src/modules/shop/shop.catalog.js';
 import { seedChat } from './seed-chat.js';
+import { seedDemo } from './seed-demo.js';
 
 /**
  * Seed dữ liệu mẫu — IDEMPOTENT, chạy nhiều lần không tạo bản ghi trùng.
@@ -103,6 +104,8 @@ async function main(): Promise<void> {
   await seedFrameTestData(learner.id, [...members.values()]);
   // Bạn bè và Trò chuyện — chạy riêng được bằng `db:seed-chat` (xem seed-chat.ts).
   await seedChat(prisma);
+  // Người học, bộ thẻ, bài cộng đồng và lịch sử học thêm — chạy riêng được bằng `db:seed-demo`.
+  await seedDemo(prisma);
   await seedFeatureFlags();
 
   await printSummary();

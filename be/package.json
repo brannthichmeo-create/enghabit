@@ -17,6 +17,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-shop": "tsx src/scripts/seed-shop.ts",
     "db:seed-chat": "tsx prisma/seed-chat.ts",
+    "db:seed-demo": "tsx prisma/seed-demo.ts",
     "db:recompute-streak": "tsx prisma/scripts/recompute-streak.ts",
     "db:ai-index": "tsx src/scripts/ai-index.ts"
   },
