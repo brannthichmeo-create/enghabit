@@ -5,6 +5,7 @@ import type {
   MatchDeck,
   Paginated,
   ReviewHistoryQueryInput,
+  StudyInsights,
   StudyOverview,
   StudyQuestionsInput,
   StudyQuestionsResult,
@@ -42,6 +43,12 @@ export async function getDueCount(): Promise<number> {
 
 export async function getStats(): Promise<StudyStats> {
   const { data } = await apiClient.get<StudyStats>('/study/stats');
+  return data;
+}
+
+/** Vốn từ, lịch ôn 7 ngày tới và độ chính xác — khối "Chỉ số học tập" ở trang Tổng quan. */
+export async function getInsights(): Promise<StudyInsights> {
+  const { data } = await apiClient.get<StudyInsights>('/study/insights');
   return data;
 }
 

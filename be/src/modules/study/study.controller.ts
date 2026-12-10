@@ -41,6 +41,11 @@ export async function stats(req: Request, res: Response): Promise<void> {
   res.json(await studyService.getStats(user.id, user.timezone));
 }
 
+export async function insights(req: Request, res: Response): Promise<void> {
+  const user = currentUser(req);
+  res.json(await studyService.getInsights(user.id, user.timezone));
+}
+
 export async function matchDeck(req: Request, res: Response): Promise<void> {
   const { setId } = getValidatedQuery(req, matchDeckQuerySchema);
   res.json(await studyService.getMatchDeck(currentUser(req).id, setId));

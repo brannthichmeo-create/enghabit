@@ -11,6 +11,7 @@ import type {
   FinishSessionResult,
   MatchDeck,
   Paginated,
+  StudyInsights,
   StudyOverview,
   StudyQuestionsInput,
   StudyQuestionsResult,
@@ -25,6 +26,7 @@ export const studyKeys = {
   overview: () => ['study', 'overview'] as const,
   dueCount: () => ['study', 'due-count'] as const,
   stats: () => ['study', 'stats'] as const,
+  insights: () => ['study', 'insights'] as const,
   history: (page: number) => ['study', 'history', page] as const,
 };
 
@@ -39,6 +41,10 @@ export function useDueCount(enabled = true): UseQueryResult<number> {
 
 export function useStudyStats(enabled = true): UseQueryResult<StudyStats> {
   return useQuery({ queryKey: studyKeys.stats(), queryFn: studyApi.getStats, enabled });
+}
+
+export function useStudyInsights(enabled = true): UseQueryResult<StudyInsights> {
+  return useQuery({ queryKey: studyKeys.insights(), queryFn: studyApi.getInsights, enabled });
 }
 
 export function useReviewHistory(page: number, enabled = true): UseQueryResult<Paginated<CardReviewRow>> {

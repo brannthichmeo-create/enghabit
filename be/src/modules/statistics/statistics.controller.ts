@@ -16,6 +16,11 @@ export async function report(req: Request, res: Response): Promise<void> {
   res.json(await statisticsService.getLearningReport(user.id, user.timezone, range));
 }
 
+export async function insights(req: Request, res: Response): Promise<void> {
+  const user = currentUser(req);
+  res.json(await statisticsService.getInsights(user.id, user.timezone));
+}
+
 export async function streak(req: Request, res: Response): Promise<void> {
   const user = currentUser(req);
   res.json(await statisticsService.getStreak(user.id, user.timezone));

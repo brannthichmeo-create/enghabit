@@ -35,5 +35,7 @@ statisticsRoutes.get(
   asyncHandler(controller.report),
 );
 statisticsRoutes.get('/streak', asyncHandler(controller.streak));
+// Tuần này so với tuần trước + giờ học hay nhất — khối "Chỉ số học tập" ở trang Tổng quan.
+statisticsRoutes.get('/insights', asyncHandler(controller.insights));
 statisticsRoutes.get('/level', asyncHandler(controller.level));
 statisticsRoutes.get('/calendar', validateQuery(calendarRangeSchema), asyncHandler(controller.calendar));

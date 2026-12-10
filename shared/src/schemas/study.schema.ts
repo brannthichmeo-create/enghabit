@@ -157,6 +157,40 @@ export interface StudyOverview {
   nextReviewDate: LocalDate | null;
 }
 
+/** Đếm đúng/sai trong một khoảng ngày. */
+export interface AccuracyWindow {
+  correct: number;
+  total: number;
+}
+
+/**
+ * Ba chỉ số của khối "Chỉ số học tập" ở trang Tổng quan lấy từ dữ liệu thẻ: vốn từ theo
+ * trạng thái ghi nhớ, lịch ôn 7 ngày tới, độ chính xác.
+ *
+ * Chỉ tính trên bộ người học còn ĐỌC ĐƯỢC (`readableSetWhere`) — cùng phạm vi với màn Ôn tập.
+ */
+export interface StudyInsights {
+  memory: {
+    /** Thẻ chưa học trong các bộ đã bắt đầu học (cùng định nghĩa nhóm Mới của Ôn tập). */
+    new: number;
+    learning: number;
+    mastered: number;
+    weak: number;
+  };
+  /**
+   * 7 ngày tính từ hôm nay. Ô hôm nay GỘP cả thẻ quá hạn — đó là số thẻ thật sự phải ôn
+   * hôm nay, khớp với huy hiệu "cần ôn".
+   */
+  forecast: { date: LocalDate; count: number }[];
+  accuracy: {
+    /** 7 ngày gần nhất tính cả hôm nay. */
+    last7: AccuracyWindow;
+    /** 7 ngày liền trước đó — để vẽ mũi tên tăng/giảm. */
+    previous7: AccuracyWindow;
+    last30: AccuracyWindow;
+  };
+}
+
 export interface StudyStats {
   learning: {
     sessions: number;

@@ -107,3 +107,17 @@ export interface LeaderboardResult {
   /** Tổng số người có điểm trong khoảng, để hiện "hạng X / Y". */
   totalRanked: number;
 }
+
+/**
+ * Thứ hạng TUẦN NÀY của người đang xem, cho thẻ nhỏ ở trang Tổng quan. Cùng cách xếp với
+ * bảng xếp hạng tuần (theo XP, toàn hệ thống) — không phải thang điểm thứ hai.
+ *
+ * `rank` null: tuần này chưa có hoạt động nên chưa có mặt trong bảng.
+ */
+export interface MyWeeklyStanding {
+  rank: number | null;
+  totalRanked: number;
+  xp: number;
+  /** XP cần thêm để vượt người ngay trên. `null` khi đang đứng đầu hoặc chưa có hạng. */
+  xpToNextRank: number | null;
+}

@@ -1,6 +1,7 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type {
   ActivityCalendar,
+  LearningInsights,
   LearningReport,
   LevelSummary,
   ReportRangeInput,
@@ -16,6 +17,7 @@ export const statisticsKeys = {
   summary: (range: StatsRangeInput['range']) => ['statistics', 'summary', range] as const,
   streak: () => ['statistics', 'streak'] as const,
   level: () => ['statistics', 'level'] as const,
+  insights: () => ['statistics', 'insights'] as const,
   calendar: (months: number) => ['statistics', 'calendar', months] as const,
   report: (range: ReportRangeInput) => ['statistics', 'report', range.from, range.to] as const,
 };
@@ -29,6 +31,10 @@ export function useStatsSummary(
     queryFn: () => statisticsApi.getSummary(range),
     enabled,
   });
+}
+
+export function useLearningInsights(): UseQueryResult<LearningInsights> {
+  return useQuery({ queryKey: statisticsKeys.insights(), queryFn: statisticsApi.getInsights });
 }
 
 export function useStreak(enabled = true): UseQueryResult<StreakSummary> {

@@ -26,6 +26,8 @@ studyRoutes.post('/sessions/finish', validateBody(finishSessionSchema), asyncHan
 studyRoutes.get('/overview', asyncHandler(controller.overview));
 studyRoutes.get('/due-count', asyncHandler(controller.dueCount));
 studyRoutes.get('/stats', asyncHandler(controller.stats));
+// Ba chỉ số thẻ của khối "Chỉ số học tập" ở trang Tổng quan.
+studyRoutes.get('/insights', asyncHandler(controller.insights));
 studyRoutes.get('/history', validateQuery(reviewHistoryQuerySchema), asyncHandler(controller.history));
 // Trò chơi Nối từ — chỉ đọc, không ghi SRS hay ActivityLog (xem study.service `getMatchDeck`).
 studyRoutes.get('/match', validateQuery(matchDeckQuerySchema), asyncHandler(controller.matchDeck));

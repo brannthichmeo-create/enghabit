@@ -13,6 +13,7 @@ import {
 import { ActivityChart } from '../../../shared/components/ActivityChart';
 import { HeroCard } from './HeroCard';
 import { WelcomeBanner } from './WelcomeBanner';
+import { InsightsSection } from './InsightsSection';
 import { DailyRewardRows, StreakFreezeStrip } from '../../rewards/components/DailyRewards';
 import { ActivityCalendarChart } from '../../../shared/components/ActivityCalendar';
 import { StatusRow } from '../../../shared/components/StatusRow';
@@ -157,6 +158,10 @@ export function DashboardPage(): JSX.Element {
       )}
 
       {/* Nhóm 2 — xem lại: cách nhóm trên rộng hơn hẳn khoảng cách giữa các thẻ trong nhóm */}
+      <div className="dash-insights">
+        <InsightsSection />
+      </div>
+
       <div className="dash-activity">
         <Card>
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

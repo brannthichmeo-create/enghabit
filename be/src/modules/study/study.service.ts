@@ -18,6 +18,9 @@ import {
   isMastered,
   isPassingQuality,
   isWeakCard,
+  memoryStateOf,
+  addDays,
+  startOfLocalDayUtc,
   pickDirection,
   pickMatchPairs,
   qualityForMultipleChoice,
@@ -33,6 +36,8 @@ import {
   type Paginated,
   type ReviewHistoryQueryInput,
   type ReviewQuality,
+  type AccuracyWindow,
+  type StudyInsights,
   type StudyOverview,
   type StudyQuestion,
   type StudyQuestionsInput,
@@ -604,6 +609,67 @@ export async function getStats(userId: number, timezone: string): Promise<StudyS
       nextReviewDate,
     },
   };
+}
+
+/** Số ngày của lịch ôn dự báo trên trang Tổng quan, tính cả hôm nay. */
+const FORECAST_DAYS = 7;
+
+/**
+ * Ba chỉ số thẻ cho trang Tổng quan: vốn từ theo trạng thái ghi nhớ, lịch ôn 7 ngày tới,
+ * độ chính xác 7/30 ngày.
+ *
+ * KHÔNG kiểm tra cờ Học/Ôn tập: đây là số liệu về những gì người học ĐÃ làm, giống
+ * `getStats`. Giao diện tự ẩn lịch ôn khi Ôn tập tắt. Cờ Thư viện chặn ở chỗ mount `/study`.
+ *
+ * Mọi truy vấn lọc qua `readableSetWhere` — bộ đã chuyển riêng tư hay bị chặn thì thẻ của
+ * nó rời khỏi số liệu, cùng phạm vi với màn Ôn tập.
+ */
+export async function getInsights(userId: number, timezone: string): Promise<StudyInsights> {
+  const today = todayLocalDate(timezone);
+  const topic = readableSetWhere(userId);
+  const lastForecastDay = addDays(today, FORECAST_DAYS - 1);
+
+  const accuracyWindow = async (from: LocalDate, to: LocalDate): Promise<AccuracyWindow> => {
+    const rows = await prisma.cardReview.groupBy({
+      by: ['isCorrect'],
+      where: {
+        userId,
+        vocabulary: { topic },
+        reviewedAt: { gte: startOfLocalDayUtc(from, timezone), lt: startOfLocalDayUtc(addDays(to, 1), timezone) },
+      },
+      _count: { _all: true },
+    });
+    const correct = rows.find((row) => row.isCorrect)?._count._all ?? 0;
+    const total = rows.reduce((sum, row) => sum + row._count._all, 0);
+    return { correct, total };
+  };
+
+  // Một lần đọc tiến độ cho cả vốn từ lẫn lịch ôn — cùng tập dòng, khỏi truy vấn hai lần.
+  const [progressRows, fresh, last7, previous7, last30] = await Promise.all([
+    prisma.userVocabProgress.findMany({ where: { userId, vocabulary: { topic } }, select: COUNTER_SELECT }),
+    prisma.vocabulary.count({ where: { topic: startedSetWhere(userId), progress: { none: { userId } } } }),
+    accuracyWindow(addDays(today, -6), today),
+    accuracyWindow(addDays(today, -13), addDays(today, -7)),
+    accuracyWindow(addDays(today, -29), today),
+  ]);
+
+  const memory = { new: fresh, learning: 0, mastered: 0, weak: 0 };
+  const forecastByDate = new Map<LocalDate, number>();
+  for (const row of progressRows) {
+    memory[memoryStateOf(row)] += 1;
+    const reviewDate = fromDbDate(row.nextReviewDate);
+    if (reviewDate > lastForecastDay) continue;
+    // Quá hạn dồn vào hôm nay: đó là việc phải làm hôm nay, không phải việc của quá khứ.
+    const bucket = reviewDate < today ? today : reviewDate;
+    forecastByDate.set(bucket, (forecastByDate.get(bucket) ?? 0) + 1);
+  }
+
+  const forecast = Array.from({ length: FORECAST_DAYS }, (_, index) => {
+    const date = addDays(today, index);
+    return { date, count: forecastByDate.get(date) ?? 0 };
+  });
+
+  return { memory, forecast, accuracy: { last7, previous7, last30 } };
 }
 
 export async function listHistory(userId: number, query: ReviewHistoryQueryInput): Promise<Paginated<CardReviewRow>> {

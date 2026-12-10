@@ -11,6 +11,8 @@ import {
   type LeaderboardPeriod,
   type LeaderboardQueryInput,
   type LeaderboardResult,
+  type LeaderboardMetric,
+  type MyWeeklyStanding,
 } from '@enghabit/shared';
 import { prisma } from '../../lib/prisma.js';
 import { fromDbDate, toDbDate } from '../../common/utils/db-date.js';
@@ -60,56 +62,7 @@ export async function getLeaderboard(
     scopeUserIds = [...new Set([userId, ...friendships.map((row) => row.requesterId === userId ? row.addresseeId : row.requesterId)])];
   }
 
-  const rows = await prisma.activityLog.groupBy({
-    by: ['userId', 'type'],
-    where: {
-      ...(period && { localDate: { gte: toDbDate(period.from), lte: toDbDate(period.to) } }),
-      user: { role: UserRole.USER, status: UserStatus.ACTIVE },
-      ...(scopeUserIds ? { userId: { in: scopeUserIds } } : {}),
-    },
-    _count: { _all: true },
-  });
-
-  // Gom số lượt theo từng user rồi quy ra XP.
-  const byUser = new Map<number, Partial<Record<ActivityType, number>>>();
-  for (const row of rows) {
-    const counts = byUser.get(row.userId) ?? {};
-    counts[row.type] = row._count._all;
-    byUser.set(row.userId, counts);
-  }
-
-  if (scopeUserIds) {
-    const scopedUsers = await prisma.user.findMany({
-      where: { id: { in: scopeUserIds }, role: UserRole.USER, status: UserStatus.ACTIVE },
-      select: { id: true },
-    });
-    for (const user of scopedUsers) {
-      if (!byUser.has(user.id)) byUser.set(user.id, {});
-    }
-  }
-
-  const scored = [...byUser.entries()].map(([id, counts]) => ({
-    userId: id,
-    xp: xpFromActivityCounts(counts),
-    activities: Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0),
-  }));
-
-  /*
-    Sắp xếp theo đúng tiêu chí đã chọn, tiêu chí còn lại làm chỗ chia hoà — mỗi hướng
-    hoà theo cách nói lên nỗ lực nhiều hơn:
-      - xếp theo XP: hoà thì ai ÍT hoạt động hơn đứng trên (cùng điểm mà làm ít lượt
-        hơn nghĩa là chọn việc nặng hơn).
-      - xếp theo hoạt động: hoà thì ai NHIỀU XP hơn đứng trên (cùng số lượt mà điểm
-        cao hơn nghĩa là làm nhiều việc nặng hơn trong số đó).
-    Cuối cùng luôn chốt bằng userId để thứ tự ổn định giữa các lần gọi — không có mốc
-    này, hai người hoà nhau tuyệt đối sẽ nhảy chỗ mỗi lần tải lại.
-  */
-  scored.sort((a, b) => {
-    if (query.metric === 'activities') {
-      return b.activities - a.activities || b.xp - a.xp || a.userId - b.userId;
-    }
-    return b.xp - a.xp || a.activities - b.activities || a.userId - b.userId;
-  });
+  const scored = await scoreUsers(period, query.metric, scopeUserIds);
 
   const rankedIds = scored.map((item) => item.userId);
 
@@ -184,5 +137,96 @@ async function loadPeriod(
     isCurrent,
     closesAt: startOfLocalDayUtc(addDays(to, 1), timezone).toISOString(),
     earliestDate: earliest._min.localDate ? fromDbDate(earliest._min.localDate) : null,
+  };
+}
+
+interface ScoredUser {
+  userId: number;
+  xp: number;
+  activities: number;
+}
+
+/**
+ * Điểm và thứ tự của mọi người học trong một kỳ — phần lõi của bảng xếp hạng, dùng chung
+ * cho cả bảng đầy đủ lẫn thẻ "Hạng tuần này" ở trang Tổng quan, để hai nơi không bao giờ
+ * xếp một người ở hai hạng khác nhau.
+ */
+async function scoreUsers(
+  period: Pick<LeaderboardPeriod, 'from' | 'to'> | null,
+  metric: LeaderboardMetric,
+  scopeUserIds?: number[],
+): Promise<ScoredUser[]> {
+  const rows = await prisma.activityLog.groupBy({
+    by: ['userId', 'type'],
+    where: {
+      ...(period && { localDate: { gte: toDbDate(period.from), lte: toDbDate(period.to) } }),
+      user: { role: UserRole.USER, status: UserStatus.ACTIVE },
+      ...(scopeUserIds ? { userId: { in: scopeUserIds } } : {}),
+    },
+    _count: { _all: true },
+  });
+
+  // Gom số lượt theo từng user rồi quy ra XP.
+  const byUser = new Map<number, Partial<Record<ActivityType, number>>>();
+  for (const row of rows) {
+    const counts = byUser.get(row.userId) ?? {};
+    counts[row.type] = row._count._all;
+    byUser.set(row.userId, counts);
+  }
+
+  if (scopeUserIds) {
+    const scopedUsers = await prisma.user.findMany({
+      where: { id: { in: scopeUserIds }, role: UserRole.USER, status: UserStatus.ACTIVE },
+      select: { id: true },
+    });
+    for (const user of scopedUsers) {
+      if (!byUser.has(user.id)) byUser.set(user.id, {});
+    }
+  }
+
+  const scored = [...byUser.entries()].map(([id, counts]) => ({
+    userId: id,
+    xp: xpFromActivityCounts(counts),
+    activities: Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0),
+  }));
+
+  /*
+    Sắp xếp theo đúng tiêu chí đã chọn, tiêu chí còn lại làm chỗ chia hoà — mỗi hướng
+    hoà theo cách nói lên nỗ lực nhiều hơn:
+      - xếp theo XP: hoà thì ai ÍT hoạt động hơn đứng trên (cùng điểm mà làm ít lượt
+        hơn nghĩa là chọn việc nặng hơn).
+      - xếp theo hoạt động: hoà thì ai NHIỀU XP hơn đứng trên (cùng số lượt mà điểm
+        cao hơn nghĩa là làm nhiều việc nặng hơn trong số đó).
+    Cuối cùng luôn chốt bằng userId để thứ tự ổn định giữa các lần gọi — không có mốc
+    này, hai người hoà nhau tuyệt đối sẽ nhảy chỗ mỗi lần tải lại.
+  */
+  scored.sort((a, b) => {
+    if (metric === 'activities') {
+      return b.activities - a.activities || b.xp - a.xp || a.userId - b.userId;
+    }
+    return b.xp - a.xp || a.activities - b.activities || a.userId - b.userId;
+  });
+
+  return scored;
+}
+
+/**
+ * Hạng TUẦN NÀY của người đang xem, theo XP, toàn hệ thống — đúng bảng mặc định của màn
+ * Bảng xếp hạng. Không tải tên, ảnh, khung của ai: thẻ ở trang Tổng quan chỉ cần con số.
+ */
+export async function getMyWeeklyStanding(userId: number, timezone: string): Promise<MyWeeklyStanding> {
+  const { from, to } = resolveLeaderboardPeriod('week', undefined, todayLocalDate(timezone));
+  const scored = await scoreUsers({ from, to }, 'xp');
+  const index = scored.findIndex((item) => item.userId === userId);
+  if (index < 0) return { rank: null, totalRanked: scored.length, xp: 0, xpToNextRank: null };
+
+  const mine = scored[index]!;
+  const above = index > 0 ? scored[index - 1]! : null;
+  return {
+    rank: index + 1,
+    totalRanked: scored.length,
+    xp: mine.xp,
+    // Hoà XP thì người ít hoạt động hơn đứng trên (xem `scoreUsers`), nên phải hơn hẳn 1 XP.
+    xpToNextRank: above ? above.xp - mine.xp + 1 : null,
   };
 }

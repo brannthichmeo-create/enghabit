@@ -135,6 +135,22 @@ export function isMastered(state: { repetitions: number; intervalDays: number })
   return state.repetitions >= MASTERED_MIN_REPETITIONS && state.intervalDays >= MASTERED_MIN_INTERVAL_DAYS;
 }
 
+/**
+ * Trạng thái ghi nhớ của MỘT thẻ đã có lịch ôn, cho biểu đồ "Vốn từ" ở trang Tổng quan.
+ * Thẻ chưa học (chưa có dòng `user_vocab_progress`) là "Mới" và không đi qua hàm này.
+ *
+ * Mỗi thẻ đúng một trạng thái, nên phải có thứ tự ưu tiên: Yếu trước Đã thuộc. Một thẻ
+ * khoảng ôn đã dài nhưng quên nhiều lần thì người học vẫn cần thấy nó là chỗ yếu — xếp
+ * vào "Đã thuộc" là che mất đúng thứ họ nên ôn.
+ */
+export type MemoryState = 'learning' | 'mastered' | 'weak';
+
+export function memoryStateOf(card: CardCounters & { repetitions: number; intervalDays: number }): MemoryState {
+  if (isWeakCard(card)) return 'weak';
+  if (isMastered(card)) return 'mastered';
+  return 'learning';
+}
+
 /** Tỷ lệ phần trăm đúng, làm tròn. Chưa làm câu nào thì 0. */
 export function accuracyPercent(correct: number, total: number): number {
   return total === 0 ? 0 : Math.round((correct / total) * 100);

@@ -1,9 +1,10 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import type { LeaderboardQueryInput, LeaderboardResult, LocalDate } from '@enghabit/shared';
+import type { LeaderboardQueryInput, LeaderboardResult, LocalDate, MyWeeklyStanding } from '@enghabit/shared';
 import * as leaderboardApi from './leaderboard.api';
 
 export const leaderboardKeys = {
   all: ['leaderboard'] as const,
+  me: () => ['leaderboard', 'me'] as const,
   filter: (
     range: LeaderboardQueryInput['range'],
     metric: LeaderboardQueryInput['metric'],
@@ -31,4 +32,8 @@ export function useLeaderboard(
     // Kỳ đã chốt số thì không còn gì thay đổi để tải lại.
     refetchInterval: (query) => (query.state.data?.period?.isCurrent === false ? false : 30_000),
   });
+}
+
+export function useMyStanding(enabled = true): UseQueryResult<MyWeeklyStanding> {
+  return useQuery({ queryKey: leaderboardKeys.me(), queryFn: leaderboardApi.getMyStanding, enabled });
 }

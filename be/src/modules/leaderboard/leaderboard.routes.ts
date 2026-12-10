@@ -33,3 +33,12 @@ leaderboardRoutes.get(
     );
   }),
 );
+
+// Hạng tuần này của chính người xem — thẻ nhỏ ở trang Tổng quan.
+leaderboardRoutes.get(
+  '/me',
+  asyncHandler(async (req, res) => {
+    const user = currentUser(req);
+    res.json(await leaderboardService.getMyWeeklyStanding(user.id, user.timezone));
+  }),
+);

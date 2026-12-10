@@ -58,6 +58,36 @@ export interface StreakSummary {
 }
 
 /** XP và cấp độ, suy ra từ toàn bộ ActivityLog của user. */
+/** Số liệu học của một đoạn ngày. */
+export interface ActivitySpan {
+  /** Số ngày có ít nhất một hoạt động. */
+  studyDays: number;
+  activities: number;
+}
+
+/**
+ * Hai chỉ số của khối "Chỉ số học tập" lấy từ `ActivityLog`.
+ */
+export interface LearningInsights {
+  week: {
+    /** Từ thứ Hai tới hôm nay. */
+    current: ActivitySpan;
+    /**
+     * CÙNG SỐ NGÀY của tuần trước (thứ Hai tới cùng thứ đó), không phải cả tuần trước:
+     * thứ Ba mà so 2 ngày với 7 ngày thì tuần nào cũng thấy "giảm".
+     */
+    previous: ActivitySpan;
+    /** Số ngày đã qua của tuần này, tính cả hôm nay (1 = thứ Hai). */
+    daysElapsed: number;
+  };
+  hours: {
+    /** 24 ô, số hoạt động theo giờ địa phương trong `BEST_HOUR_LOOKBACK_DAYS` ngày. */
+    counts: number[];
+    /** `null` khi chưa đủ `BEST_HOUR_MIN_ACTIVITIES` hoạt động để kết luận. */
+    bestHour: number | null;
+  };
+}
+
 export interface LevelSummary {
   xp: number;
   level: number;

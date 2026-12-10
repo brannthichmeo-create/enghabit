@@ -1,6 +1,9 @@
 import {
   ActivityType,
+  BEST_HOUR_LOOKBACK_DAYS,
   GOAL_ACTIVITY_TYPE,
+  bestHourOf,
+  localHourOf,
   GoalPeriod,
   GoalStatus,
   addDays,
@@ -22,6 +25,8 @@ import {
   type ActivityCalendar,
   type CalendarDay,
   type DailyStat,
+  type ActivitySpan,
+  type LearningInsights,
   type LearningReport,
   type LevelSummary,
   type LocalDate,
@@ -181,6 +186,49 @@ export async function getDailyStats(userId: number, from: LocalDate, to: LocalDa
  * nếu user không học hôm nay lẫn hôm qua thì chuỗi đã đứt và phải hiện 0,
  * dù giá trị trong DB vẫn là số cũ.
  */
+/**
+ * Hai chỉ số `ActivityLog` của khối "Chỉ số học tập" ở trang Tổng quan:
+ *  - tuần này so với CÙNG SỐ NGÀY của tuần trước (số ngày học, số hoạt động);
+ *  - số hoạt động theo giờ địa phương trong 30 ngày, để chỉ ra giờ học hay nhất.
+ *
+ * Ngày lọc theo `local_date` như mọi thống kê. Riêng GIỜ thì `local_date` không có, nên
+ * đổi `occurred_at` (UTC) sang múi giờ HIỆN TẠI của người dùng trong code, không trong SQL.
+ * Người vừa đổi múi giờ sẽ thấy giờ cũ quy đổi theo múi mới — chấp nhận được cho một gợi ý.
+ */
+export async function getInsights(userId: number, timezone: string): Promise<LearningInsights> {
+  const today = todayLocalDate(timezone);
+  const weekStart = startOfWeek(today);
+  const daysElapsed = diffInDays(weekStart, today) + 1;
+  const previousStart = addDays(weekStart, -7);
+  const previousEnd = addDays(previousStart, daysElapsed - 1);
+
+  const span = async (from: LocalDate, to: LocalDate): Promise<ActivitySpan> => {
+    const rows = await prisma.activityLog.groupBy({
+      by: ['localDate'],
+      where: { userId, localDate: { gte: toDbDate(from), lte: toDbDate(to) } },
+      _count: { _all: true },
+    });
+    return { studyDays: rows.length, activities: rows.reduce((sum, row) => sum + row._count._all, 0) };
+  };
+
+  const [current, previous, recent] = await Promise.all([
+    span(weekStart, today),
+    span(previousStart, previousEnd),
+    prisma.activityLog.findMany({
+      where: { userId, localDate: { gte: toDbDate(addDays(today, -(BEST_HOUR_LOOKBACK_DAYS - 1))) } },
+      select: { occurredAt: true },
+    }),
+  ]);
+
+  const counts = Array.from({ length: 24 }, () => 0);
+  for (const row of recent) counts[localHourOf(row.occurredAt, timezone)]! += 1;
+
+  return {
+    week: { current, previous, daysElapsed },
+    hours: { counts, bestHour: bestHourOf(counts) },
+  };
+}
+
 export async function getStreak(userId: number, timezone: string): Promise<StreakSummary> {
   const record = await prisma.userStreak.findUnique({ where: { userId } });
   const today = todayLocalDate(timezone);

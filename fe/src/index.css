@@ -1723,8 +1723,9 @@ body,
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Khối "xem lại" (biểu đồ, lịch) cách nhóm "hôm nay" rộng hơn hẳn khoảng giữa các thẻ */
-.dash-grid > .dash-activity {
+/* Nhóm "xem lại" (chỉ số, biểu đồ, lịch) cách nhóm "hôm nay" rộng hơn hẳn khoảng giữa
+   các thẻ. Khoảng đó đặt trên khối ĐẦU của nhóm — giờ là `.dash-insights`. */
+.dash-grid > .dash-insights {
   margin-top: 1rem;
 }
 
@@ -1744,7 +1745,7 @@ body,
   }
 }
 
-[data-skin='bento'] .dash-grid > .dash-activity {
+[data-skin='bento'] .dash-grid > .dash-insights {
   margin-top: 0;
 }
 
@@ -1788,6 +1789,9 @@ body,
   [data-skin='bento'] .dash-grid > .dash-activity {
     grid-column: span 7;
   }
+  /* Khối chỉ số đứng SAU "Việc hôm nay" trong DOM nhưng chiếm trọn hàng; nhờ
+     `row dense`, biểu đồ (span 7) vẫn lùi lên lấp chỗ trống cạnh "Việc hôm nay". */
+  [data-skin='bento'] .dash-grid > .dash-insights,
   [data-skin='bento'] .dash-grid > .dash-calendar,
   [data-skin='bento'] .dash-grid > .dash-solo {
     grid-column: span 12;

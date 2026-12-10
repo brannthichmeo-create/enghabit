@@ -1,5 +1,6 @@
 import type {
   ActivityCalendar,
+  LearningInsights,
   LearningReport,
   LevelSummary,
   ReportRangeInput,
@@ -17,6 +18,12 @@ export async function getSummary(range: StatsRangeInput['range']): Promise<Stats
 /** Báo cáo học tập cho khoảng ngày người học tự chọn. */
 export async function getReport(range: ReportRangeInput): Promise<LearningReport> {
   const { data } = await apiClient.get<LearningReport>('/statistics/report', { params: range });
+  return data;
+}
+
+/** Tuần này so với tuần trước + giờ học hay nhất — khối "Chỉ số học tập" ở trang Tổng quan. */
+export async function getInsights(): Promise<LearningInsights> {
+  const { data } = await apiClient.get<LearningInsights>('/statistics/insights');
   return data;
 }
 

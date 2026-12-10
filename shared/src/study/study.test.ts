@@ -9,6 +9,7 @@ import {
   isMastered,
   isPassingQuality,
   isWeakCard,
+  memoryStateOf,
   qualityForMultipleChoice,
 } from './study.js';
 
@@ -102,5 +103,21 @@ describe('accuracyPercent', () => {
 
   it('làm tròn tới phần trăm', () => {
     expect(accuracyPercent(2, 3)).toBe(67);
+  });
+});
+
+describe('memoryStateOf', () => {
+  const base = { lapses: 0, correctCount: 0, wrongCount: 0, repetitions: 1, intervalDays: 1 };
+
+  it('thẻ mới học là Đang học', () => {
+    expect(memoryStateOf(base)).toBe('learning');
+  });
+
+  it('đủ lần nhắc và khoảng ôn dài là Đã thuộc', () => {
+    expect(memoryStateOf({ ...base, repetitions: 6, intervalDays: 30 })).toBe('mastered');
+  });
+
+  it('Yếu được ưu tiên hơn Đã thuộc', () => {
+    expect(memoryStateOf({ ...base, repetitions: 6, intervalDays: 30, lapses: 2 })).toBe('weak');
   });
 });
