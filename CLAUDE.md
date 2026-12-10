@@ -645,9 +645,10 @@ Bốn quy tắc khi làm nút hay giao diện mới:
   chế độ sáng và tối ở chế độ tối — component vẽ cả hai ảnh rồi để CSS ẩn bớt một theo đúng bộ
   selector của token. Panel đăng nhập `on="light"` vì nền ở đó luôn sáng. Tên gói npm
   `@enghabit/*` giữ nguyên, đó là định danh mã nguồn chứ không phải tên hiển thị.
-- Logo: `mark.svg` (mốc thu gọn) dùng cho favicon và nơi nhỏ dưới 40px; `logo.png` (linh vật đầy đủ)
-  dùng cho nơi lớn. Linh vật có chân tay mảnh nên ở cỡ nhỏ chỉ còn là một vệt màu.
-  Luôn dùng qua component `Logo`, không tự chèn thẻ `img`.
+- Logo: mèo xanh nền trong suốt, một ảnh duy nhất `fe/public/logo.png` cho mọi cỡ. Favicon
+  (`icon-16/32/48.png`), `icon-192/512.png` (manifest) và `apple-touch-icon.png` (đặt trên nền
+  pastel vì iOS tô đen vùng trong suốt) đều xuất từ cùng hình đó — đổi logo thì xuất lại cả
+  bộ, không sửa lẻ. Không còn `mark.svg`. Luôn dùng qua component `Logo`, không tự chèn thẻ `img`.
 
 ### Giao diện (theme) và Theme Studio
 

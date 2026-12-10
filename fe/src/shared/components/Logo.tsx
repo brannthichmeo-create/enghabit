@@ -1,7 +1,7 @@
 import { Wordmark } from './Wordmark';
 
 /**
- * Logo ENG//HABIT — linh vật cầm loa + tên hệ thống.
+ * Logo ENG//HABIT — mèo xanh + tên hệ thống.
  *
  * Định nghĩa một chỗ để mọi nơi dùng cùng một kích thước, khoảng cách và chữ,
  * tránh mỗi trang tự dựng lại rồi lệch nhau.
@@ -16,16 +16,10 @@ const MARK_SIZES: Record<LogoSize, string> = {
 };
 
 /**
- * Cỡ nhỏ dùng mốc thu gọn (mark.svg), cỡ lớn mới dùng linh vật đầy đủ.
- *
- * Linh vật có chân tay mảnh nên dưới ~40px chỉ còn là một vệt màu không đọc được.
- * Mốc thu gọn giữ lại đúng ba yếu tố nhận diện: nền xanh ngọc, loa vàng, nét navy.
+ * Mọi cỡ dùng chung một ảnh: mèo xanh nền trong suốt (`logo.png`). Hình khối đặc nên đọc
+ * được ở 32px; favicon (`icon-*.png`) xuất từ cùng hình đó.
  */
-const MARK_SRC: Record<LogoSize, string> = {
-  sm: '/mark.svg',
-  md: '/logo.png',
-  lg: '/logo.png',
-};
+const MARK_SRC = '/logo.png';
 
 export function Logo({
   size = 'md',
@@ -45,7 +39,7 @@ export function Logo({
   return (
     <span className="inline-flex items-center gap-2">
       <img
-        src={MARK_SRC[size]}
+        src={MARK_SRC}
         alt=""
         aria-hidden
         className={`${MARK_SIZES[size]} shrink-0 object-contain`}
