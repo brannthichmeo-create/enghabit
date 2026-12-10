@@ -11,7 +11,7 @@ route: /report
 - [Báo cáo](/report): chọn khoảng ngày bất kỳ để xem tổng hoạt động, tỷ lệ ngày có học, ngày học
   nhiều nhất, chuỗi dài nhất trong khoảng, so sánh với kỳ liền trước, mức đạt mục tiêu và điểm
   hiệu quả học tập.
-- [Ôn tập](/review): thống kê ghi nhớ thẻ (đã thuộc, đang học, thẻ yếu, độ chính xác) và lịch
+- [Ôn tập](/review): thống kê ghi nhớ thẻ (đã thuộc, đang học, thẻ yếu, độ chính xác của câu trắc nghiệm) và lịch
   sử các lượt ôn.
 
 ## Bảng xếp hạng

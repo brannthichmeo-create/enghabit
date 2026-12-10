@@ -47,7 +47,11 @@ const RATINGS: { rating: ReviewRating; label: string; hint: string; className: s
 interface CardResult {
   label: string;
   correctAnswer: string;
-  /** Chế độ Flashcard: "Quên rồi" tính là sai, ba mức còn lại tính là nhớ. */
+  /**
+   * Trắc nghiệm: trả lời đúng. Flashcard: ĐÃ NHỚ ("Quên rồi" là chưa nhớ, ba mức còn lại
+   * là nhớ) — đây là người học tự báo, không phải điểm, nên màn kết quả của Flashcard
+   * không gọi nó là đúng/sai.
+   */
   isCorrect: boolean;
   responseMs: number;
 }
@@ -161,6 +165,7 @@ export function StudySession({
       <SessionResult
         results={results}
         source={source}
+        mode={mode}
         onMore={() => setBatch((b) => b + 1)}
         onExit={onExit}
       />
@@ -201,7 +206,10 @@ export function StudySession({
         <span className="shrink-0 text-sm tabular-nums text-on-page-muted">
           {index + 1}/{questions.length}
         </span>
-        <span className="shrink-0 text-sm tabular-nums text-on-page-muted" aria-label={t('Số câu đúng')}>
+        <span
+          className="shrink-0 text-sm tabular-nums text-on-page-muted"
+          aria-label={mode === StudyMode.FLASHCARD ? t('Số từ đã nhớ') : t('Số câu đúng')}
+        >
           <Check className="mr-0.5 inline h-3.5 w-3.5 text-success" aria-hidden />
           {correctSoFar}
         </span>
@@ -427,28 +435,40 @@ export function formatDuration(ms: number, t: TranslateFn): string {
   return minutes > 0 ? t('{m} phút {s} giây', { m: minutes, s: seconds }) : t('{s} giây', { s: seconds });
 }
 
+/**
+ * Màn kết quả cuối lượt.
+ *
+ * Chỉ TRẮC NGHIỆM được chấm điểm (đúng / sai / độ chính xác). Flashcard là người học tự
+ * báo mình nhớ hay quên, nên chỉ tổng kết số từ đã nhớ / chưa nhớ và tỉ lệ nhớ — gọi đó là
+ * "đúng/sai" là biến một lời tự đánh giá thành điểm số. Backend cũng loại Flashcard khỏi
+ * mọi số độ chính xác (`QUIZ_ONLY` trong `study.service`).
+ */
 function SessionResult({
   results,
   source,
+  mode,
   onMore,
   onExit,
 }: {
   results: CardResult[];
   source: StudySource;
+  mode: StudyMode;
   onMore: () => void;
   onExit: () => void;
 }): JSX.Element {
   const t = useT();
-  const correct = results.filter((r) => r.isCorrect).length;
-  const wrong = results.length - correct;
+  const isFlashcard = mode === StudyMode.FLASHCARD;
+  const passed = results.filter((r) => r.isCorrect).length;
+  const failed = results.length - passed;
   const timeMs = results.reduce((sum, r) => sum + r.responseMs, 0);
   const weak = results.filter((r) => !r.isCorrect);
-  const accuracy = accuracyPercent(correct, results.length);
+  const rate = accuracyPercent(passed, results.length);
   /*
-    Linh vật phản ứng theo kết quả THẬT: đúng nhiều thì ăn mừng, ít thì cổ vũ. Ăn mừng
+    Linh vật phản ứng theo kết quả THẬT: đúng/nhớ nhiều thì ăn mừng, ít thì cổ vũ. Ăn mừng
     cả khi sai gần hết là lời khen rỗng, người học nhận ra ngay và thôi tin linh vật.
   */
-  const mood: MascotMood = accuracy >= 80 ? 'celebrating' : accuracy >= 50 ? 'happy' : 'encouraging';
+  const mood: MascotMood = rate >= 80 ? 'celebrating' : rate >= 50 ? 'happy' : 'encouraging';
+  const rateLabel = isFlashcard ? t('Tỉ lệ nhớ') : t('Độ chính xác');
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -462,15 +482,23 @@ function SessionResult({
         </Celebration>
 
         <div className="mt-5 flex justify-center">
-          <ProgressRing percent={accuracy} label={t('Độ chính xác')} done={accuracy >= 80} />
+          <ProgressRing percent={rate} label={rateLabel} done={rate >= 80} />
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <ResultStat label={t('Đã làm')} value={String(results.length)} />
-          <ResultStat label={t('Đúng')} value={String(correct)} />
-          <ResultStat label={t('Sai')} value={String(wrong)} />
-          <ResultStat label={t('Độ chính xác')} value={`${accuracy}%`} />
-        </dl>
+        {isFlashcard ? (
+          <dl className="mt-5 grid grid-cols-3 gap-3">
+            <ResultStat label={t('Đã xem')} value={String(results.length)} />
+            <ResultStat label={t('Đã nhớ')} value={String(passed)} />
+            <ResultStat label={t('Chưa nhớ')} value={String(failed)} />
+          </dl>
+        ) : (
+          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <ResultStat label={t('Đã làm')} value={String(results.length)} />
+            <ResultStat label={t('Đúng')} value={String(passed)} />
+            <ResultStat label={t('Sai')} value={String(failed)} />
+            <ResultStat label={t('Độ chính xác')} value={`${rate}%`} />
+          </dl>
+        )}
         <p className="mt-3 text-xs text-content-muted">{t('Thời gian: {time}', { time: formatDuration(timeMs, t) })}</p>
 
         <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -485,7 +513,7 @@ function SessionResult({
 
       {weak.length > 0 && (
         <Card>
-          <h2 className="font-semibold text-content">{t('Thẻ cần củng cố')}</h2>
+          <h2 className="font-semibold text-content">{isFlashcard ? t('Từ chưa nhớ') : t('Thẻ cần củng cố')}</h2>
           <ul className="mt-3 divide-y divide-line">
             {weak.map((item, i) => (
               <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">

@@ -187,12 +187,19 @@ function ReviewTab({ onStart }: { onStart: (session: Omit<ActiveSession, 'key'>)
         {stats.data && (
           <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label={t('Lượt ôn')} value={String(stats.data.review.totalReviews)} />
-            <Stat label={t('Độ chính xác')} value={`${stats.data.review.accuracy}%`} />
+            {/* Chỉ câu trắc nghiệm có điểm; Flashcard là tự báo nhớ/quên nên không tính. */}
+            <Stat
+              label={t('Đúng khi trắc nghiệm')}
+              value={stats.data.review.quizAnswered > 0 ? `${stats.data.review.accuracy}%` : '—'}
+            />
             <Stat label={t('Đã thuộc')} value={String(stats.data.review.mastered)} />
             <Stat label={t('Đang học')} value={String(stats.data.review.learning)} />
             <Stat label={t('Phiên học')} value={String(stats.data.learning.sessions)} />
             <Stat label={t('Thẻ đã học')} value={String(stats.data.learning.cardsLearned)} />
-            <Stat label={t('Đúng khi học')} value={`${stats.data.learning.accuracy}%`} />
+            <Stat
+              label={t('Đúng khi học (trắc nghiệm)')}
+              value={stats.data.learning.quizAnswered > 0 ? `${stats.data.learning.accuracy}%` : '—'}
+            />
             <Stat label={t('Thời gian học')} value={formatDuration(stats.data.learning.timeMs, t)} />
           </dl>
         )}

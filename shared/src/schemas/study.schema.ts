@@ -144,6 +144,7 @@ export interface FinishSessionResult {
   /** false khi phiên không có câu nào được ghi, hoặc đã kết thúc từ trước. */
   logged: boolean;
   answered: number;
+  /** Số câu trắc nghiệm trả lời đúng. Thẻ Flashcard không có điểm nên không tính vào đây. */
   correct: number;
 }
 
@@ -157,7 +158,7 @@ export interface StudyOverview {
   nextReviewDate: LocalDate | null;
 }
 
-/** Đếm đúng/sai trong một khoảng ngày. */
+/** Đếm đúng/sai của câu trắc nghiệm trong một khoảng ngày (Flashcard không có điểm). */
 export interface AccuracyWindow {
   correct: number;
   total: number;
@@ -191,11 +192,18 @@ export interface StudyInsights {
   };
 }
 
+/**
+ * Đúng/sai/độ chính xác chỉ tính câu TRẮC NGHIỆM. Thẻ Flashcard do người học tự báo
+ * nhớ hay quên nên không có điểm — nó vẫn được đếm trong `answered`/`totalReviews`.
+ */
 export interface StudyStats {
   learning: {
     sessions: number;
     cardsLearned: number;
+    /** Mọi thẻ đã làm trong phiên Học, cả Flashcard lẫn trắc nghiệm. */
     answered: number;
+    /** Số câu trắc nghiệm trong phiên Học — mẫu số của `accuracy`. 0 thì chưa có điểm. */
+    quizAnswered: number;
     correct: number;
     wrong: number;
     accuracy: number;
@@ -203,6 +211,8 @@ export interface StudyStats {
   };
   review: {
     totalReviews: number;
+    /** Số câu trắc nghiệm trên mọi nguồn — mẫu số của `accuracy`. */
+    quizAnswered: number;
     due: number;
     overdue: number;
     weak: number;

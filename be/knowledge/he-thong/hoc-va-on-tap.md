@@ -10,14 +10,18 @@ route: /review
 2. Chọn nhóm thẻ (thẻ mới, tới hạn, quá hạn, thẻ yếu) và chế độ **Flashcard** hoặc **Trắc nghiệm**.
 3. Bấm **Bắt đầu**.
 
-Trắc nghiệm cần bộ có ít nhất 4 thẻ (mỗi câu có 4 lựa chọn). Kết thúc phiên sẽ thấy kết quả:
-số câu đúng, độ chính xác.
+Trắc nghiệm cần bộ có ít nhất 4 thẻ (mỗi câu có 4 lựa chọn). Chỉ chế độ **Trắc nghiệm** được
+chấm điểm: kết thúc phiên sẽ thấy số câu đúng, sai và độ chính xác.
 
 ## Chế độ Flashcard
 
-Xem từ, tự nhớ nghĩa, lật thẻ rồi tự chấm bằng một trong bốn nút: **Quên rồi**, **Khó nhớ**,
+Xem từ, tự nhớ nghĩa, lật thẻ rồi tự báo mức nhớ bằng một trong bốn nút: **Quên rồi**, **Khó nhớ**,
 **Nhớ được**, **Rất dễ**. Chấm "Quên rồi" thì thẻ được ôn lại sớm (ngày mai); chấm càng dễ thì
 lần ôn sau càng giãn xa.
+
+Flashcard **không chấm điểm** và không tính vào độ chính xác. Kết thúc phiên chỉ tổng kết số từ
+đã nhớ (Khó nhớ, Nhớ được, Rất dễ), số từ chưa nhớ (Quên rồi) và tỉ lệ nhớ, kèm danh sách từ
+chưa nhớ để xem lại.
 
 ## Lịch ôn lặp lại ngắt quãng (SM-2)
 

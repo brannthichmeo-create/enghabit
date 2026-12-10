@@ -205,7 +205,11 @@ export const getReviewStatusTool = defineTool({
         // Câu tính sẵn: mô hình nhỏ đọc khoá viết liền không dấu hay nhầm (vd đọc "quaHan: 18"
         // thành "không có thẻ quá hạn"). Đây là số TỪ TRƯỚC TỚI NAY, không theo tuần.
         tomTat: [
-          `Từ trước tới nay: ${learning.sessions} phiên học, đã học ${learning.cardsLearned} thẻ, trả lời ${learning.answered} câu, đúng ${learning.accuracy}%.`,
+          // Độ chính xác chỉ tính câu trắc nghiệm — Flashcard là tự báo nhớ/quên, không có điểm.
+          `Từ trước tới nay: ${learning.sessions} phiên học, đã học ${learning.cardsLearned} thẻ, làm ${learning.answered} lượt thẻ.`,
+          learning.quizAnswered > 0
+            ? `Trắc nghiệm khi học: đúng ${learning.accuracy}% trên ${learning.quizAnswered} câu.`
+            : 'Chưa làm câu trắc nghiệm nào khi học (chế độ Flashcard không chấm điểm).',
           `Lịch ôn hiện tại: ${review.due} thẻ đến hạn hôm nay, ${review.overdue} thẻ QUÁ HẠN cần ôn ngay, ${review.weak} thẻ yếu, ${review.mastered} thẻ đã thuộc, ${review.learning} thẻ đang học.`,
           review.nextReviewDate ? `Ngày ôn kế tiếp: ${review.nextReviewDate}.` : '',
         ]
@@ -214,8 +218,9 @@ export const getReviewStatusTool = defineTool({
         hoc: {
           soPhienHoc: stats.learning.sessions,
           soTheDaHoc: stats.learning.cardsLearned,
-          soCauDaTraLoi: stats.learning.answered,
-          doChinhXac: `${stats.learning.accuracy}%`,
+          soLuotTheDaLam: stats.learning.answered,
+          soCauTracNghiem: stats.learning.quizAnswered,
+          doChinhXacTracNghiem: stats.learning.quizAnswered > 0 ? `${stats.learning.accuracy}%` : null,
           thoiGianTraLoiPhut: Math.round(stats.learning.timeMs / 60_000),
         },
         onTap: {
@@ -225,7 +230,7 @@ export const getReviewStatusTool = defineTool({
           theYeu: stats.review.weak,
           daThuoc: stats.review.mastered,
           dangHoc: stats.review.learning,
-          doChinhXac: `${stats.review.accuracy}%`,
+          doChinhXacTracNghiem: stats.review.quizAnswered > 0 ? `${stats.review.accuracy}%` : null,
           ngayOnKeTiep: stats.review.nextReviewDate,
         },
       },

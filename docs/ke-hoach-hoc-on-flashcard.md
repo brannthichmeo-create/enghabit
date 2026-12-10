@@ -294,7 +294,10 @@ Prompt gốc không nhắc các điểm này; tất cả bắt buộc theo `CLAU
 
 **Thẻ xem trước tối thiểu:** tên bộ, tác giả (bắt buộc), số thẻ, mô tả nếu có.
 
-**Kết quả phiên:** tổng số thẻ, đúng, sai, độ chính xác, thời gian, danh sách thẻ cần củng cố.
+**Kết quả phiên:** chỉ **Trắc nghiệm** được chấm điểm — tổng số thẻ, đúng, sai, độ chính xác,
+thời gian, danh sách thẻ cần củng cố. **Flashcard không chấm điểm**: người học tự báo nhớ hay
+quên, nên kết quả chỉ có số thẻ đã xem, số từ đã nhớ (Khó nhớ / Nhớ được / Rất dễ), số từ chưa
+nhớ (Quên rồi), tỉ lệ nhớ và danh sách từ chưa nhớ.
 
 **Trạng thái phải có:** đang tải, trống, lỗi, không tìm thấy, bị chặn; tìm kiếm có thêm
 đang tìm và không có kết quả; chi tiết bộ thẻ phân biệt chủ / không phải chủ và PUBLIC / PRIVATE.
@@ -309,7 +312,10 @@ Prompt gốc không nhắc các điểm này; tất cả bắt buộc theo `CLAU
 | Thời gian học, số phiên | Độ chính xác, số thẻ đã thuộc / đang ôn, ngày ôn kế tiếp |
 
 - Số phiên đọc từ `ActivityLog` loại `QUIZ_COMPLETED`.
-- Độ chính xác và thời gian đọc từ `CardReview`.
+- Độ chính xác và thời gian đọc từ `CardReview`. **Đúng / sai / độ chính xác chỉ đếm dòng
+  `mode = MULTIPLE_CHOICE`** (`QUIZ_ONLY` trong `study.service`), kể cả `value` của
+  `QUIZ_COMPLETED`. Ở dòng Flashcard, `is_correct` nghĩa là "nhớ" (mọi mức trừ Quên rồi) — vẫn
+  dùng cho lịch sử (Nhớ / Quên) và thẻ yếu, nhưng không phải điểm.
 - "Đã thuộc" suy từ SM-2: `repetitions >= 5` và `intervalDays >= 21`. Không lưu cột mastery.
 - Chỉ dựng phần khớp giao diện thống kê hiện có.
 

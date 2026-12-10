@@ -458,11 +458,12 @@ export async function finishSession(userId: number, timezone: string, sessionKey
 
   const reviews = await prisma.cardReview.findMany({
     where: { userId, sessionKey },
-    select: { isCorrect: true, vocabulary: { select: { topicId: true } } },
+    select: { mode: true, isCorrect: true, vocabulary: { select: { topicId: true } } },
   });
 
   const answered = reviews.length;
-  const correct = reviews.filter((review) => review.isCorrect).length;
+  // Chỉ câu trắc nghiệm có điểm: thẻ Flashcard "nhớ được" không phải câu trả lời đúng.
+  const correct = reviews.filter((review) => review.mode === StudyMode.MULTIPLE_CHOICE && review.isCorrect).length;
   if (answered === 0) return { logged: false, answered, correct };
 
   const dedupeKey = `SESSION:${sessionKey}`;
@@ -566,46 +567,66 @@ export async function getDueCount(userId: number, timezone: string): Promise<num
   return countDueCards(userId, timezone);
 }
 
+/**
+ * Chỉ câu TRẮC NGHIỆM mới được chấm điểm. Ở chế độ Flashcard người học tự báo mình nhớ
+ * hay quên — `is_correct` của dòng đó nghĩa là "nhớ", không phải "trả lời đúng", nên
+ * không được trộn vào độ chính xác. Mọi số đúng/sai/độ chính xác đều lọc qua đây.
+ */
+const QUIZ_ONLY = { mode: StudyMode.MULTIPLE_CHOICE } satisfies Prisma.CardReviewWhereInput;
+
 export async function getStats(userId: number, timezone: string): Promise<StudyStats> {
   const today = todayLocalDate(timezone);
   const topic = readableSetWhere(userId);
   const learnWhere: Prisma.CardReviewWhereInput = { userId, sessionKey: { not: null } };
 
-  const [sessions, learnAggregate, learnCorrect, totalReviews, totalCorrect, progressRows, weak, nextReviewDate] =
-    await Promise.all([
-      prisma.activityLog.count({
-        where: { userId, type: ActivityType.QUIZ_COMPLETED, dedupeKey: { startsWith: 'SESSION:' } },
-      }),
-      prisma.cardReview.aggregate({ where: learnWhere, _count: { _all: true }, _sum: { responseMs: true } }),
-      prisma.cardReview.count({ where: { ...learnWhere, isCorrect: true } }),
-      prisma.cardReview.count({ where: { userId } }),
-      prisma.cardReview.count({ where: { userId, isCorrect: true } }),
-      prisma.userVocabProgress.findMany({ where: { userId, vocabulary: { topic } }, select: COUNTER_SELECT }),
-      findWeak(userId, topic),
-      nextUpcomingReview(userId, today),
-    ]);
+  const [
+    sessions,
+    learnAggregate,
+    learnQuiz,
+    learnCorrect,
+    totalReviews,
+    quizReviews,
+    quizCorrect,
+    progressRows,
+    weak,
+    nextReviewDate,
+  ] = await Promise.all([
+    prisma.activityLog.count({
+      where: { userId, type: ActivityType.QUIZ_COMPLETED, dedupeKey: { startsWith: 'SESSION:' } },
+    }),
+    prisma.cardReview.aggregate({ where: learnWhere, _count: { _all: true }, _sum: { responseMs: true } }),
+    prisma.cardReview.count({ where: { ...learnWhere, ...QUIZ_ONLY } }),
+    prisma.cardReview.count({ where: { ...learnWhere, ...QUIZ_ONLY, isCorrect: true } }),
+    prisma.cardReview.count({ where: { userId } }),
+    prisma.cardReview.count({ where: { userId, ...QUIZ_ONLY } }),
+    prisma.cardReview.count({ where: { userId, ...QUIZ_ONLY, isCorrect: true } }),
+    prisma.userVocabProgress.findMany({ where: { userId, vocabulary: { topic } }, select: COUNTER_SELECT }),
+    findWeak(userId, topic),
+    nextUpcomingReview(userId, today),
+  ]);
 
   const summary = summarizeProgress(progressRows.length, progressRows, today);
-  const answered = learnAggregate._count._all;
 
   return {
     learning: {
       sessions,
       cardsLearned: progressRows.length,
-      answered,
+      answered: learnAggregate._count._all,
+      quizAnswered: learnQuiz,
       correct: learnCorrect,
-      wrong: answered - learnCorrect,
-      accuracy: accuracyPercent(learnCorrect, answered),
+      wrong: learnQuiz - learnCorrect,
+      accuracy: accuracyPercent(learnCorrect, learnQuiz),
       timeMs: learnAggregate._sum.responseMs ?? 0,
     },
     review: {
       totalReviews,
+      quizAnswered: quizReviews,
       due: summary.due,
       overdue: summary.overdue,
       weak: weak.length,
       mastered: summary.mastered,
       learning: progressRows.length - summary.mastered,
-      accuracy: accuracyPercent(totalCorrect, totalReviews),
+      accuracy: accuracyPercent(quizCorrect, quizReviews),
       nextReviewDate,
     },
   };
@@ -634,6 +655,7 @@ export async function getInsights(userId: number, timezone: string): Promise<Stu
       by: ['isCorrect'],
       where: {
         userId,
+        ...QUIZ_ONLY,
         vocabulary: { topic },
         reviewedAt: { gte: startOfLocalDayUtc(from, timezone), lt: startOfLocalDayUtc(addDays(to, 1), timezone) },
       },

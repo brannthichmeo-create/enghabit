@@ -56,6 +56,10 @@ trước khi sửa. Thay cho module `lessons` (gỡ 12/09/2026) và màn `/flash
   tự chấm — không có gì để gian lận. Thêm ghi XP/SRS cho trò chơi thì phải chuyển chấm
   về server trước. Một lượt không có hai cặp trùng từ/nghĩa (`pickMatchPairs`), vì chấm
   theo id. Luật điểm ở `shared/study/match-game.ts`; đặc tả mục 4.7 của tài liệu trên.
+- **Chỉ Trắc nghiệm được chấm điểm.** Flashcard là người học tự báo nhớ/quên: `is_correct`
+  của dòng Flashcard nghĩa là "nhớ", không phải "đúng". Mọi số đúng/sai/độ chính xác lọc
+  `QUIZ_ONLY` (`mode = MULTIPLE_CHOICE`); màn kết quả phiên Flashcard chỉ hiện đã nhớ / chưa
+  nhớ / tỉ lệ nhớ.
 - **`card_reviews` chỉ phục vụ lịch sử và độ chính xác.** Streak, XP, thống kê ngày vẫn
   đọc `ActivityLog` — đếm hoạt động từ `card_reviews` là tạo nguồn số liệu thứ hai.
 - **Kiểm duyệt như nhóm lớp:** người học báo cáo bộ công khai, quản trị viên chặn (bắt buộc

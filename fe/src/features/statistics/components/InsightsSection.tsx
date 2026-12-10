@@ -272,7 +272,11 @@ function AccuracyBody({ accuracy }: { accuracy: StudyInsights['accuracy'] }): JS
   const pct = (window: AccuracyWindow): number => accuracyPercent(window.correct, window.total);
 
   if (accuracy.last30.total === 0) {
-    return <p className="text-sm text-content-muted">{t('Chưa có câu trả lời nào trong 30 ngày qua.')}</p>;
+    return (
+      <p className="text-sm text-content-muted">
+        {t('Chưa làm câu trắc nghiệm nào trong 30 ngày qua. Flashcard không chấm điểm nên không tính vào đây.')}
+      </p>
+    );
   }
 
   // So bằng ĐIỂM PHẦN TRĂM, không bằng "% thay đổi": 80% → 88% là +8 điểm, không phải +10%.
@@ -284,7 +288,7 @@ function AccuracyBody({ accuracy }: { accuracy: StudyInsights['accuracy'] }): JS
       {accuracy.last7.total > 0 ? (
         <BigNumber suffix={t('trong 7 ngày')}>{`${pct(accuracy.last7)}%`}</BigNumber>
       ) : (
-        <p className="text-sm text-content-muted">{t('Tuần này chưa trả lời câu nào.')}</p>
+        <p className="text-sm text-content-muted">{t('Tuần này chưa làm câu trắc nghiệm nào.')}</p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Trend
