@@ -42,7 +42,8 @@ const TRAILS: Record<string, Crumb[]> = {
   // TẠM ẨN: '/calendar': [{ label: 'Lịch' }],
   '/community': [{ label: 'Cộng đồng' }],
   '/groups': [{ label: 'Nhóm lớp' }],
-  '/profile': [{ label: 'Trang cá nhân' }],
+  // `to` để khi đang ở một mục con (?tab=…, gắn bằng useBreadcrumbTail) bấm được về Tổng quan.
+  '/profile': [{ label: 'Trang cá nhân', to: '/profile' }],
   '/profile/theme-studio': [{ label: 'Trang cá nhân', to: '/profile' }, { label: 'Theme Studio' }],
   '/notifications': [{ label: 'Thông báo' }],
 

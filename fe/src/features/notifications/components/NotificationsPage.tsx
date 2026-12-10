@@ -51,7 +51,7 @@ export function NotificationsPage(): JSX.Element {
         action={
           <div className="flex flex-wrap gap-2">
             {/* Lối đi tới chỗ cài đặt vừa chuyển đi — người quen tìm nó ở đây sẽ không bị lạc */}
-            <Link to="/profile#nhac-nho">
+            <Link to="/profile?tab=reminders">
               <Button variant="secondary" icon={Settings}>
                 {t('Cài đặt nhắc nhở')}
               </Button>

@@ -9,7 +9,6 @@ import {
   ErrorMessage,
   Field,
   Input,
-  SectionTitle,
   SkeletonList,
   Switch,
 } from '../../../shared/components/ui';
@@ -69,10 +68,9 @@ export function ReminderSettings(): JSX.Element {
   };
 
   return (
-    // id để trang thông báo trỏ thẳng tới đây bằng /profile#nhac-nho
-    <section id="nhac-nho" className="scroll-mt-20">
-      <SectionTitle>{t('Cài đặt nhắc nhở')}</SectionTitle>
-
+    // Tiêu đề do mục "Nhắc nhở" của trang cá nhân vẽ; trang Thông báo trỏ tới đây bằng
+    // /profile?tab=reminders.
+    <section>
       <Card>
         {update.isError && <ErrorMessage>{getErrorMessage(update.error)}</ErrorMessage>}
 
