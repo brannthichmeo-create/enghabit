@@ -1505,9 +1505,9 @@ export const EN: Dictionary = {
   'Không mở được bộ thẻ này': "Couldn't open this card set",
   'Chọn bộ khác': 'Pick another set',
   'Đổi bộ thẻ': 'Change card set',
-  '{n} thẻ · chọn nhóm và chế độ để bắt đầu': {
-    one: '{n} card · pick a group and a mode to start',
-    other: '{n} cards · pick a group and a mode to start',
+  '{n} thẻ · chọn chế độ để bắt đầu': {
+    one: '{n} card · pick a mode to start',
+    other: '{n} cards · pick a mode to start',
   },
   'Chọn nhóm thẻ': 'Pick a card group',
   'Chọn chế độ': 'Pick a mode',

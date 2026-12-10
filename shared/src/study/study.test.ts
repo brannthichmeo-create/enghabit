@@ -10,7 +10,9 @@ import {
   isPassingQuality,
   isWeakCard,
   memoryStateOf,
+  orderForLearning,
   qualityForMultipleChoice,
+  type LearnCandidate,
 } from './study.js';
 
 const EMPTY = { lapses: 0, correctCount: 0, wrongCount: 0 };
@@ -119,5 +121,40 @@ describe('memoryStateOf', () => {
 
   it('Yếu được ưu tiên hơn Đã thuộc', () => {
     expect(memoryStateOf({ ...base, repetitions: 6, intervalDays: 30, lapses: 2 })).toBe('weak');
+  });
+});
+
+describe('orderForLearning', () => {
+  const today = '2026-12-10';
+  const progress = (nextReviewDate: string, counters = EMPTY): LearnCandidate<string>['progress'] => ({
+    ...counters,
+    nextReviewDate,
+  });
+
+  it('quá hạn → tới hạn → yếu → mới → còn lại', () => {
+    const order = orderForLearning<string>(
+      [
+        { card: 'later', order: 1, progress: progress('2026-12-20') },
+        { card: 'new', order: 2, progress: null },
+        { card: 'weak', order: 3, progress: progress('2026-12-15', { lapses: 2, correctCount: 0, wrongCount: 2 }) },
+        { card: 'due', order: 4, progress: progress(today) },
+        { card: 'overdue', order: 5, progress: progress('2026-12-01') },
+      ],
+      today,
+    );
+    expect(order).toEqual(['overdue', 'due', 'weak', 'new', 'later']);
+  });
+
+  it('thẻ mới theo thứ tự trong bộ, thẻ đã học theo ngày ôn gần nhất', () => {
+    const order = orderForLearning<string>(
+      [
+        { card: 'new-b', order: 9, progress: null },
+        { card: 'later-far', order: 1, progress: progress('2027-01-30') },
+        { card: 'new-a', order: 3, progress: null },
+        { card: 'later-near', order: 2, progress: progress('2026-12-12') },
+      ],
+      today,
+    );
+    expect(order).toEqual(['new-a', 'new-b', 'later-near', 'later-far']);
   });
 });

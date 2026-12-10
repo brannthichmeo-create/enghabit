@@ -12,7 +12,9 @@ import { SessionSetup } from './SessionSetup';
 import { StudySession } from './StudySession';
 
 /**
- * Màn Học: chọn bộ thẻ → chọn nhóm → chọn chế độ → phiên → kết quả.
+ * Màn Học: chọn bộ thẻ → chọn chế độ → phiên → kết quả. Không chọn nhóm thẻ: phiên lấy
+ * cả bộ và backend xếp việc cần làm lên trước (`orderForLearning`). Chọn nhóm là việc của
+ * màn Ôn tập.
  *
  * Bộ thẻ nằm trên URL (`/learn?set=12`) để trang chi tiết bộ thẻ dẫn thẳng vào đây, và
  * tải lại trang vẫn đứng đúng bộ đang học.
@@ -114,7 +116,7 @@ function LearnSet({ setId, onChangeSet }: { setId: number; onChangeSet: () => vo
     <div>
       <PageHeader
         title={data.name}
-        description={t('{n} thẻ · chọn nhóm và chế độ để bắt đầu', { n: data.cardCount })}
+        description={t('{n} thẻ · chọn chế độ để bắt đầu', { n: data.cardCount })}
         action={
           <Button variant="secondary" icon={ArrowLeft} onClick={onChangeSet}>
             {t('Đổi bộ thẻ')}
@@ -125,13 +127,8 @@ function LearnSet({ setId, onChangeSet }: { setId: number; onChangeSet: () => vo
       {data.cardCount === 0 ? (
         <EmptyState title={t('Bộ thẻ này chưa có thẻ nào')} />
       ) : (
+        // Không chọn nhóm: phiên lấy cả bộ, thẻ quá hạn / tới hạn / yếu tự lên trước thẻ mới.
         <SessionSetup
-          counts={{
-            NEW: data.progress.new,
-            DUE: data.progress.due,
-            OVERDUE: data.progress.overdue,
-            WEAK: data.progress.weak,
-          }}
           canMultipleChoice={data.canMultipleChoice}
           onStart={(group, mode) => setSession({ group, mode, key: Date.now() })}
         />

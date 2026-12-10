@@ -32,8 +32,9 @@ export const studyQuestionsSchema = z
       ctx.addIssue({ code: 'custom', path: ['setId'], message: 'Chọn bộ thẻ để học' });
     }
     const isCram = value.source === StudySource.CRAM;
-    if (value.group === StudyGroup.ALL && !isCram) {
-      ctx.addIssue({ code: 'custom', path: ['group'], message: 'Chỉ Cram Mode được ôn toàn bộ bộ thẻ' });
+    // Học cả bộ (màn Học không chọn nhóm) hoặc Cram Mode. Ôn tập không chọn bộ nên không có "cả bộ".
+    if (value.group === StudyGroup.ALL && value.source === StudySource.REVIEW) {
+      ctx.addIssue({ code: 'custom', path: ['group'], message: 'Ôn tập không ôn toàn bộ bộ thẻ' });
     }
     if (isCram && value.group !== StudyGroup.ALL && value.group !== StudyGroup.WEAK) {
       ctx.addIssue({ code: 'custom', path: ['group'], message: 'Cram Mode chỉ ôn toàn bộ hoặc thẻ yếu' });

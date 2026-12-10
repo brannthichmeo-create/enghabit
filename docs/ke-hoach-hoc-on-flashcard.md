@@ -81,7 +81,7 @@ Nhu cầu nào trong số này xuất hiện sau thì ghi vào mục "Future Enh
 | D-08 | Trắc nghiệm hai chiều (từ → nghĩa, nghĩa → từ). Phương án nhiễu lấy từ **cùng bộ**, loại phương án trùng nội dung đáp án. Bộ dưới 4 thẻ chỉ có chế độ Flashcard | Nhiễu khác chủ đề thì đoán ra ngay. Không tạo câu 2–3 lựa chọn |
 | D-09 | Trắc nghiệm: **server chấm từng câu**, đáp án không gửi xuống client trước | Phản hồi ngay mà không lộ đáp án qua DevTools |
 | D-10 | Kết quả ở màn Học **cập nhật SRS** qua `reviewCard()` | Một thẻ một trạng thái nhớ. Hai lịch ôn riêng sẽ lệch nhau mà không ai phát hiện |
-| D-11 | Người học **tự chọn nhóm** để học: Mới / Tới hạn / Quá hạn / Yếu. Không trộn tự động | Người học chủ động quyết định mình cần gì |
+| D-11 | Ở màn **Ôn tập**, người học **tự chọn nhóm**: Mới / Tới hạn / Quá hạn / Yếu. Màn **Học** thì không chọn nhóm — học cả bộ, server xếp việc cần làm lên trước (BR-LEARN-01) | Ôn tập là chỗ chủ động chọn việc; Học thì chỉ cần mở bộ là học được, bớt một bước |
 | D-12 | Giữ **SM-2 theo ngày**, `nextReviewDate` kiểu `DATE` | Khớp quy ước `local_date`. AGAIN nghĩa là ôn lại ngày mai, không có mốc phút |
 | D-13 | Nhóm Yếu dựa trên **cột đếm mới trong `UserVocabProgress`** | Một bảng, không cần tính lại từ lịch sử mỗi lần đọc |
 | D-14 | **Không lưu phiên.** Mỗi thẻ chấm và ghi ngay; tải lại trang là phiên mới | Không mất kết quả, không cần bảng phiên, không có Pause/Resume |
@@ -166,8 +166,8 @@ Không có Guest (xem mục 2).
 
 | Mã | Quy tắc |
 |---|---|
-| BR-LEARN-01 | Người học chọn bộ thẻ, chọn nhóm (Mới / Tới hạn / Quá hạn / Yếu), chọn chế độ (Flashcard / Trắc nghiệm) |
-| BR-LEARN-02 | Nhóm rỗng thì không cho bắt đầu, hiện trạng thái trống |
+| BR-LEARN-01 | Người học chọn bộ thẻ, chọn chế độ (Flashcard / Trắc nghiệm) là học được — **màn Học không chọn nhóm** (thay D-11 cho riêng màn này). Phiên gửi `group = ALL`; server xếp thẻ bằng `orderForLearning`: quá hạn → tới hạn → yếu → mới (theo thứ tự trong bộ) → còn lại (gần ngày ôn nhất trước), lấy tối đa một lượt |
+| BR-LEARN-02 | Bộ không có thẻ nào thì không cho bắt đầu. Hết việc hôm nay vẫn học tiếp được nhóm "còn lại" — thẻ đó được ôn sớm hơn lịch, đúng như người học tự chọn học lại bộ |
 | BR-LEARN-03 | Mỗi thẻ gửi kết quả ngay khi trả lời; server chấm, cập nhật `UserVocabProgress`, ghi `CardReview` và một dòng `ActivityLog` trong **cùng transaction** |
 | BR-LEARN-04 | Đáp án trắc nghiệm chỉ trả về **sau** khi người học đã chọn |
 | BR-LEARN-05 | Gửi trùng cùng một câu (bấm hai lần, mạng chập chờn) không được tính hai lần |
@@ -288,7 +288,7 @@ Prompt gốc không nhắc các điểm này; tất cả bắt buộc theo `CLAU
 |---|---|---|
 | Thư viện | `/library` | Tab Khám phá (tìm kiếm + thẻ xem trước) và tab Của tôi (bộ tự tạo, nút tạo bộ) |
 | Chi tiết bộ thẻ | `/library/:id` | Tên, mô tả, tác giả, số thẻ, chế độ; nút Học, Ôn, Chia sẻ, Báo cáo tuỳ quyền. Người không phải chủ thấy bản chỉ đọc |
-| Học | `/learn` | Chọn bộ → nhóm → chế độ → phiên → kết quả |
+| Học | `/learn` | Chọn bộ → chế độ → phiên → kết quả (không chọn nhóm) |
 | Ôn tập | `/review` | Bốn nhóm kèm số lượng → phiên → kết quả; lối vào Cram Mode |
 | Quản trị | `/admin/...` | Hàng chờ báo cáo bộ thẻ, chặn / mở chặn |
 

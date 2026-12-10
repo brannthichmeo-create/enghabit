@@ -7,8 +7,10 @@ route: /review
 ## Học một bộ thẻ
 
 1. Mở [Học](/learn) và chọn bộ thẻ (hoặc bấm **Học** trong trang chi tiết bộ ở Thư viện).
-2. Chọn nhóm thẻ (thẻ mới, tới hạn, quá hạn, thẻ yếu) và chế độ **Flashcard** hoặc **Trắc nghiệm**.
-3. Bấm **Bắt đầu**.
+2. Chọn chế độ **Flashcard** hoặc **Trắc nghiệm**, rồi bấm **Bắt đầu**. Màn Học không cần chọn
+   nhóm thẻ: mỗi lượt lấy tối đa 20 thẻ của bộ, ưu tiên thẻ quá hạn, tới hạn hôm nay, thẻ yếu,
+   rồi đến thẻ mới. Học hết việc của hôm nay thì vẫn học tiếp được các thẻ còn lại của bộ.
+3. Muốn chọn riêng một nhóm (mới, tới hạn, quá hạn, yếu) thì dùng màn [Ôn tập](/review).
 
 Trắc nghiệm cần bộ có ít nhất 4 thẻ (mỗi câu có 4 lựa chọn). Chỉ chế độ **Trắc nghiệm** được
 chấm điểm: kết thúc phiên sẽ thấy số câu đúng, sai và độ chính xác.

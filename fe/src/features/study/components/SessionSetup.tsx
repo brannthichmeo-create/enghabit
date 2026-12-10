@@ -5,10 +5,12 @@ import { Button, Card } from '../../../shared/components/ui';
 import { useT } from '../../../shared/i18n/language';
 
 /**
- * Chọn nhóm thẻ và chế độ trước khi vào phiên. Dùng chung cho Học và Ôn tập.
+ * Chọn chế độ (và nhóm thẻ, nếu có) trước khi vào phiên. Dùng chung cho Học và Ôn tập.
  *
- * Người học TỰ CHỌN nhóm (D-11), không trộn tự động — nên mỗi nhóm hiện rõ số thẻ, và
- * nhóm không còn thẻ nào thì khoá lại thay vì cho bấm rồi nhận màn hình trống.
+ * - **Ôn tập** truyền `counts`: người học tự chọn nhóm (D-11), mỗi nhóm hiện rõ số thẻ,
+ *   nhóm không còn thẻ nào thì khoá lại thay vì cho bấm rồi nhận màn hình trống.
+ * - **Học** không truyền `counts`: chọn bộ, chọn chế độ là học được ngay. Phiên lấy cả bộ
+ *   (`StudyGroup.ALL`) và backend tự xếp việc cần làm lên trước (`orderForLearning`).
  */
 
 export type GroupCounts = Record<'NEW' | 'DUE' | 'OVERDUE' | 'WEAK', number>;
@@ -33,14 +35,15 @@ export function SessionSetup({
   multipleChoiceHint,
   onStart,
 }: {
-  counts: GroupCounts;
+  /** Không truyền = không chọn nhóm, phiên lấy cả bộ (màn Học). */
+  counts?: GroupCounts;
   canMultipleChoice: boolean;
   /** Lý do trắc nghiệm bị khoá, hiện dưới lựa chọn đó. */
   multipleChoiceHint?: string;
-  onStart: (group: SelectableGroup, mode: StudyMode) => void;
+  onStart: (group: StudyGroup, mode: StudyMode) => void;
 }): JSX.Element {
   const t = useT();
-  const firstAvailable = GROUPS.find((item) => counts[item.group] > 0)?.group ?? StudyGroup.NEW;
+  const firstAvailable = GROUPS.find((item) => (counts?.[item.group] ?? 0) > 0)?.group ?? StudyGroup.NEW;
   const [group, setGroup] = useState<SelectableGroup>(firstAvailable);
   const [mode, setMode] = useState<StudyMode>(StudyMode.FLASHCARD);
 
@@ -48,27 +51,31 @@ export function SessionSetup({
 
   return (
     <Card>
-      <h2 className="font-semibold text-content">{t('Chọn nhóm thẻ')}</h2>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('Chọn nhóm thẻ')}>
-        {GROUPS.map((item) => {
-          const count = counts[item.group];
-          const selected = group === item.group;
-          return (
-            <OptionButton
-              key={item.group}
-              selected={selected}
-              disabled={count === 0}
-              icon={item.icon}
-              label={t(item.label)}
-              hint={t(item.hint)}
-              trailing={<span className="text-lg font-semibold tabular-nums">{count}</span>}
-              onClick={() => setGroup(item.group)}
-            />
-          );
-        })}
-      </div>
+      {counts && (
+        <>
+          <h2 className="mb-3 font-semibold text-content">{t('Chọn nhóm thẻ')}</h2>
+          <div className="mb-5 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('Chọn nhóm thẻ')}>
+            {GROUPS.map((item) => {
+              const count = counts[item.group];
+              const selected = group === item.group;
+              return (
+                <OptionButton
+                  key={item.group}
+                  selected={selected}
+                  disabled={count === 0}
+                  icon={item.icon}
+                  label={t(item.label)}
+                  hint={t(item.hint)}
+                  trailing={<span className="text-lg font-semibold tabular-nums">{count}</span>}
+                  onClick={() => setGroup(item.group)}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
 
-      <h2 className="mt-5 font-semibold text-content">{t('Chọn chế độ')}</h2>
+      <h2 className="font-semibold text-content">{t('Chọn chế độ')}</h2>
       <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('Chọn chế độ')}>
         {MODES.map((item) => {
           const locked = item.mode === StudyMode.MULTIPLE_CHOICE && !canMultipleChoice;
@@ -94,8 +101,8 @@ export function SessionSetup({
       <Button
         className="mt-5 w-full sm:w-auto"
         icon={Play}
-        disabled={counts[group] === 0}
-        onClick={() => onStart(group, effectiveMode)}
+        disabled={counts !== undefined && counts[group] === 0}
+        onClick={() => onStart(counts ? group : StudyGroup.ALL, effectiveMode)}
       >
         {t('Bắt đầu')}
       </Button>

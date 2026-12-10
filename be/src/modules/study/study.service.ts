@@ -19,6 +19,7 @@ import {
   isPassingQuality,
   isWeakCard,
   memoryStateOf,
+  orderForLearning,
   addDays,
   startOfLocalDayUtc,
   pickDirection,
@@ -184,8 +185,32 @@ async function selectCards(userId: number, today: LocalDate, input: StudyQuestio
     }
 
     case StudyGroup.ALL: {
-      const rows = await prisma.vocabulary.findMany({ where: { topic }, select: CARD_SELECT });
-      return shuffle(rows).slice(0, input.limit);
+      // Cram Mode: trộn ngẫu nhiên, vì không đụng tới lịch ôn nên thứ tự không quan trọng.
+      if (input.source === StudySource.CRAM || input.setId === undefined) {
+        const rows = await prisma.vocabulary.findMany({ where: { topic }, select: CARD_SELECT });
+        return shuffle(rows).slice(0, input.limit);
+      }
+      // Màn Học: cả bộ, việc cần làm trước (quá hạn → tới hạn → yếu → mới → còn lại).
+      const [cards, progressRows] = await Promise.all([
+        prisma.vocabulary.findMany({ where: { topicId: input.setId }, select: CARD_SELECT }),
+        prisma.userVocabProgress.findMany({
+          where: { userId, vocabulary: { topicId: input.setId } },
+          select: { vocabularyId: true, ...COUNTER_SELECT },
+        }),
+      ]);
+      const progressByCard = new Map(progressRows.map((row) => [row.vocabularyId, row]));
+      const ordered = orderForLearning(
+        cards.map((card) => {
+          const row = progressByCard.get(card.id);
+          return {
+            card,
+            order: card.id,
+            progress: row ? { ...row, nextReviewDate: fromDbDate(row.nextReviewDate) } : null,
+          };
+        }),
+        today,
+      );
+      return ordered.slice(0, input.limit);
     }
   }
 }

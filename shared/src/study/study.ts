@@ -16,7 +16,10 @@ export const StudyMode = {
 } as const;
 export type StudyMode = (typeof StudyMode)[keyof typeof StudyMode];
 
-/** Nhóm thẻ người học tự chọn để học. `ALL` chỉ dùng cho Cram Mode. */
+/**
+ * Nhóm thẻ. Ôn tập cho người học tự chọn nhóm; `ALL` là cả một bộ — màn Học luôn dùng nó
+ * (xếp thứ tự bằng `orderForLearning`), Cram Mode dùng nó để ôn nhanh cả bộ.
+ */
 export const StudyGroup = {
   NEW: 'NEW',
   DUE: 'DUE',
@@ -149,6 +152,44 @@ export function memoryStateOf(card: CardCounters & { repetitions: number; interv
   if (isWeakCard(card)) return 'weak';
   if (isMastered(card)) return 'mastered';
   return 'learning';
+}
+
+/** Một thẻ của bộ đang học, kèm tiến độ nếu đã có lịch ôn (null = chưa học). */
+export interface LearnCandidate<T> {
+  card: T;
+  /** Khoá phụ cho thẻ chưa học: thứ tự trong bộ (thường là id). */
+  order: number;
+  progress: (CardCounters & { nextReviewDate: LocalDate }) | null;
+}
+
+/**
+ * Thứ tự thẻ cho một lượt Học cả bộ — màn Học không bắt người học chọn nhóm nữa.
+ *
+ * Lấy theo việc CẦN làm trước: quá hạn → tới hạn hôm nay → thẻ yếu → thẻ mới (theo thứ tự
+ * trong bộ) → còn lại (gần ngày ôn nhất trước). Nhóm cuối có để người học vẫn học được bộ
+ * đã làm hết việc hôm nay, thay vì nhận màn hình trống; đổi lại thẻ đó được ôn sớm hơn lịch.
+ */
+export function orderForLearning<T>(candidates: LearnCandidate<T>[], today: LocalDate): T[] {
+  const rankOf = (candidate: LearnCandidate<T>): number => {
+    const progress = candidate.progress;
+    if (!progress) return 3;
+    const status = dueStatusOf(progress.nextReviewDate, today);
+    if (status === 'OVERDUE') return 0;
+    if (status === 'DUE') return 1;
+    if (isWeakCard(progress)) return 2;
+    return 4;
+  };
+
+  return candidates
+    .map((candidate) => ({ candidate, rank: rankOf(candidate) }))
+    .sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      const dateA = a.candidate.progress?.nextReviewDate ?? '';
+      const dateB = b.candidate.progress?.nextReviewDate ?? '';
+      if (dateA !== dateB) return dateA < dateB ? -1 : 1;
+      return a.candidate.order - b.candidate.order;
+    })
+    .map((entry) => entry.candidate.card);
 }
 
 /** Tỷ lệ phần trăm đúng, làm tròn. Chưa làm câu nào thì 0. */
