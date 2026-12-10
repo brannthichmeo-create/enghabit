@@ -335,7 +335,7 @@ function PeriodPanel({
         <div className="flex flex-col items-center gap-2">
           <p className="flex items-center gap-1.5 text-sm text-content-soft">
             <Clock className="h-4 w-4 shrink-0 text-brand-strong" aria-hidden />
-            {t(isWeek ? 'Bảng xếp hạng tuần chốt sau:' : 'Bảng xếp hạng tháng chốt sau:')}
+            {t(isWeek ? 'Bảng xếp hạng tuần đóng sau:' : 'Bảng xếp hạng tháng đóng sau:')}
           </p>
           <Countdown target={period.closesAt} onDone={onClosed} />
         </div>
