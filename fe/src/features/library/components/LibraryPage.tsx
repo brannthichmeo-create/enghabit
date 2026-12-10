@@ -88,7 +88,7 @@ export function LibraryPage(): JSX.Element {
 
         <ShortcutRow
           badge={
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong bg-accent text-on-accent">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong bg-brand-vivid text-on-accent">
               <PencilLine className="h-5 w-5" aria-hidden />
             </span>
           }
@@ -163,7 +163,7 @@ function ReviewHero(): JSX.Element | null {
   const cta = hasDue ? t('Ôn ngay') : learnOn ? t('Học bộ mới') : t('Mở Ôn tập');
 
   return (
-    <section className="library-hero flex flex-col gap-4 rounded-2xl border border-line-strong bg-accent p-5 text-on-accent shadow-card sm:flex-row sm:items-center">
+    <section className="library-hero flex flex-col gap-4 rounded-2xl border border-line-strong bg-brand-vivid p-5 text-on-accent shadow-card sm:flex-row sm:items-center">
       <HeroStack count={hasDue ? due : null} />
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold">{reviewOn ? t('Ôn tập hôm nay') : t('Học')}</p>
@@ -235,7 +235,7 @@ function ShortcutRow({
         <h2 className="flex flex-wrap items-center gap-2 font-bold text-content">
           {title}
           {tag && (
-            <span className="rounded-full border border-line-strong bg-accent px-2 py-0.5 text-[11px] font-semibold text-on-accent">
+            <span className="rounded-full border border-line-strong bg-brand-vivid px-2 py-0.5 text-[11px] font-semibold text-on-accent">
               {tag}
             </span>
           )}

@@ -147,9 +147,9 @@ const PROGRESS_LABELS: Record<SetProgressState, string> = {
   done: 'Đã học',
 };
 
-const PROGRESS_TONES: Record<SetProgressState, 'slate' | 'amber' | 'green'> = {
+const PROGRESS_TONES: Record<SetProgressState, 'slate' | 'brand' | 'green'> = {
   new: 'slate',
-  learning: 'amber',
+  learning: 'brand',
   done: 'green',
 };
 
