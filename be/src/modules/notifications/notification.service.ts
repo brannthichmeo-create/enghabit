@@ -199,7 +199,12 @@ export async function listNotifications(
   userId: number,
   query: NotificationQueryInput,
 ): Promise<Paginated<NotificationRow>> {
-  const where = { userId, ...(query.unreadOnly ? { readAt: null } : {}) };
+  const readFilter = {
+    all: {},
+    unread: { readAt: null },
+    read: { readAt: { not: null } },
+  }[query.status];
+  const where = { userId, ...readFilter };
 
   const [items, total] = await Promise.all([
     prisma.notification.findMany({

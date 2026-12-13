@@ -4163,9 +4163,8 @@ Không có.
 
 - Thông báo luôn lưu DB trước; push chỉ là kênh báo thêm.
 - Mỗi trang 20 (tối đa 50).
-- Lọc chưa đọc dùng `z.preprocess`, không `z.coerce.boolean()`.
 
-**14. Dữ liệu đầu vào:** unreadOnly, page
+**14. Dữ liệu đầu vào:** status (all / unread / read), page
 
 **15. Dữ liệu đầu ra:** Danh sách thông báo, Số chưa đọc
 

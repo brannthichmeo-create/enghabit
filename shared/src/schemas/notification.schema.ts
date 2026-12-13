@@ -72,16 +72,8 @@ export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
 export const notificationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
-  /**
-   * Chỉ lấy thông báo chưa đọc.
-   *
-   * KHÔNG dùng `z.coerce.boolean()`: query string luôn là chuỗi, mà `Boolean('false')`
-   * bằng `true` — mọi request đều thành "chỉ chưa đọc" và tab "Tất cả" mất bản ghi
-   * đã đọc. Phải so khớp giá trị chuỗi một cách tường minh.
-   */
-  unreadOnly: z
-    .preprocess((value) => value === true || value === 'true' || value === '1', z.boolean())
-    .default(false),
+  /** Lọc theo tình trạng đọc, ứng với ba tab của trang Thông báo. */
+  status: z.enum(['all', 'unread', 'read']).default('all'),
 });
 export type NotificationQueryInput = z.infer<typeof notificationQuerySchema>;
 

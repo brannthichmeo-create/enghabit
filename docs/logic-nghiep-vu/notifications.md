@@ -35,7 +35,7 @@ Mọi thông báo tự động phải có `dedupe_key` để cron chạy lại (
 
 ### 3.2 Hộp thông báo — cả hai vai trò
 
-`GET /notifications` (lọc chưa đọc, phân trang), `GET /notifications/unread-count`,
+`GET /notifications` (lọc chưa đọc / đã đọc, phân trang), `GET /notifications/unread-count`,
 `PATCH /notifications/:id/read` (giữ mốc đọc lần đầu), `POST /notifications/read-all`,
 `DELETE /notifications/:id`. Mọi truy vấn lọc theo chủ.
 

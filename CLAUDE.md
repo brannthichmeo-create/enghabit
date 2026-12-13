@@ -786,7 +786,7 @@ ngay lúc code — màn hình vẫn chạy, chỉ sai lệch dần so với ph�
   nhắc nghe podcast lúc tối. Thói quen tạm dừng không nhắc. Khoá chống trùng
   `DAILY_REMINDER:HABIT-<habitId>:<local_date>`: dùng chung loại `DAILY_REMINDER` để khỏi
   migrate enum, tiền tố `HABIT-` để không dẫm lên khoá của bảng `reminders`.
-- Query param kiểu boolean **không dùng `z.coerce.boolean()`**: query string luôn là chuỗi và `Boolean('false') === true`, nên bộ lọc sẽ luôn bật. Dùng `z.preprocess` so khớp `'true'`/`'1'` (xem `notificationQuerySchema`).
+- Query param kiểu boolean **không dùng `z.coerce.boolean()`**: query string luôn là chuỗi và `Boolean('false') === true`, nên bộ lọc sẽ luôn bật. Dùng `z.preprocess` so khớp `'true'`/`'1'` (xem `booleanQuery` trong `shared/src/schemas/shop.schema.ts`).
 - Mọi route `/admin/*` bắt buộc đi qua role-guard middleware.
 - **Và ngược lại: module học tập chặn `requireRole(UserRole.USER)` ngay ở tầng router** —
   `rewards`, `shop`, `library`, `study`, `habits`, `goals`, `todos`, `statistics`, `ai`, `friends`, `chat`, cùng

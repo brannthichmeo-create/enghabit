@@ -21,6 +21,30 @@ import { useToast } from '../../../shared/components/Toast';
 import { displayFor, timeAgo } from './notification-display';
 import { useLocale, useT } from '../../../shared/i18n/language';
 
+const DEFAULT_EMPTY_DESCRIPTION =
+  'Nhắc nhở học hằng ngày sẽ xuất hiện ở đây theo giờ bạn đặt trong trang cá nhân.';
+
+const TABS = [
+  {
+    status: 'all',
+    label: 'Tất cả',
+    emptyTitle: 'Chưa có thông báo nào',
+    emptyDescription: DEFAULT_EMPTY_DESCRIPTION,
+  },
+  {
+    status: 'unread',
+    label: 'Chưa đọc',
+    emptyTitle: 'Không còn thông báo chưa đọc',
+    emptyDescription: DEFAULT_EMPTY_DESCRIPTION,
+  },
+  {
+    status: 'read',
+    label: 'Đã đọc',
+    emptyTitle: 'Chưa có thông báo đã đọc',
+    emptyDescription: 'Thông báo bạn đã đọc sẽ nằm ở đây.',
+  },
+] as const;
+
 /**
  * Danh sách thông báo đã nhận.
  *
@@ -33,10 +57,10 @@ export function NotificationsPage(): JSX.Element {
   const locale = useLocale();
   const t = useT();
   const toast = useToast();
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0]);
   const [page, setPage] = useState(1);
 
-  const list = useNotifications({ page, unreadOnly });
+  const list = useNotifications({ page, status: tab.status });
   const markRead = useMarkRead();
   const markAllRead = useMarkAllRead();
   const remove = useDeleteNotification();
@@ -75,21 +99,18 @@ export function NotificationsPage(): JSX.Element {
       />
 
       <div className="mb-4 flex gap-1 rounded-lg bg-sunken p-1">
-        {[
-          { key: false, label: 'Tất cả' },
-          { key: true, label: 'Chưa đọc' },
-        ].map((tab) => (
+        {TABS.map((item) => (
           <button
-            key={String(tab.key)}
+            key={item.status}
             onClick={() => {
-              setUnreadOnly(tab.key);
+              setTab(item);
               setPage(1);
             }}
             className={`rounded-md px-4 py-1.5 text-sm transition ${
-              unreadOnly === tab.key ? 'bg-surface font-medium text-content shadow-sm' : 'text-content-soft'
+              tab === item ? 'bg-surface font-medium text-content shadow-sm' : 'text-content-soft'
             }`}
           >
-            {t(tab.label)}
+            {t(item.label)}
           </button>
         ))}
       </div>
@@ -102,8 +123,8 @@ export function NotificationsPage(): JSX.Element {
         <EmptyState
           icon={Bell}
           mascot="sleeping"
-          title={unreadOnly ? t('Không còn thông báo chưa đọc') : t('Chưa có thông báo nào')}
-          description={t('Nhắc nhở học hằng ngày sẽ xuất hiện ở đây theo giờ bạn đặt trong trang cá nhân.')}
+          title={t(tab.emptyTitle)}
+          description={t(tab.emptyDescription)}
         />
       )}
 

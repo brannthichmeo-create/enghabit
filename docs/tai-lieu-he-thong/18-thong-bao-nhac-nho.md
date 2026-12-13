@@ -94,7 +94,7 @@ thông báo cũ đã gửi đang mang giá trị đó; bỏ khỏi enum là chú
 
 - Chuông: huy hiệu số chưa đọc tự làm mới mỗi 60 giây; mở ra thấy 8 thông báo mới nhất, bấm một
   thông báo thì đánh dấu đã đọc rồi đi tới `link` của nó; có nút "Đánh dấu tất cả đã đọc".
-- Trang `/notifications`: lọc Tất cả / Chưa đọc, phân trang, xoá từng thông báo, lối tắt tới tab
+- Trang `/notifications`: lọc Tất cả / Chưa đọc / Đã đọc, phân trang, xoá từng thông báo, lối tắt tới tab
   Nhắc nhở. Mọi thao tác lọc theo `userId` — thông báo của người khác trả 404.
 - Đánh dấu đã đọc giữ nguyên mốc đọc lần đầu.
 
@@ -112,7 +112,7 @@ thông báo cũ đã gửi đang mang giá trị đó; bỏ khỏi enum là chú
 
 | Method + đường dẫn | Ai | Việc |
 | --- | --- | --- |
-| `GET /notifications?page=&pageSize=&unreadOnly=` | Mọi tài khoản | Danh sách của tôi |
+| `GET /notifications?page=&pageSize=&status=` | Mọi tài khoản | Danh sách của tôi |
 | `GET /notifications/unread-count` | Mọi tài khoản | Số chưa đọc cho huy hiệu |
 | `PATCH /notifications/:id/read` | Mọi tài khoản | Đánh dấu đã đọc |
 | `POST /notifications/read-all` | Mọi tài khoản | Đánh dấu tất cả đã đọc |
@@ -141,7 +141,7 @@ thông báo cũ đã gửi đang mang giá trị đó; bỏ khỏi enum là chú
 | File | Tác dụng |
 | --- | --- |
 | `fe/src/features/notifications/components/NotificationBell.tsx` | Chuông trên thanh trên cùng (đặt trong `AppLayout`): huy hiệu chưa đọc, bảng thả xuống 8 thông báo mới nhất, bấm là đánh dấu đọc và đi tới `link` |
-| `fe/src/features/notifications/components/NotificationsPage.tsx` | Trang `/notifications`: lọc Tất cả/Chưa đọc, phân trang, đánh dấu đọc, xoá |
+| `fe/src/features/notifications/components/NotificationsPage.tsx` | Trang `/notifications`: lọc Tất cả/Chưa đọc/Đã đọc, phân trang, đánh dấu đọc, xoá |
 | `fe/src/features/notifications/components/ReminderSettings.tsx` | Tab Nhắc nhở trong `ProfilePage` (chỉ người học): công tắc tổng, hai loại cảnh báo, thêm/sửa/xoá mốc nhắc theo giờ và thứ |
 | `fe/src/features/notifications/components/AnnouncementPage.tsx` | Màn quản trị Gửi thông báo: soạn, chọn người nhận, xem số người nhận, gửi; tab Nhật ký (`ANNOUNCEMENT`) |
 | `fe/src/features/notifications/components/notification-display.tsx` | `displayFor(type)` — biểu tượng và màu theo loại; `timeAgo` — "5 phút trước" theo ngôn ngữ đang chọn |
@@ -152,7 +152,7 @@ thông báo cũ đã gửi đang mang giá trị đó; bỏ khỏi enum là chú
 
 | File | Tác dụng |
 | --- | --- |
-| `shared/src/schemas/notification.schema.ts` | `updateNotificationSettingSchema`, `createReminderSchema`/`updateReminderSchema`, `MAX_REMINDERS_PER_USER`, `registerDeviceSchema`, `notificationQuerySchema` (boolean bằng `z.preprocess`, không `z.coerce.boolean`), `createAnnouncementSchema`; kiểu DTO |
+| `shared/src/schemas/notification.schema.ts` | `updateNotificationSettingSchema`, `createReminderSchema`/`updateReminderSchema`, `MAX_REMINDERS_PER_USER`, `registerDeviceSchema`, `notificationQuerySchema` (`status`: `all` / `unread` / `read`), `createAnnouncementSchema`; kiểu DTO |
 | `shared/src/constants/enums.ts` | `NotificationType` — khớp enum trong `schema.prisma` |
 | `shared/src/habit/habit-schedule.ts` | `isScheduledDay`, `weeklyQuota` — job dùng để biết thói quen có lịch hôm nay không |
 

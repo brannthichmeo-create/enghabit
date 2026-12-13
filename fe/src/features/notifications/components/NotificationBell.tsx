@@ -65,8 +65,8 @@ export function NotificationBell(): JSX.Element {
       >
         <Bell className="h-4 w-4" aria-hidden />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-danger px-1 text-[10px] font-bold leading-4 text-on-fill">
-            {count > 9 ? '9+' : count}
+          <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-danger px-1 text-center text-[10px] font-bold tabular-nums leading-4 text-on-fill">
+            {count}
           </span>
         )}
       </button>

@@ -620,6 +620,8 @@ export const EN: Dictionary = {
   'Chưa có thông báo nào. Nhắc nhở học sẽ xuất hiện ở đây.':
     'No notifications yet. Study reminders will show up here.',
   'Không còn thông báo chưa đọc': 'No unread notifications',
+  'Chưa có thông báo đã đọc': 'No read notifications yet',
+  'Thông báo bạn đã đọc sẽ nằm ở đây.': 'Notifications you have read will appear here.',
   'Nhắc nhở học hằng ngày sẽ xuất hiện ở đây theo giờ bạn đặt trong trang cá nhân.':
     'Daily reminders appear here at the time you set on your profile page.',
   'Xem tất cả thông báo': 'See all notifications',

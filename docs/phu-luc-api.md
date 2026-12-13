@@ -237,7 +237,7 @@ riêng nhóm cấu hình và mốc nhắc chặn thêm `requireRole(UserRole.USE
 
 | Method | Đường dẫn | Quyền | Tham số đầu vào | Phản hồi |
 |---|---|---|---|---|
-| GET | `/notifications` | Đã đăng nhập | query `page` (mặc định 1), `pageSize` (1-50, mặc định 20), `unreadOnly` (`'true'` / `'1'`) | 200 · `Paginated<NotificationRow>` |
+| GET | `/notifications` | Đã đăng nhập | query `page` (mặc định 1), `pageSize` (1-50, mặc định 20), `status` (`all` mặc định / `unread` / `read`) | 200 · `Paginated<NotificationRow>` |
 | GET | `/notifications/unread-count` | Đã đăng nhập | — | 200 · `{count}` |
 | PATCH | `/notifications/:id/read` | Đã đăng nhập | — | 200 · `NotificationRow` |
 | POST | `/notifications/read-all` | Đã đăng nhập | — | 200 · `{updated}` |
@@ -245,9 +245,6 @@ riêng nhóm cấu hình và mốc nhắc chặn thêm `requireRole(UserRole.USE
 
 **Ngoại lệ cố ý:** danh sách thông báo không chặn vai trò — quản trị viên vẫn nhận thông báo hệ
 thống trong chuông.
-
-**Ghi chú kỹ thuật:** `unreadOnly` dùng `z.preprocess` chứ **không** dùng `z.coerce.boolean()` —
-query string luôn là chuỗi, mà `Boolean('false') === true` sẽ khiến bộ lọc luôn bật.
 
 ### Cấu hình nhắc nhở — chỉ USER
 
