@@ -105,6 +105,11 @@ export function useJoinGroup(): UseMutationResult<
   return useGroupMutation(({ id, message }) => groupApi.joinGroup(id, message));
 }
 
+/** Huỷ yêu cầu vào nhóm (đang chờ hoặc bị từ chối) của chính mình. */
+export function useCancelJoinRequest(): UseMutationResult<void, Error, number> {
+  return useGroupMutation(groupApi.cancelJoinRequest);
+}
+
 export function useLeaveGroup(): UseMutationResult<void, Error, number> {
   return useGroupMutation(groupApi.leaveGroup);
 }

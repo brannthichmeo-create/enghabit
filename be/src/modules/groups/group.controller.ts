@@ -58,6 +58,11 @@ export async function join(req: Request, res: Response): Promise<void> {
   res.json(await groupService.requestJoin(parseId(req.params.id), currentUser(req).id, message));
 }
 
+export async function cancelJoin(req: Request, res: Response): Promise<void> {
+  await groupService.cancelJoinRequest(parseId(req.params.id), currentUser(req).id);
+  res.status(204).send();
+}
+
 export async function leave(req: Request, res: Response): Promise<void> {
   await groupService.leaveGroup(parseId(req.params.id), currentUser(req).id);
   res.status(204).send();

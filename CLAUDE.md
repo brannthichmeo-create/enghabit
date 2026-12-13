@@ -157,7 +157,9 @@ Không gian trao đổi nội bộ do chính người học lập ra, tách hẳ
 - **Từ chối bắt buộc có lý do** (`rejectJoinRequestSchema`, cột `reject_reason`). Người xin
   vào đọc nó ở tab **Chờ duyệt** của `/groups` — tab này liệt kê yêu cầu đang chờ và bị từ
   chối, có nút Xem lý do và Yêu cầu lại; được duyệt thì nhóm tự sang tab Nhóm của tôi.
-  Xin lại **xoá lý do cũ** cùng lúc trạng thái về PENDING.
+  Xin lại **xoá lý do cũ** cùng lúc trạng thái về PENDING. Yêu cầu PENDING hoặc REJECTED thì
+  người xin tự **huỷ** được (`DELETE /groups/:id/join`), thẻ rời tab Chờ duyệt: xoá dòng có
+  điều kiện trạng thái (không đụng APPROVED), để trưởng nhóm duyệt cùng lúc thì chỉ một bên thắng.
 - **Tab của `/groups` nằm trên URL** (`?tab=pending`), không trong state: nút Quay lại ở
   trang nhóm dùng `navigate(-1)` và phải trả về đúng tab vừa đứng; thông báo bị từ chối
   cũng dẫn thẳng tới tab đó.

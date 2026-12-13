@@ -3346,6 +3346,7 @@ Không có.
 
 - 2a. Đã là thành viên: trả trạng thái hiện có, không làm gì.
 - 3a. Nhóm bật phê duyệt: hệ thống tạo (hoặc làm mới) yêu cầu chờ duyệt và báo cho trưởng nhóm; người học chờ UC-GRP-13.
+- 3b. Khi yêu cầu đang chờ duyệt hoặc bị từ chối, người học bấm "Huỷ yêu cầu": hệ thống xoá yêu cầu; yêu cầu đã được duyệt trước thì trả 404.
 
 **12. Luồng ngoại lệ**
 
@@ -3368,9 +3369,9 @@ Không có.
 **18. Căn cứ xác minh**
 
 - Giao diện: `/groups`
-- API: `POST /groups/:id/join`
+- API: `POST /groups/:id/join`, `DELETE /groups/:id/join`
 - Bảng dữ liệu: `GroupMember`, `GroupJoinRequest`, `Notification`
-- `group.service.ts` — `requestJoin`, `notifyLeaders`
+- `group.service.ts` — `requestJoin`, `notifyLeaders`, `cancelJoinRequest`
 
 ### UC-GRP-06
 

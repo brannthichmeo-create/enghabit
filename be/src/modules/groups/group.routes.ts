@@ -39,6 +39,8 @@ groupRoutes.delete('/:id', asyncHandler(controller.remove));
 
 // --- Tham gia ---
 groupRoutes.post('/:id/join', validateBody(joinGroupSchema), asyncHandler(controller.join));
+// Người xin vào huỷ yêu cầu đang chờ hoặc đã bị từ chối của chính mình.
+groupRoutes.delete('/:id/join', asyncHandler(controller.cancelJoin));
 groupRoutes.post('/:id/leave', asyncHandler(controller.leave));
 
 // --- Trưởng nhóm duyệt yêu cầu ---

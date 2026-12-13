@@ -58,6 +58,10 @@ export async function joinGroup(groupId: number, message?: string): Promise<Join
   return data;
 }
 
+export async function cancelJoinRequest(groupId: number): Promise<void> {
+  await apiClient.delete(`/groups/${groupId}/join`);
+}
+
 export async function leaveGroup(groupId: number): Promise<void> {
   await apiClient.post(`/groups/${groupId}/leave`);
 }

@@ -640,7 +640,7 @@ Tắt Cộng đồng **không khoá quản trị viên** (`adminBypass`) để v
 | Tìm theo mã | Người học | `GET /groups/code/:code` |
 | Tạo nhóm | Người học | `POST /groups` |
 | Chi tiết | Thành viên | `GET /groups/:id` |
-| Xin vào, rời nhóm | Người học | `POST /groups/:id/join`, `/leave` |
+| Xin vào, huỷ yêu cầu, rời nhóm | Người học | `POST /groups/:id/join`, `DELETE /groups/:id/join`, `/leave` |
 | Danh sách đề cập | Thành viên | `GET /groups/:id/mentions` |
 | Tài liệu nhóm | Thành viên | `GET /groups/:id/documents` |
 | Bộ thẻ của nhóm | Thành viên | `GET /groups/:id/study-sets` |

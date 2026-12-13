@@ -39,6 +39,7 @@ thêm người tạo làm **trưởng nhóm** trong cùng một lệnh.
 | `GET /groups/search` | Chỉ nhóm `PUBLIC`, **chưa bị chặn**, tìm theo tên |
 | `GET /groups/code/:code` | Tìm bằng mã — cách **duy nhất** vào nhóm riêng tư |
 | `POST /groups/:id/join` | Nhóm bị chặn → 403. Đã là thành viên → trả trạng thái. Nhóm **tắt** phê duyệt → vào thẳng. Nhóm **bật** phê duyệt → upsert yêu cầu về `PENDING` (xoá lý do cũ), báo mọi trưởng nhóm `GROUP_JOIN_REQUEST` |
+| `DELETE /groups/:id/join` | Người xin tự huỷ yêu cầu **đang chờ hoặc bị từ chối**: xoá dòng có điều kiện `status IN (PENDING, REJECTED)` (vừa được duyệt → 404). Thông báo đã gửi cho trưởng nhóm giữ nguyên |
 | `GET /groups/mine/requests` | Tab Chờ duyệt: yêu cầu đang chờ và bị từ chối (kèm lý do), trừ nhóm mình đã là thành viên |
 
 Mã nhóm chỉ hiện **bên trong** trang nhóm, không hiện trên thẻ ở danh sách.

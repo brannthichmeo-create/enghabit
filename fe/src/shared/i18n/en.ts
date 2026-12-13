@@ -1189,6 +1189,10 @@ export const EN: Dictionary = {
   'Xin vào nhóm': 'Ask to join',
   'Vào nhóm': 'Join group',
   'Đang chờ trưởng nhóm duyệt': 'Waiting for a leader to approve',
+  'Huỷ yêu cầu': 'Cancel request',
+  'Đã huỷ yêu cầu vào nhóm': 'Join request cancelled',
+  'Huỷ yêu cầu vào nhóm?': 'Cancel join request?',
+  'Bạn đang huỷ yêu cầu tham gia nhóm "{name}".': 'You are cancelling your request to join "{name}".',
   'Đã vào nhóm': 'Joined the group',
   'Đã gửi yêu cầu, chờ trưởng nhóm duyệt': 'Request sent, waiting for a leader to approve',
 
@@ -1866,8 +1870,6 @@ export const EN: Dictionary = {
   'Yêu cầu lại': 'Request again',
   'Đã gửi lại yêu cầu, chờ trưởng nhóm duyệt': 'Request sent again, waiting for a group leader',
   'Đã gửi yêu cầu, xem ở tab Chờ duyệt': 'Request sent, track it in the Pending tab',
-  'Bạn sẽ nhận thông báo khi trưởng nhóm duyệt hoặc từ chối.':
-    'You will get a notification when a group leader accepts or declines.',
   'Yêu cầu vào nhóm bạn gửi sẽ hiện ở đây cho tới khi trưởng nhóm duyệt.':
     'Requests you send to join a group show up here until a group leader decides.',
   'Yêu cầu vào nhóm "{name}" bị từ chối lúc {time}.': 'Your request to join "{name}" was declined {time}.',

@@ -22,6 +22,7 @@ gom ba thứ của module khác về một chỗ: **bảng tin** (bài của `co
 | Mã nhóm | Chỉ hiện **bên trong** trang nhóm, không hiện trên thẻ ở danh sách |
 | Phê duyệt | Trưởng nhóm bật/tắt. Tắt → vào thẳng. Bật → yêu cầu chờ duyệt, mọi trưởng nhóm nhận thông báo |
 | Từ chối | **Bắt buộc có lý do**. Người xin đọc lý do ở tab **Chờ duyệt** của `/groups` (có nút Xem lý do, Yêu cầu lại). Xin lại **xoá lý do cũ** và về `PENDING` |
+| Huỷ yêu cầu | Người xin tự huỷ yêu cầu `PENDING` hoặc `REJECTED` (nút **Huỷ yêu cầu** ở tab Chờ duyệt, thẻ rời tab; thẻ nhóm đang chờ cũng có nút). Xoá dòng có điều kiện trạng thái — trưởng nhóm duyệt trước một nhịp thì người huỷ nhận 404 |
 | Duyệt cùng lúc | `updateMany ... where status = PENDING`: hai trưởng nhóm bấm cùng lúc thì một người nhận 404 |
 | Tab trên URL | `?tab=pending` nằm trên URL chứ không trong state, để nút Quay lại (`navigate(-1)`) trả về đúng tab |
 
@@ -81,6 +82,7 @@ Ngoài ra chặn riêng: sửa nhóm, xin vào, chia sẻ/gỡ bộ thẻ; nhóm
 | `GET /groups/code/:code` | Tìm bằng mã |
 | `POST /groups`, `GET` / `PATCH` / `DELETE /groups/:id` | Tạo / xem / sửa / xoá nhóm |
 | `POST /groups/:id/join`, `POST /groups/:id/leave` | Xin vào (hoặc vào thẳng) / rời nhóm |
+| `DELETE /groups/:id/join` | Huỷ yêu cầu vào nhóm (đang chờ hoặc bị từ chối) của chính mình |
 | `POST /groups/:id/requests/:userId/approve`, `.../reject` | Duyệt / từ chối (kèm lý do) |
 | `POST /groups/:id/members`, `PATCH .../members/:userId/role`, `DELETE .../members/:userId` | Thêm / đổi vai trò / xoá thành viên |
 | `GET /groups/:id/mentions` | Ứng viên cho ô gợi ý `@` |

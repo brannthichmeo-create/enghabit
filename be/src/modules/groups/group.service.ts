@@ -434,6 +434,21 @@ export async function requestJoin(
   return { state: GroupViewerState.PENDING, joined: false };
 }
 
+/**
+ * Người xin vào tự huỷ yêu cầu đang chờ, hoặc bỏ yêu cầu đã bị từ chối khỏi tab "Chờ duyệt".
+ *
+ * Xoá dòng có điều kiện trạng thái trong cùng một lệnh, KHÔNG đụng APPROVED: trưởng nhóm
+ * bấm duyệt đúng lúc người xin bấm huỷ thì chỉ một bên thắng. Đọc-rồi-xoá sẽ xoá mất một
+ * yêu cầu vừa được duyệt.
+ * Xoá chứ không thêm trạng thái mới: không còn gì để hiện, và xin lại thì tạo dòng mới.
+ */
+export async function cancelJoinRequest(groupId: number, userId: number): Promise<void> {
+  const result = await prisma.groupJoinRequest.deleteMany({
+    where: { groupId, userId, status: { in: [GroupJoinStatus.PENDING, GroupJoinStatus.REJECTED] } },
+  });
+  if (result.count === 0) throw new NotFoundError('Yêu cầu không tồn tại hoặc đã được xử lý');
+}
+
 /** Báo cho mọi trưởng nhóm rằng có người đang chờ duyệt. */
 async function notifyLeaders(group: Group, applicantId: number): Promise<void> {
   const [leaders, applicant] = await Promise.all([

@@ -42,9 +42,11 @@ import {
   SkeletonList,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
+import { useConfirm } from '../../../shared/components/ConfirmDialog';
 import { useToast } from '../../../shared/components/Toast';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import {
+  useCancelJoinRequest,
   useCreateGroup,
   useGroupByCode,
   useGroupSearch,
@@ -441,14 +443,13 @@ function JoinRequestCard({ request }: { request: MyJoinRequestRow }): JSX.Elemen
                 {t('Xem lý do')}
               </Button>
               {againButton}
+              <CancelRequestButton group={group} />
               {blocked && (
                 <span className="text-xs text-content-muted">{t('Nhóm đang bị chặn')}</span>
               )}
             </>
           ) : (
-            <span className="text-xs text-content-muted">
-              {t('Bạn sẽ nhận thông báo khi trưởng nhóm duyệt hoặc từ chối.')}
-            </span>
+            <CancelRequestButton group={group} />
           )
         }
       />
@@ -920,10 +921,13 @@ function GroupCardActions({ group }: { group: GroupSummary }): JSX.Element {
 
   if (group.viewerState === GroupViewerState.PENDING) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-content-muted">
-        <Clock className="h-3.5 w-3.5" aria-hidden />
-        {t('Đang chờ trưởng nhóm duyệt')}
-      </span>
+      <>
+        <span className="inline-flex items-center gap-1.5 text-sm text-content-muted">
+          <Clock className="h-3.5 w-3.5" aria-hidden />
+          {t('Đang chờ trưởng nhóm duyệt')}
+        </span>
+        <CancelRequestButton group={group} />
+      </>
     );
   }
 
@@ -946,6 +950,51 @@ function GroupCardActions({ group }: { group: GroupSummary }): JSX.Element {
       }
     >
       {t('Yêu cầu vào')}
+    </Button>
+  );
+}
+
+/**
+ * Huỷ yêu cầu vào nhóm đang chờ hoặc đã bị từ chối — thẻ rời tab "Chờ duyệt".
+ *
+ * Hỏi xác nhận kèm tên nhóm. Trưởng nhóm duyệt trước một nhịp thì backend trả 404 và
+ * toast báo yêu cầu đã được xử lý.
+ */
+function CancelRequestButton({ group }: { group: GroupSummary }): JSX.Element {
+  const t = useT();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const cancel = useCancelJoinRequest();
+
+  const askAndCancel = async (): Promise<void> => {
+    const accepted = await confirm({
+      title: t('Huỷ yêu cầu vào nhóm?'),
+      message: t('Bạn đang huỷ yêu cầu tham gia nhóm "{name}".', { name: group.name }),
+      confirmLabel: t('Huỷ yêu cầu'),
+      cancelLabel: t('Đóng'),
+      tone: 'danger',
+    });
+    if (!accepted) return;
+
+    // `mutateAsync` chứ không dùng callback của `mutate`: huỷ xong thẻ biến mất ngay, mà
+    // callback của `mutate` bị bỏ qua khi component đã gỡ — toast sẽ không hiện.
+    try {
+      await cancel.mutateAsync(group.id);
+      toast.success(t('Đã huỷ yêu cầu vào nhóm'));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={X}
+      loading={cancel.isPending}
+      onClick={() => void askAndCancel()}
+    >
+      {t('Huỷ yêu cầu')}
     </Button>
   );
 }
