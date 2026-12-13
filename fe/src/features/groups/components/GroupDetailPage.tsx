@@ -42,6 +42,8 @@ import {
 import { useToast } from '../../../shared/components/Toast';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
 import { useBreadcrumbTail } from '../../../shared/components/Breadcrumb';
+import { CoverBanner, CoverControls } from '../../../shared/components/CoverBanner';
+import { useAuthedImageSrc } from '../../../shared/lib/authed-image';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import { usePosts } from '../../community/community.hooks';
 import { PostCard } from '../../community/components/CommunityPage';
@@ -61,6 +63,8 @@ import {
   useRemoveMember,
   useUpdateGroup,
   useUpdateMemberRole,
+  useRemoveGroupCover,
+  useUpdateGroupCover,
 } from '../group.hooks';
 
 type Tab = 'feed' | 'documents' | 'studySets' | 'members' | 'requests' | 'settings';
@@ -150,6 +154,7 @@ export function GroupDetailPage(): JSX.Element {
   return (
     <div>
       <BackButton />
+      <GroupCoverHeader group={data} />
       <PageHeader
         title={data.name}
         description={data.description ?? undefined}
@@ -193,6 +198,31 @@ export function GroupDetailPage(): JSX.Element {
       {tab === 'members' && <MemberList group={data} />}
       {tab === 'requests' && isLeader && <RequestList group={data} />}
       {tab === 'settings' && isLeader && <GroupSettings group={data} />}
+    </div>
+  );
+}
+
+/** Ảnh bìa nhóm ở đầu trang. Trưởng nhóm có thêm nút đổi/gỡ ngay trên ảnh. */
+function GroupCoverHeader({ group }: { group: GroupDetail }): JSX.Element {
+  const t = useT();
+  const src = useAuthedImageSrc(group.coverUrl);
+  const update = useUpdateGroupCover();
+  const remove = useRemoveGroupCover();
+
+  return (
+    <div className="mb-4 overflow-hidden rounded-xl border border-line shadow-card">
+      <CoverBanner src={src} alt={t('Ảnh bìa nhóm {name}', { name: group.name })}>
+        {group.viewerState === GroupViewerState.LEADER && (
+          <CoverControls
+            hasCover={group.coverUrl !== null}
+            onSave={(dataUrl) => update.mutateAsync({ groupId: group.id, dataUrl })}
+            saving={update.isPending}
+            onRemove={() => remove.mutateAsync(group.id)}
+            removing={remove.isPending}
+            removeMessage={t('Nhóm sẽ trở về dải màu mặc định.')}
+          />
+        )}
+      </CoverBanner>
     </div>
   );
 }

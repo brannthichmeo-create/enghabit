@@ -44,6 +44,8 @@ import {
 import { Modal } from '../../../shared/components/Modal';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
 import { useToast } from '../../../shared/components/Toast';
+import { CoverBanner } from '../../../shared/components/CoverBanner';
+import { useAuthedImageSrc } from '../../../shared/lib/authed-image';
 import { useLocale, useT } from '../../../shared/i18n/language';
 import {
   useCancelJoinRequest,
@@ -845,9 +847,15 @@ function GroupCard({
   footer?: ReactNode;
 }): JSX.Element {
   const t = useT();
+  const coverSrc = useAuthedImageSrc(group.coverUrl);
 
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="flex h-full flex-col overflow-hidden">
+      {/* `-mx-5 -mt-5` triệt đệm `p-5` của Card để ảnh bìa chạy sát mép thẻ. */}
+      <div className="-mx-5 -mt-5 mb-4 border-b border-line">
+        <CoverBanner src={coverSrc} alt="" />
+      </div>
+
       <h3 className="truncate font-semibold text-content" title={group.name}>
         {group.name}
       </h3>

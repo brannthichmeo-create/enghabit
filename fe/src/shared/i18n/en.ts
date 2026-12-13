@@ -1191,6 +1191,8 @@ export const EN: Dictionary = {
   'Đang chờ trưởng nhóm duyệt': 'Waiting for a leader to approve',
   'Huỷ yêu cầu': 'Cancel request',
   'Đã huỷ yêu cầu vào nhóm': 'Join request cancelled',
+  'Ảnh bìa nhóm {name}': 'Cover photo of {name}',
+  'Nhóm sẽ trở về dải màu mặc định.': 'The group will go back to the default gradient.',
   'Huỷ yêu cầu vào nhóm?': 'Cancel join request?',
   'Bạn đang huỷ yêu cầu tham gia nhóm "{name}".': 'You are cancelling your request to join "{name}".',
   'Đã vào nhóm': 'Joined the group',

@@ -130,6 +130,11 @@ export interface GroupSummary {
   pendingCount: number;
   /** Null nghĩa là nhóm đang hoạt động bình thường. */
   block: GroupBlockInfo | null;
+  /**
+   * Ảnh bìa nhóm — đường dẫn DƯỚI GỐC API, tải kèm token. Null khi chưa đặt ảnh hoặc
+   * nhóm đang bị chặn.
+   */
+  coverUrl: string | null;
 }
 
 export interface GroupMemberRow {
@@ -295,7 +300,8 @@ export const warnGroupSchema = z.object({
 export type WarnGroupInput = z.infer<typeof warnGroupSchema>;
 
 /** Một dòng trong bảng quản lý nhóm của quản trị viên. */
-export interface AdminGroupRow extends Omit<GroupSummary, 'viewerState' | 'pendingCount'> {
+export interface AdminGroupRow
+  extends Omit<GroupSummary, 'viewerState' | 'pendingCount' | 'coverUrl'> {
   /**
    * Trưởng nhóm HIỆN TẠI, không phải người lập nhóm.
    *

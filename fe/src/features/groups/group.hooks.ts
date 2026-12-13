@@ -105,6 +105,19 @@ export function useJoinGroup(): UseMutationResult<
   return useGroupMutation(({ id, message }) => groupApi.joinGroup(id, message));
 }
 
+/** Đổi / gỡ ảnh bìa nhóm. `coverUrl` mới về cùng lần làm mới nên ảnh đổi ngay. */
+export function useUpdateGroupCover(): UseMutationResult<
+  void,
+  Error,
+  { groupId: number; dataUrl: string }
+> {
+  return useGroupMutation(({ groupId, dataUrl }) => groupApi.updateCover(groupId, dataUrl));
+}
+
+export function useRemoveGroupCover(): UseMutationResult<void, Error, number> {
+  return useGroupMutation(groupApi.removeCover);
+}
+
 /** Huỷ yêu cầu vào nhóm (đang chờ hoặc bị từ chối) của chính mình. */
 export function useCancelJoinRequest(): UseMutationResult<void, Error, number> {
   return useGroupMutation(groupApi.cancelJoinRequest);

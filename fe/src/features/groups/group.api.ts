@@ -58,6 +58,14 @@ export async function joinGroup(groupId: number, message?: string): Promise<Join
   return data;
 }
 
+export async function updateCover(groupId: number, dataUrl: string): Promise<void> {
+  await apiClient.put(`/groups/${groupId}/cover`, { dataUrl });
+}
+
+export async function removeCover(groupId: number): Promise<void> {
+  await apiClient.delete(`/groups/${groupId}/cover`);
+}
+
 export async function cancelJoinRequest(groupId: number): Promise<void> {
   await apiClient.delete(`/groups/${groupId}/join`);
 }

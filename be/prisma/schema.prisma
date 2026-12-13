@@ -1152,10 +1152,28 @@ model Group {
   joinRequests GroupJoinRequest[]
   posts        Post[]
   studySets    GroupStudySet[]
+  cover        GroupCover?
 
   @@index([visibility, createdAt])
   @@index([blockedAt])
   @@map("groups")
+}
+
+/// Ảnh bìa nhóm, do trưởng nhóm tải lên — hiện ở đầu trang nhóm và trên thẻ ở danh sách.
+/// Bảng riêng (như `user_covers`) để đọc danh sách nhóm không kéo theo blob.
+model GroupCover {
+  groupId Int   @id @map("group_id")
+  group   Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  /// Ảnh ĐÃ CẮT ở client theo `PROFILE_COVER_ASPECT`, cùng luật với ảnh bìa trang cá nhân.
+  data Bytes @db.MediumBlob
+
+  /// image/jpeg | image/png | image/webp — cần để đặt Content-Type khi trả ảnh.
+  mimeType String @map("mime_type") @db.VarChar(30)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("group_covers")
 }
 
 model GroupMember {

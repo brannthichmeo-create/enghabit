@@ -9,6 +9,7 @@ import {
   shareStudySetSchema,
   updateGroupSchema,
   updateMemberRoleSchema,
+  updateProfileCoverSchema,
 } from '@enghabit/shared';
 import { asyncHandler } from '../../common/middlewares/async-handler.js';
 import { requireAuth } from '../../common/middlewares/auth-guard.js';
@@ -36,6 +37,11 @@ groupRoutes.post('/', validateBody(createGroupSchema), asyncHandler(controller.c
 groupRoutes.get('/:id', asyncHandler(controller.detail));
 groupRoutes.patch('/:id', validateBody(updateGroupSchema), asyncHandler(controller.update));
 groupRoutes.delete('/:id', asyncHandler(controller.remove));
+
+// --- Ảnh bìa --- cùng luật định dạng và dung lượng với ảnh bìa trang cá nhân.
+groupRoutes.get('/:id/cover', asyncHandler(controller.getCover));
+groupRoutes.put('/:id/cover', validateBody(updateProfileCoverSchema), asyncHandler(controller.updateCover));
+groupRoutes.delete('/:id/cover', asyncHandler(controller.removeCover));
 
 // --- Tham gia ---
 groupRoutes.post('/:id/join', validateBody(joinGroupSchema), asyncHandler(controller.join));

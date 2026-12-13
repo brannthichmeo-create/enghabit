@@ -51,7 +51,11 @@ export async function getProfileCover(userId: number): Promise<UserCover> {
  * không đổi theo ảnh (`/auth/me/cover`) thì `no-cache` — trình duyệt hỏi lại mỗi lần,
  * Express tự gắn ETag nên ảnh không đổi chỉ tốn một phản hồi 304.
  */
-export function sendProfileCover(res: Response, cover: UserCover, versioned: boolean): void {
+export function sendProfileCover(
+  res: Response,
+  cover: Pick<UserCover, 'data' | 'mimeType'>,
+  versioned: boolean,
+): void {
   res.setHeader('Cache-Control', versioned ? 'private, max-age=31536000, immutable' : 'private, no-cache');
   res.setHeader('Content-Type', cover.mimeType);
   // Prisma 6 trả Bytes là Uint8Array; `res.send` chỉ gửi thô khi nhận Buffer (xem library.cover.ts).

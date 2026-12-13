@@ -7,6 +7,7 @@ import {
   type CreateGroupInput,
   type JoinGroupInput,
   type RejectJoinRequestInput,
+  type UpdateProfileCoverInput,
   type ShareStudySetInput,
   type UpdateGroupInput,
   type UpdateMemberRoleInput,
@@ -15,6 +16,8 @@ import { currentUser } from '../../common/middlewares/auth-guard.js';
 import { getValidatedQuery } from '../../common/middlewares/validate.js';
 import { BadRequestError } from '../../common/errors/app-error.js';
 import * as groupService from './group.service.js';
+import { getGroupCover } from './group.cover.js';
+import { sendProfileCover } from '../auth/profile-cover.js';
 
 /** Controller chỉ nhận request / trả response — nghiệp vụ nằm ở service. */
 
@@ -56,6 +59,24 @@ export async function remove(req: Request, res: Response): Promise<void> {
 export async function join(req: Request, res: Response): Promise<void> {
   const { message } = (req.body ?? {}) as JoinGroupInput;
   res.json(await groupService.requestJoin(parseId(req.params.id), currentUser(req).id, message));
+}
+
+export async function getCover(req: Request, res: Response): Promise<void> {
+  const code = typeof req.query.code === 'string' && /^\d{8}$/.test(req.query.code) ? req.query.code : null;
+  const cover = await getGroupCover(parseId(req.params.id), currentUser(req).id, code);
+  // URL mang `?v=<updatedAt>` nên cache dài hạn được, đúng như ảnh bìa hồ sơ người khác.
+  sendProfileCover(res, cover, true);
+}
+
+export async function updateCover(req: Request, res: Response): Promise<void> {
+  const { dataUrl } = req.body as UpdateProfileCoverInput;
+  await groupService.setCover(parseId(req.params.id), currentUser(req).id, dataUrl);
+  res.status(204).send();
+}
+
+export async function removeCover(req: Request, res: Response): Promise<void> {
+  await groupService.clearCover(parseId(req.params.id), currentUser(req).id);
+  res.status(204).send();
 }
 
 export async function cancelJoin(req: Request, res: Response): Promise<void> {

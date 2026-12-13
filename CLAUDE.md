@@ -165,6 +165,11 @@ Không gian trao đổi nội bộ do chính người học lập ra, tách hẳ
   cũng dẫn thẳng tới tab đó.
 - **Mã nhóm chỉ hiện BÊN TRONG trang nhóm**, không hiện trên thẻ ở danh sách — mã là chìa
   khoá vào nhóm riêng tư.
+- **Ảnh bìa nhóm** (`group_covers`, `groups/group.cover.ts`) do trưởng nhóm đổi/gỡ ở đầu trang
+  nhóm, cũng là ảnh trên thẻ ở danh sách. Cùng luật và cùng component với ảnh bìa trang cá nhân
+  (`shared/components/CoverBanner`, `PROFILE_COVER_*`). Endpoint ảnh CẦN token; xem được khi
+  nhóm công khai, mình là thành viên, đã gửi yêu cầu, hoặc kèm đúng mã (`?code=`, chỉ lối tra
+  mã gắn vào URL). Nhóm bị chặn thì `coverUrl` null, ảnh trả 404, không đổi được.
 
 **Quản trị viên KHÔNG dùng khu nhóm của người học.** Route `/groups` bọc guard `Learner`,
 sidebar quản trị không có mục đó. Quản trị viên có `/admin/groups` với đúng ba việc: xem

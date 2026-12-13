@@ -38,6 +38,7 @@ import { isUniqueViolation } from '../../common/utils/prisma-error.js';
 import { createNotification } from '../notifications/notification.service.js';
 import { getEquippedFrameUrls } from '../shop/shop.frame.js';
 import { avatarToDataUrl } from '../auth/avatar-data.js';
+import { removeGroupCover, saveGroupCover } from './group.cover.js';
 
 /**
  * Nhóm lớp — không gian trao đổi nội bộ do người học tự lập.
@@ -166,7 +167,10 @@ export async function createGroup(userId: number, input: CreateGroupInput): Prom
     },
   });
 
-  return toSummary(group, { memberCount: 1, postCount: 0, viewerState: GroupViewerState.LEADER });
+  return toSummary(
+    { ...group, cover: null },
+    { memberCount: 1, postCount: 0, viewerState: GroupViewerState.LEADER },
+  );
 }
 
 export async function updateGroup(
@@ -188,6 +192,18 @@ export async function updateGroup(
   return getGroupSummary(groupId, userId);
 }
 
+export async function setCover(groupId: number, userId: number, dataUrl: string): Promise<void> {
+  await assertLeader(groupId, userId);
+  await assertNotBlocked(groupId);
+  await saveGroupCover(groupId, dataUrl);
+}
+
+export async function clearCover(groupId: number, userId: number): Promise<void> {
+  await assertLeader(groupId, userId);
+  await assertNotBlocked(groupId);
+  await removeGroupCover(groupId);
+}
+
 export async function deleteGroup(groupId: number, userId: number): Promise<void> {
   await assertLeader(groupId, userId);
   // Xoá nhóm kéo theo thành viên, yêu cầu và bài đăng của nhóm (onDelete: Cascade).
@@ -207,6 +223,7 @@ export async function listMyGroups(userId: number): Promise<GroupSummary[]> {
       group: {
         include: {
           _count: { select: { members: true, posts: true } },
+          cover: { select: { updatedAt: true } },
         },
       },
     },
@@ -265,7 +282,10 @@ export async function searchPublicGroups(
       orderBy: { members: { _count: 'desc' } },
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
-      include: { _count: { select: { members: true, posts: true } } },
+      include: {
+        _count: { select: { members: true, posts: true } },
+        cover: { select: { updatedAt: true } },
+      },
     }),
     prisma.group.count({ where }),
   ]);
@@ -293,16 +313,21 @@ export async function searchPublicGroups(
 export async function findByCode(userId: number, code: string): Promise<GroupSummary> {
   const group = await prisma.group.findUnique({
     where: { code },
-    include: { _count: { select: { members: true, posts: true } } },
+    include: {
+      _count: { select: { members: true, posts: true } },
+      cover: { select: { updatedAt: true } },
+    },
   });
   if (!group) throw new NotFoundError('Không tìm thấy nhóm nào có mã này');
 
   const states = await loadViewerStates(userId, [group.id]);
-  return toSummary(group, {
+  const summary = toSummary(group, {
     memberCount: group._count.members,
     postCount: group._count.posts,
     viewerState: states.get(group.id) ?? GroupViewerState.NONE,
   });
+  // Người ngoài tra ra nhóm riêng tư bằng mã thì URL ảnh mang theo mã đó làm quyền xem.
+  return summary.coverUrl ? { ...summary, coverUrl: `${summary.coverUrl}&code=${code}` } : summary;
 }
 
 /**
@@ -315,7 +340,11 @@ export async function getGroupDetail(groupId: number, userId: number): Promise<G
 
   const group = await prisma.group.findUniqueOrThrow({
     where: { id: groupId },
-    include: { _count: { select: { members: true, posts: true } }, blockedBy: { select: { name: true } } },
+    include: {
+      _count: { select: { members: true, posts: true } },
+      blockedBy: { select: { name: true } },
+      cover: { select: { updatedAt: true } },
+    },
   });
 
   const members = await prisma.groupMember.findMany({
@@ -369,7 +398,10 @@ export async function getGroupDetail(groupId: number, userId: number): Promise<G
 async function getGroupSummary(groupId: number, userId: number): Promise<GroupSummary> {
   const group = await prisma.group.findUniqueOrThrow({
     where: { id: groupId },
-    include: { _count: { select: { members: true, posts: true } } },
+    include: {
+      _count: { select: { members: true, posts: true } },
+      cover: { select: { updatedAt: true } },
+    },
   });
   const states = await loadViewerStates(userId, [groupId]);
   const pending = await countPendingByGroup([groupId]);
@@ -557,6 +589,7 @@ export async function listMyJoinRequests(userId: number): Promise<MyJoinRequestR
         include: {
           _count: { select: { members: true, posts: true } },
           blockedBy: { select: { name: true } },
+          cover: { select: { updatedAt: true } },
         },
       },
     },
@@ -1022,7 +1055,7 @@ export function toBlockInfo(
 }
 
 function toSummary(
-  group: Group & { blockedBy?: { name: string } | null },
+  group: Group & { blockedBy?: { name: string } | null; cover: { updatedAt: Date } | null },
   extra: {
     memberCount: number;
     postCount: number;
@@ -1043,5 +1076,9 @@ function toSummary(
     viewerState: extra.viewerState,
     pendingCount: extra.pendingCount ?? 0,
     block: toBlockInfo(group),
+    coverUrl:
+      group.cover && !group.blockedAt
+        ? `/groups/${group.id}/cover?v=${group.cover.updatedAt.getTime()}`
+        : null,
   };
 }
