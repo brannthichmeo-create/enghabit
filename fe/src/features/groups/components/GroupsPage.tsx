@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowRight,
   Check,
@@ -531,6 +531,49 @@ function JoinByCodeModal({ open, onClose }: { open: boolean; onClose: () => void
     setInput((prev) => (prev.length >= GROUP_CODE_LENGTH ? prev : prev + digit));
   };
 
+  // Nghe bàn phím ở `document`, không dựa vào ô nhập ẩn: hộp thoại đưa focus vào khung của
+  // nó lúc mở (xem `useDialogFocus`), nên ô ẩn không giữ được focus và gõ số không ăn.
+  useEffect(() => {
+    if (!open) return;
+
+    // Đang gõ ở một ô chữ khác (không phải ô mã) thì phím thuộc về ô đó.
+    const isOtherField = (target: EventTarget | null): boolean =>
+      (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) &&
+      target.id !== 'group-code-input';
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isOtherField(event.target)) return;
+
+      if (/^\d$/.test(event.key)) {
+        event.preventDefault();
+        setInput((prev) => (prev.length >= GROUP_CODE_LENGTH ? prev : prev + event.key));
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        setInput((prev) => prev.slice(0, -1));
+      } else if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
+        // Đang đứng trên một nút thì Enter là bấm nút đó.
+        event.preventDefault();
+        if (input.length === GROUP_CODE_LENGTH) setCode(input);
+      }
+    };
+
+    // Dán mã bạn bè gửi: chỉ lấy chữ số, bỏ khoảng trắng và gạch.
+    const onPaste = (event: ClipboardEvent): void => {
+      if (isOtherField(event.target)) return;
+      const digits = event.clipboardData?.getData('text').replace(/\D/g, '') ?? '';
+      if (!digits) return;
+      event.preventDefault();
+      setInput(digits.slice(0, GROUP_CODE_LENGTH));
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('paste', onPaste);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('paste', onPaste);
+    };
+  }, [open, input]);
+
   return (
     <Modal open={open} onClose={close} title={t('Nhập mã nhóm')} size="md">
       {/*
@@ -549,8 +592,7 @@ function JoinByCodeModal({ open, onClose }: { open: boolean; onClose: () => void
           if (input.length === GROUP_CODE_LENGTH) setCode(input);
         }}
       >
-        {/* Ô nhập thật — ẩn khỏi mắt nhưng vẫn giữ bàn phím vật lý dùng được, không chỉ
-            bấm bằng bàn số ảo bên dưới mới gõ được. */}
+        {/* Ô nhập thật, ẩn khỏi mắt: cho trình đọc màn hình đọc được mã đang gõ. */}
         <label className="sr-only" htmlFor="group-code-input">
           {t('Mã nhóm')}
         </label>
@@ -559,7 +601,6 @@ function JoinByCodeModal({ open, onClose }: { open: boolean; onClose: () => void
           value={input}
           inputMode="numeric"
           maxLength={GROUP_CODE_LENGTH}
-          autoFocus
           onChange={(e) => setInput(e.target.value.replace(/\D/g, '').slice(0, GROUP_CODE_LENGTH))}
           className="sr-only"
         />
@@ -599,6 +640,7 @@ function JoinByCodeModal({ open, onClose }: { open: boolean; onClose: () => void
                     <button
                       key={key}
                       type="button"
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setInput((prev) => prev.slice(0, -1))}
                       disabled={input.length === 0}
                       aria-label={t('Xoá một chữ số')}
@@ -613,6 +655,7 @@ function JoinByCodeModal({ open, onClose }: { open: boolean; onClose: () => void
                   <button
                     key={key}
                     type="button"
+                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => appendDigit(key)}
                     className="flex-1 rounded-xl border border-line-control bg-surface py-2.5 text-lg font-medium text-content transition-colors hover:border-brand hover:bg-sunken"
                   >
