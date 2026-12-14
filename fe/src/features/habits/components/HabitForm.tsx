@@ -121,7 +121,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       <ErrorMessage>{errorMessage}</ErrorMessage>
 
-      <Field label={t('Tên thói quen')}>
+      <Field label={t('Tên thói quen')} required>
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -132,11 +132,8 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
 
       <Field
         label={t('Cách đánh dấu')}
-        hint={
-          isAuto
-            ? t('Tự đánh dấu xong khi bạn học trong ứng dụng, không cần bấm check-in.')
-            : t('Bạn tự bấm check-in. Mỗi ngày chỉ một lượt tự tích được tính vào chuỗi và XP.')
-        }
+        required
+        hint={isAuto ? t('Tự xong khi bạn học trong app.') : t('Bạn tự bấm check-in, mỗi ngày tính một lượt.')}
       >
         <Select value={autoActivity} onChange={(e) => setAutoActivity(e.target.value as HabitAutoActivity | '')}>
           <option value="">{t('Tự tích (việc làm ngoài ứng dụng)')}</option>
@@ -152,6 +149,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
         <Field
           label={isAuto ? t('Số {unit} mỗi lần', { unit: unitLabel }) : t('Lượng mỗi lần (tuỳ chọn)')}
           hint={isAuto ? undefined : t('Bỏ trống nếu chỉ cần đánh dấu đã làm.')}
+          required={isAuto}
         >
           <Input
             type="number"
@@ -171,7 +169,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
 
         <Field
           label={t('Mức tối thiểu (tuỳ chọn)')}
-          hint={t('Ngày bận làm được mức này vẫn tính là đã làm.')}
+          hint={t('Đạt mức này vẫn tính là đã làm.')}
         >
           <Input
             type="number"
@@ -184,7 +182,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('Tần suất')}>
+        <Field label={t('Tần suất')} required>
           <Select value={frequency} onChange={(e) => setFrequency(e.target.value as HabitFrequency)}>
             <option value={HabitFrequency.DAILY}>{t('Hằng ngày')}</option>
             <option value={HabitFrequency.WEEKLY}>{t('Hằng tuần')}</option>
@@ -193,7 +191,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
         </Field>
 
         {frequency === HabitFrequency.WEEKLY && (
-          <Field label={t('Số lần mỗi tuần')} hint={t('Làm hôm nào trong tuần cũng được.')}>
+          <Field label={t('Số lần mỗi tuần')} hint={t('Làm hôm nào trong tuần cũng được.')} required>
             <Input
               type="number"
               min={1}
@@ -207,7 +205,7 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
       </div>
 
       {frequency === HabitFrequency.CUSTOM && (
-        <Field label={t('Chọn các ngày trong tuần')}>
+        <Field label={t('Chọn các ngày trong tuần')} required>
           <div className="mt-1 flex flex-wrap gap-2">
             {WEEKDAY_LABELS.map((label, index) => {
               const day = index + 1;
@@ -235,8 +233,8 @@ export function HabitForm({ habit, onDone }: { habit?: Habit; onDone: () => void
         label={t('Giờ nhắc (tuỳ chọn)')}
         hint={
           frequency === HabitFrequency.WEEKLY
-            ? t('Nhắc mỗi ngày tới khi làm đủ số lần của tuần.')
-            : t('Theo múi giờ của bạn. Đã làm xong thì không nhắc nữa.')
+            ? t('Nhắc hằng ngày tới khi đủ số lần.')
+            : t('Làm xong rồi thì không nhắc.')
         }
       >
         <Input type="time" value={reminderTime} onChange={(e) => setReminderTime(e.target.value)} />

@@ -62,6 +62,8 @@ export function LoginPage(): JSX.Element {
             onChange={(e) => setForm({ ...form, identifier: e.target.value })}
             error={fieldErrors.identifier}
             placeholder={t('Nhập email hoặc tên tài khoản')}
+            maxLength={190}
+            required
             autoComplete="username"
             autoFocus
           />
@@ -75,6 +77,8 @@ export function LoginPage(): JSX.Element {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             error={fieldErrors.password}
             placeholder={t('Nhập mật khẩu')}
+            maxLength={72}
+            required
             autoComplete="current-password"
           />
           <div className="mt-2 text-right">

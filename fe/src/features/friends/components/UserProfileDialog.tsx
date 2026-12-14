@@ -59,12 +59,12 @@ export function UserProfileDialog({ publicId, onClose }: { publicId: string; onC
             <div className="rounded-lg bg-sunken p-3"><Flame className="mx-auto h-4 w-4 text-brand" /><strong className="block text-content">{profile.data.currentStreak}</strong><span className="text-xs text-content-muted">{t('ngày chuỗi')}</span></div>
             <div className="rounded-lg bg-sunken p-3"><Users className="mx-auto h-4 w-4 text-brand" /><strong className="block text-content">{profile.data.monthlyActivities}</strong><span className="text-xs text-content-muted">{t('hoạt động tháng')}</span></div>
           </div>
-          {friendsEnabled && <div className="mt-5 flex items-center justify-between gap-2">
-            {/* Chỉ nhắn được với bạn bè (xem chat.service). Ô trống giữ chỗ để nhóm nút bên phải không nhảy sang trái. */}
+          {friendsEnabled && <div className="mt-5 flex items-center justify-start gap-2">
+            {/* Chỉ nhắn được với bạn bè (xem chat.service). Nút nằm bên trái như mọi hộp thoại. */}
             {chatEnabled && profile.data.relation === 'FRIENDS'
               ? <Button size="sm" variant="secondary" aria-label={t('Nhắn tin với {name}', { name: profile.data.name })} title={t('Nhắn tin')} onClick={() => { onClose(); navigate(`/chat/${profile.data!.userId}`); }}><MessageCircle className="h-4 w-4" /></Button>
-              : <span />}
-            <div className="flex justify-end gap-2">
+              : null}
+            <div className="flex justify-start gap-2">
               {profile.data.relation === 'NONE' && <Button onClick={() => send.mutate(profile.data.publicId)} disabled={send.isPending}>{t('Thêm bạn bè')}</Button>}
               {profile.data.relation === 'OUTGOING_PENDING' && <Button variant="secondary" onClick={() => removeRequest.mutate(profile.data.friendshipId!)}>{t('Thu hồi lời mời')}</Button>}
               {profile.data.relation === 'INCOMING_PENDING' && <><Button variant="secondary" onClick={() => removeRequest.mutate(profile.data.friendshipId!)}>{t('Từ chối')}</Button><Button onClick={() => accept.mutate(profile.data.friendshipId!)}>{t('Chấp nhận')}</Button></>}

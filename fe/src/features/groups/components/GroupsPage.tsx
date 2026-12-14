@@ -40,6 +40,7 @@ import {
   PageHeader,
   Select,
   SkeletonList,
+  Textarea,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
@@ -189,8 +190,8 @@ function MyGroupsTab(): JSX.Element {
 
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-on-page-soft">{t('Vai trò')}</span>
+      <div className="mb-4 flex items-center gap-2">
+        <span className="shrink-0 text-sm text-on-page-soft">{t('Vai trò')}</span>
         <div className="w-52">
           {/* `!mt-0`: ô chọn mặc định có khoảng đệm trên để đứng dưới nhãn của `Field`;
               ở đây nhãn đứng NGANG hàng nên khoảng đó đẩy ô tụt xuống lệch khỏi chữ "Vai trò". */}
@@ -216,7 +217,7 @@ function MyGroupsTab(): JSX.Element {
         <EmptyState
           icon={Users}
           title={t('Bạn chưa ở nhóm nào')}
-          description={t('Tạo một nhóm mới, hoặc sang tab Khám phá nhóm để xin vào một nhóm công khai.')}
+          description={t('Tạo nhóm mới hoặc tìm nhóm ở tab Khám phá nhóm.')}
         />
       )}
 
@@ -270,13 +271,13 @@ function DiscoverTab(): JSX.Element {
     <section>
       <form
         noValidate
-        className="mb-4 flex flex-wrap gap-2 sm:flex-nowrap"
+        className="mb-4 flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           setSearch(input.trim());
         }}
       >
-        <div className="relative w-full sm:flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-muted"
             aria-hidden
@@ -294,7 +295,7 @@ function DiscoverTab(): JSX.Element {
             setRequestStatus(event.target.value as 'ALL' | 'REQUESTED' | 'NOT_REQUESTED')
           }
           aria-label={t('Lọc theo trạng thái yêu cầu')}
-          className="!mt-0 w-full sm:w-40"
+          className="!mt-0 w-36 shrink-0"
         >
           <option value="ALL">{t('Tất cả')}</option>
           <option value="REQUESTED">{t('Đã yêu cầu')}</option>
@@ -312,7 +313,7 @@ function DiscoverTab(): JSX.Element {
         <EmptyState
           icon={Search}
           title={t('Không có nhóm công khai nào khớp')}
-          description={t('Nhóm riêng tư không hiện ở đây — muốn vào thì cần mã 8 số.')}
+          description={t('Nhóm riêng tư chỉ vào được bằng mã 8 số.')}
         />
       )}
 
@@ -347,7 +348,7 @@ function PendingTab(): JSX.Element {
         <EmptyState
           icon={Clock}
           title={t('Không có yêu cầu nào đang chờ')}
-          description={t('Yêu cầu vào nhóm bạn gửi sẽ hiện ở đây cho tới khi trưởng nhóm duyệt.')}
+          description={t('Yêu cầu bạn gửi sẽ hiện ở đây.')}
         />
       )}
 
@@ -696,7 +697,7 @@ function CreateGroupForm({ onDone }: { onDone: () => void }): JSX.Element {
       <form noValidate onSubmit={submit} className="space-y-4">
         {error && <ErrorMessage>{error}</ErrorMessage>}
 
-        <Field label={t('Tên nhóm')}>
+        <Field label={t('Tên nhóm')} required>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -706,17 +707,15 @@ function CreateGroupForm({ onDone }: { onDone: () => void }): JSX.Element {
           />
         </Field>
 
-        <label className="block">
-          <span className="text-sm font-medium text-content-soft">{t('Mô tả nhóm')}</span>
-          <textarea
+        <Field label={t('Mô tả nhóm')}>
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
             maxLength={500}
-            placeholder={t('Không bắt buộc — vài dòng để người khác biết nhóm này làm gì')}
-            className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
+            placeholder={t('Nhóm này để làm gì?')}
           />
-        </label>
+        </Field>
 
         <Toggle
           checked={isPublic}
@@ -724,8 +723,8 @@ function CreateGroupForm({ onDone }: { onDone: () => void }): JSX.Element {
           label={t('Nhóm công khai')}
           hint={
             isPublic
-              ? t('Ai cũng tìm thấy nhóm này khi tìm theo tên.')
-              : t('Nhóm riêng tư: chỉ vào được nếu biết mã 8 số của nhóm.')
+              ? t('Ai cũng tìm thấy nhóm theo tên.')
+              : t('Chỉ vào được bằng mã 8 số.')
           }
         />
 
@@ -736,7 +735,7 @@ function CreateGroupForm({ onDone }: { onDone: () => void }): JSX.Element {
           hint={
             requireApproval
               ? t('Người xin vào phải chờ trưởng nhóm duyệt.')
-              : t('Ai có mã hoặc tìm thấy nhóm đều vào được ngay.')
+              : t('Ai cũng vào được ngay.')
           }
         />
 
@@ -778,7 +777,7 @@ function GroupCreatedModal({ code, onClose }: { code: string; onClose: () => voi
     <Modal open onClose={onClose} closeOnBackdrop={false} title={t('Đã tạo nhóm')}>
       <p>
         {t(
-          'Đây là mã 8 số duy nhất để mời người khác vào nhóm riêng tư này — chép lại trước khi đóng, màn hình sau sẽ không hiện lại mã này.',
+          'Mã 8 số để mời người khác vào nhóm. Hãy chép lại trước khi đóng.',
         )}
       </p>
 

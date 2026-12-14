@@ -227,10 +227,10 @@ export function ImportCardsModal({ open, onClose }: { open: boolean; onClose: ()
       <div className="space-y-4">
         <div className="space-y-1">
           <p>
-            {t('Mỗi dòng là một thẻ. Bắt buộc có cột Từ và Nghĩa; Phiên âm và Câu ví dụ không bắt buộc. Dòng đầu là tên cột thì hệ thống tự nhận ra.')}
+            {t('Mỗi dòng một thẻ. Cột bắt buộc: Từ, Nghĩa. Cột tuỳ chọn: Phiên âm, Câu ví dụ.')}
           </p>
           <p className="text-xs text-content-muted">
-            {t('Nhận file .csv (UTF-8) hoặc .xlsx, tối đa {mb} MB và {max} thẻ mỗi lần.', {
+            {t('File .csv (UTF-8) hoặc .xlsx, tối đa {mb} MB, {max} thẻ.', {
               mb: MAX_FILE_MB,
               max: CARD_IMPORT_MAX_ROWS,
             })}
@@ -281,11 +281,11 @@ export function ImportCardsModal({ open, onClose }: { open: boolean; onClose: ()
               {target === 'new' ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <Field label={t('Tên bộ thẻ')}>
+                    <Field label={t('Tên bộ thẻ')} required>
                       <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={SET_NAME_MAX_LENGTH} />
                     </Field>
                   </div>
-                  <Field label={t('Trình độ')}>
+                  <Field label={t('Trình độ')} required>
                     <Select value={level} onChange={(e) => setLevel(e.target.value as VocabLevel)}>
                       {Object.values(VocabLevel).map((value) => (
                         <option key={value} value={value}>
@@ -294,7 +294,7 @@ export function ImportCardsModal({ open, onClose }: { open: boolean; onClose: ()
                       ))}
                     </Select>
                   </Field>
-                  <Field label={t('Ai được xem')}>
+                  <Field label={t('Ai được xem')} required>
                     <Select value={visibility} onChange={(e) => setVisibility(e.target.value as StudySetVisibility)}>
                       <option value={StudySetVisibility.PRIVATE}>{t('Riêng tư')}</option>
                       <option value={StudySetVisibility.PUBLIC}>{t('Công khai')}</option>
@@ -302,7 +302,7 @@ export function ImportCardsModal({ open, onClose }: { open: boolean; onClose: ()
                   </Field>
                 </div>
               ) : (
-                <Field label={t('Bộ thẻ')}>
+                <Field label={t('Bộ thẻ')} required>
                   <Select
                     value={existingId ?? ''}
                     onChange={(e) => setExistingId(e.target.value ? Number(e.target.value) : null)}
@@ -389,7 +389,7 @@ function PreviewTable({ preview }: { preview: CardImportPreview }): JSX.Element 
       )}
       {!preview.hasHeader && (
         <p className="text-xs text-content-muted">
-          {t('Không thấy dòng tên cột nên đọc theo thứ tự: Từ, Nghĩa, Phiên âm, Câu ví dụ.')}
+          {t('Không có dòng tên cột: đọc theo thứ tự Từ, Nghĩa, Phiên âm, Câu ví dụ.')}
         </p>
       )}
 

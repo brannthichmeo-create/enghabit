@@ -9,6 +9,7 @@ import {
   ErrorMessage,
   Field,
   Input,
+  RequiredMark,
   SkeletonList,
   Switch,
 } from '../../../shared/components/ui';
@@ -78,7 +79,7 @@ export function ReminderSettings(): JSX.Element {
           checked={isEnabled}
           onChange={setIsEnabled}
           label={t('Bật nhắc nhở học tập')}
-          hint={t('Tắt thì không nhận bất kỳ nhắc nhở tự động nào.')}
+          hint={t('Tắt thì không nhận nhắc nhở nào.')}
         />
 
         <div className={`mt-5 space-y-3 border-t border-line pt-4 ${isEnabled ? '' : 'pointer-events-none opacity-70'}`}>
@@ -86,13 +87,13 @@ export function ReminderSettings(): JSX.Element {
             checked={remindStreakAtRisk}
             onChange={setRemindStreakAtRisk}
             label={t('Cảnh báo chuỗi sắp đứt')}
-            hint={t('Gửi lúc 21:30 nếu hôm đó bạn chưa học và đang có chuỗi.')}
+            hint={t('Gửi lúc 21:30 nếu hôm đó bạn chưa học.')}
           />
           <Toggle
             checked={remindReviewDue}
             onChange={setRemindReviewDue}
             label={t('Nhắc thẻ tới hạn ôn')}
-            hint={t('Lời nhắc hằng ngày sẽ kèm số thẻ flashcard cần ôn.')}
+            hint={t('Lời nhắc kèm số thẻ cần ôn.')}
           />
         </div>
 
@@ -319,13 +320,13 @@ function ReminderForm({
     <div className="animate-slide-up rounded-xl border border-line bg-sunken p-4">
       <div className="flex flex-wrap gap-4">
         <div className="w-[140px]">
-          <Field label={t('Giờ nhắc')} hint={t('Theo múi giờ trong trang cá nhân của bạn.')}>
+          <Field label={t('Giờ nhắc')} hint={t('Theo múi giờ của bạn.')} required>
             <Input type="time" value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)} />
           </Field>
         </div>
 
         <div className="min-w-[200px] flex-1">
-          <Field label={t('Tên lời nhắc (tuỳ chọn)')} hint={t('Ví dụ: Trước khi đi làm')}>
+          <Field label={t('Tên lời nhắc (tuỳ chọn)')}>
             <Input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -337,7 +338,10 @@ function ReminderForm({
       </div>
 
       <div className="mt-4">
-        <p className="text-sm font-medium text-content-soft">{t('Ngày trong tuần')}</p>
+        <p className="text-sm font-medium text-content-soft">
+          {t('Ngày trong tuần')}
+          <RequiredMark />
+        </p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {WEEKDAY_LABELS.map((weekday, index) => {
             const day = index + 1;

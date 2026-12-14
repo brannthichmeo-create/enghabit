@@ -68,7 +68,7 @@ export function LibraryPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Thư viện')}
-        description={t('Khám phá bộ thẻ công khai hoặc tự tạo bộ thẻ của riêng bạn')}
+        description={t('Khám phá hoặc tự tạo bộ thẻ')}
       />
 
       <div className="space-y-3">
@@ -78,7 +78,7 @@ export function LibraryPage(): JSX.Element {
           badge={<DateBadge />}
           title={t('Bộ thẻ của tôi')}
           tag={mine.data ? t('{n} bộ', { n: mine.data.length }) : undefined}
-          description={t('Bộ bạn tự soạn, cả riêng tư lẫn công khai. Sửa thẻ, đổi chế độ hoặc học tiếp từ đây.')}
+          description={t('Bộ thẻ bạn tự soạn.')}
           action={
             <button type="button" onClick={() => showTab('mine')} className="ui-press rounded-lg px-3 py-2 text-sm font-semibold text-content hover:bg-sunken">
               {t('Xem')}
@@ -93,7 +93,7 @@ export function LibraryPage(): JSX.Element {
             </span>
           }
           title={t('Tạo bộ thẻ mới')}
-          description={t('Tự soạn từng thẻ, hoặc nhập cả danh sách từ file Excel/CSV.')}
+          description={t('Tự soạn hoặc nhập từ file Excel/CSV.')}
           action={
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="ghost" size="sm" icon={FileSpreadsheet} onClick={() => setImporting(true)}>
@@ -265,8 +265,8 @@ function FilterBar({
   const t = useT();
 
   return (
-    <div className="mb-4 mt-6 flex flex-wrap items-center gap-2">
-      <div className="ui-segment flex gap-0.5 rounded-xl border border-line-strong bg-surface p-1" role="tablist" aria-label={t('Loại danh sách')}>
+    <div className="mb-4 mt-6 flex flex-wrap items-center gap-2 lg:flex-nowrap">
+      <div className="ui-segment shrink-0 flex gap-0.5 rounded-xl border border-line-strong bg-surface p-1" role="tablist" aria-label={t('Loại danh sách')}>
         {TABS.map(({ key, label }) => (
           <button
             key={key}
@@ -296,7 +296,7 @@ function FilterBar({
         options={Object.values(StudySetProgressFilter).map((value) => ({ value, label: t(PROGRESS_LABELS[value]) }))}
       />
 
-      <label className="ui-control relative ml-auto flex w-full items-center rounded-xl border border-line-strong bg-surface sm:w-64">
+      <label className="ui-control relative ml-auto flex w-full min-w-0 items-center rounded-xl border border-line-strong bg-surface lg:w-56">
         <span className="pointer-events-none flex h-full items-center pl-3 text-content-muted">
           <Search className="h-4 w-4" aria-hidden />
         </span>
@@ -389,7 +389,7 @@ function DiscoverTab({ filters }: { filters: Filters }): JSX.Element {
         <EmptyState
           icon={Library}
           title={filtered ? t('Không tìm thấy bộ thẻ nào') : t('Chưa có bộ thẻ công khai nào')}
-          description={filtered ? t('Thử từ khoá hoặc bộ lọc khác, hoặc tự tạo một bộ thẻ.') : undefined}
+          description={filtered ? t('Thử từ khoá hoặc bộ lọc khác.') : undefined}
         />
       )}
 
@@ -457,7 +457,7 @@ function MineTab({
       <EmptyState
         icon={FolderOpen}
         title={t('Bạn chưa tạo bộ thẻ nào')}
-        description={t('Tạo bộ thẻ riêng để học đúng những từ bạn cần.')}
+        description={t('Tạo bộ thẻ để học đúng từ bạn cần.')}
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="secondary" icon={FileSpreadsheet} onClick={onImport}>

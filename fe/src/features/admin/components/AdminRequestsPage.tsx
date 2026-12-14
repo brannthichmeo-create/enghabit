@@ -13,8 +13,10 @@ import {
   Card,
   EmptyState,
   ErrorMessage,
+  Field,
   PageHeader,
   SkeletonList,
+  Textarea,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
 import { useToast } from '../../../shared/components/Toast';
@@ -185,20 +187,19 @@ function PendingRow({ row }: { row: ResetRequestRow }): JSX.Element {
           </>
         }
       >
-        <p className="mb-2">
-          {t('Người dùng sẽ đọc được lý do này, nên hãy nói rõ họ cần làm gì tiếp theo.')}
-        </p>
-        <textarea
-          value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-            setReasonError(null);
-          }}
-          rows={3}
-          autoFocus
-          placeholder={t('Ví dụ: Không xác minh được danh tính. Vui lòng liên hệ trực tiếp giáo vụ.')}
-          className="w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
-        />
+        <Field label={t('Lý do')} hint={t('Người dùng sẽ đọc lý do này.')} required>
+          <Textarea
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setReasonError(null);
+            }}
+            rows={3}
+            maxLength={500}
+            autoFocus
+            placeholder={t('Ví dụ: Không xác minh được danh tính. Vui lòng liên hệ trực tiếp giáo vụ.')}
+          />
+        </Field>
         {reasonError && <p className="mt-1.5 text-sm text-danger">{reasonError}</p>}
       </Modal>
     </div>

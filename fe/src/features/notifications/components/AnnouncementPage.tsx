@@ -11,6 +11,7 @@ import {
   PageHeader,
   SectionTitle,
   Select,
+  Textarea,
 } from '../../../shared/components/ui';
 import { useToast } from '../../../shared/components/Toast';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
@@ -83,7 +84,7 @@ export function AnnouncementPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Gửi thông báo')}
-        description={t('Thông báo thủ công tới người dùng, hiện trong chuông thông báo của họ')}
+        description={t('Gửi thông báo tới chuông của người dùng')}
       />
       <AdminLogTabs targetTypes={[AuditTargetType.ANNOUNCEMENT]} mainLabel="Soạn thông báo">
         <div className="grid gap-6 lg:grid-cols-2">
@@ -92,32 +93,29 @@ export function AnnouncementPage(): JSX.Element {
               {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
               {send.isError && <ErrorMessage>{getErrorMessage(send.error)}</ErrorMessage>}
 
-              <Field label={t('Tiêu đề')}>
+              <Field label={t('Tiêu đề')} required>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t('Ví dụ: Bổ sung 20 từ vựng chủ đề Du lịch')}
+                  placeholder={t('Nhập tiêu đề thông báo')}
                   maxLength={150}
                 />
               </Field>
 
               <div className="mt-4">
-                <label className="block">
-                  <span className="text-sm font-medium text-content-soft">{t('Nội dung')}</span>
-                  <textarea
+                <Field label={t('Nội dung')} required>
+                  <Textarea
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     rows={4}
                     maxLength={500}
-                    placeholder={t('Nội dung ngắn gọn, người đọc chỉ liếc qua trong chuông thông báo.')}
-                    className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
+                    placeholder={t('Nhập nội dung thông báo.')}
                   />
-                  <span className="mt-1 block text-xs text-content-muted">{t('{n}/500 ký tự', { n: body.length })}</span>
-                </label>
+                </Field>
               </div>
 
               <div className="mt-4">
-                <Field label={t('Gửi cho')}>
+                <Field label={t('Gửi cho')} required>
                   <Select value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
                     <option value="all">{t('Tất cả người dùng')}</option>
                     <option value={UserRole.USER}>{t('Chỉ người học')}</option>
@@ -128,10 +126,10 @@ export function AnnouncementPage(): JSX.Element {
 
               <div className="mt-4">
                 <Field
-                  label={t('Đường dẫn kèm theo (không bắt buộc)')}
-                  hint={t('Đường dẫn trong app, vd "/learn". Bỏ trống thì thông báo không bấm được.')}
+                  label={t('Đường dẫn (không bắt buộc)')}
+                  hint={t('Trang trong app, vd "/learn".')}
                 >
-                  <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/learn" />
+                  <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/learn" maxLength={120} />
                 </Field>
               </div>
 

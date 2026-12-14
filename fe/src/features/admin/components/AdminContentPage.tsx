@@ -41,7 +41,7 @@ export function AdminContentPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Nội dung học tập')}
-        description={t('Bộ thẻ Hệ thống luôn công khai: mọi người học thấy ngay trong Thư viện')}
+        description={t('Bộ thẻ Hệ thống, mọi người học đều thấy')}
         action={
           logTab ? undefined : (
             <Button icon={Plus} onClick={() => setCreating(true)}>
@@ -58,7 +58,7 @@ export function AdminContentPage(): JSX.Element {
           <EmptyState
             icon={Library}
             title={t('Chưa có bộ thẻ Hệ thống nào')}
-            description={t('Bộ thẻ tạo ở đây hiện ngay cho mọi người học trong Thư viện.')}
+            description={t('Bộ thẻ tạo ở đây hiện ngay trong Thư viện.')}
             action={
               <Button icon={Plus} onClick={() => setCreating(true)}>
                 {t('Tạo bộ thẻ')}

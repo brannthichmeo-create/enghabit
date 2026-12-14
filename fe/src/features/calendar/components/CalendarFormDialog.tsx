@@ -65,17 +65,17 @@ export function CalendarFormDialog({ open, onClose, onSubmit, saving, error, ini
 
   return (
     <Modal open={open} onClose={() => void requestClose()} title={event ? t('Sửa lịch') : t('Tạo lịch')} size="lg" closeOnBackdrop={false}
-      footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => void requestClose()}>{t('Huỷ')}</Button><Button type="submit" form="calendar-form" loading={saving}>{event ? t('Cập nhật') : t('Tạo lịch')}</Button></div>}>
+      footer={<div className="flex justify-start gap-2"><Button variant="secondary" onClick={() => void requestClose()}>{t('Huỷ')}</Button><Button type="submit" form="calendar-form" loading={saving}>{event ? t('Cập nhật') : t('Tạo lịch')}</Button></div>}>
       <form id="calendar-form" onSubmit={submit} className="space-y-4">
         {error && <ErrorMessage>{error}</ErrorMessage>}
-        <Field label={t('Tiêu đề')} error={fieldErrors.title} hint={`${title.length}/${CALENDAR_TITLE_MAX}`}>
+        <Field label={t('Tiêu đề')} error={fieldErrors.title} required>
           <Input value={title} maxLength={CALENDAR_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} autoFocus />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('Bắt đầu')} error={fieldErrors.startsAt}><Input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></Field>
-          <Field label={t('Kết thúc')} error={fieldErrors.endsAt}><Input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></Field>
+          <Field label={t('Bắt đầu')} error={fieldErrors.startsAt} required><Input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></Field>
+          <Field label={t('Kết thúc')} error={fieldErrors.endsAt} required><Input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></Field>
         </div>
-        <Field label={t('Lặp lại')}>
+        <Field label={t('Lặp lại')} required>
           <Select value={recurrence} onChange={(e) => setRecurrence(e.target.value as CalendarRecurrence)}>
             <option value={CalendarRecurrence.NONE}>{t('Không lặp')}</option>
             <option value={CalendarRecurrence.DAILY}>{t('Hằng ngày')}</option>
@@ -84,8 +84,8 @@ export function CalendarFormDialog({ open, onClose, onSubmit, saving, error, ini
             <option value={CalendarRecurrence.YEARLY}>{t('Hằng năm')}</option>
           </Select>
         </Field>
-        {recurrence !== CalendarRecurrence.NONE && <Field label={t('Ngày kết thúc chuỗi')} error={fieldErrors.recurrenceEndsAt}><Input type="date" value={recurrenceEndsAt} onChange={(e) => setRecurrenceEndsAt(e.target.value)} /></Field>}
-        <Field label={t('Ghi chú')} error={fieldErrors.notes} hint={`${notes.length}/${CALENDAR_NOTES_MAX}`}>
+        {recurrence !== CalendarRecurrence.NONE && <Field label={t('Ngày kết thúc chuỗi')} error={fieldErrors.recurrenceEndsAt} required><Input type="date" value={recurrenceEndsAt} onChange={(e) => setRecurrenceEndsAt(e.target.value)} /></Field>}
+        <Field label={t('Ghi chú')} error={fieldErrors.notes}>
           <Textarea value={notes} maxLength={CALENDAR_NOTES_MAX} rows={4} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </form>

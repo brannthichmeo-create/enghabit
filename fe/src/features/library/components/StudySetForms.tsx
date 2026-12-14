@@ -12,7 +12,7 @@ import {
   type StudySetSummary,
 } from '@enghabit/shared';
 import { getErrorMessage } from '../../../shared/lib/api-client';
-import { Button, ErrorMessage, Field, Input, Select } from '../../../shared/components/ui';
+import { Button, ErrorMessage, Field, Input, RequiredMark, Select, Textarea } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
 import { useToast } from '../../../shared/components/Toast';
 import { VOCAB_LEVEL_LABELS } from '../../../shared/lib/labels';
@@ -24,9 +24,6 @@ import {
   useUpdateCard,
   useUpdateStudySet,
 } from '../library.hooks';
-
-const TEXTAREA_CLASS =
-  'mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10';
 
 // ---------------------------------------------------------------------------
 // Tạo / sửa bộ thẻ
@@ -127,22 +124,15 @@ export function StudySetFormDialog({
       <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
         {error && <ErrorMessage>{error}</ErrorMessage>}
 
-        <Field label={t('Tên bộ thẻ')}>
+        <Field label={t('Tên bộ thẻ')} required>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus />
         </Field>
 
-        <label className="block">
-          <span className="text-sm font-medium text-content-soft">{t('Mô tả (không bắt buộc)')}</span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            maxLength={1000}
-            className={TEXTAREA_CLASS}
-          />
-        </label>
+        <Field label={t('Mô tả (không bắt buộc)')}>
+          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={1000} />
+        </Field>
 
-        <Field label={t('Trình độ')}>
+        <Field label={t('Trình độ')} required>
           <Select value={level} onChange={(e) => setLevel(e.target.value as VocabLevel)}>
             {Object.values(VocabLevel).map((value) => (
               <option key={value} value={value}>
@@ -155,11 +145,14 @@ export function StudySetFormDialog({
         {publicOnly ? (
           <p className="flex items-start gap-2 rounded-lg bg-sunken px-3 py-2.5 text-sm text-content-soft">
             <Globe className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" aria-hidden />
-            {t('Bộ thẻ Hệ thống luôn công khai: mọi người học thấy ngay trong Thư viện, tác giả hiện là "Hệ thống".')}
+            {t('Bộ thẻ Hệ thống luôn công khai.')}
           </p>
         ) : (
           <fieldset>
-            <legend className="text-sm font-medium text-content-soft">{t('Ai được xem')}</legend>
+            <legend className="text-sm font-medium text-content-soft">
+              {t('Ai được xem')}
+              <RequiredMark />
+            </legend>
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               <VisibilityOption
                 selected={visibility === StudySetVisibility.PRIVATE}
@@ -172,14 +165,14 @@ export function StudySetFormDialog({
                 selected={visibility === StudySetVisibility.PUBLIC}
                 icon={Globe}
                 label={t('Công khai')}
-                hint={t('Ai cũng tìm thấy, học và chia sẻ được')}
+                hint={t('Ai cũng tìm thấy và học được')}
                 onClick={() => setVisibility(StudySetVisibility.PUBLIC)}
               />
             </div>
           </fieldset>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-start gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('Huỷ')}
           </Button>
@@ -304,10 +297,10 @@ export function CardFormView({
     <form noValidate onSubmit={(e) => void submit(e)} className="space-y-3">
       {error && <ErrorMessage>{error}</ErrorMessage>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('Từ')}>
+        <Field label={t('Từ')} required>
           <Input value={form.word} onChange={(e) => setForm({ ...form, word: e.target.value })} maxLength={100} />
         </Field>
-        <Field label={t('Nghĩa')}>
+        <Field label={t('Nghĩa')} required>
           <Input value={form.meaning} onChange={(e) => setForm({ ...form, meaning: e.target.value })} maxLength={500} />
         </Field>
         <Field label={t('Phiên âm (không bắt buộc)')}>
@@ -373,19 +366,17 @@ export function ReportStudySetModal({
     <Modal open={open} onClose={onClose} title={t('Báo cáo bộ thẻ')} closeOnBackdrop={false}>
       <form noValidate onSubmit={submit} className="space-y-3">
         {error && <ErrorMessage>{error}</ErrorMessage>}
-        <label className="block">
-          <span className="text-sm font-medium text-content-soft">{t('Bộ thẻ này vi phạm điều gì?')}</span>
-          <textarea
+        <Field label={t('Bộ thẻ này vi phạm điều gì?')} required>
+          <Textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={4}
             maxLength={500}
             autoFocus
             placeholder={t('Ví dụ: Nội dung phản cảm, sai lệch cố ý hoặc quảng cáo.')}
-            className={TEXTAREA_CLASS}
           />
-        </label>
-        <div className="flex justify-end gap-2">
+        </Field>
+        <div className="flex justify-start gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('Huỷ')}
           </Button>

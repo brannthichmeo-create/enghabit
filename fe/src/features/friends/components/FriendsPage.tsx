@@ -52,7 +52,7 @@ export function FriendsPage() {
     </>}
     {current === 'find' && <div className="space-y-4">
       <Card>
-        <div className="flex gap-2"><Input value={publicId} onChange={(event) => setPublicId(event.target.value.toUpperCase())} placeholder={t('Nhập mã bạn bè 8 ký tự')} /><Button onClick={() => searchFriend.mutate(publicId)}><Search className="mr-2 h-4 w-4" />{t('Tìm')}</Button></div>
+        <div className="flex gap-2"><Input value={publicId} onChange={(event) => setPublicId(event.target.value.toUpperCase())} placeholder={t('Nhập mã bạn bè 8 ký tự')} maxLength={8} showCount={false} /><Button onClick={() => searchFriend.mutate(publicId)}><Search className="mr-2 h-4 w-4" />{t('Tìm')}</Button></div>
         {searchFriend.data && <div className="mt-4"><FriendRow user={searchFriend.data} onOpen={() => setProfileId(searchFriend.data!.publicId)} action={<Button onClick={() => send.mutate(searchFriend.data!.publicId)}>{t('Thêm bạn bè')}</Button>} /></div>}
         {searchFriend.isError && <p className="mt-3 text-sm text-danger">{t('Không tìm thấy người dùng với mã này')}</p>}
       </Card>

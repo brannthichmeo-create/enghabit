@@ -51,7 +51,7 @@ export function GroupStudySetsTab({
             {t('Chia sẻ bộ thẻ vào nhóm')}
           </Button>
           <p className="mt-1.5 text-xs text-content-muted">
-            {t('Chỉ trưởng nhóm chia sẻ được. Chọn trong các bộ thẻ bạn tự tạo ở Thư viện.')}
+            {t('Chọn trong các bộ thẻ bạn tự tạo.')}
           </p>
         </div>
       )}
@@ -73,7 +73,7 @@ export function GroupStudySetsTab({
           description={
             isLeader
               ? t('Chia sẻ một bộ thẻ của bạn để cả nhóm cùng học.')
-              : t('Khi trưởng nhóm chia sẻ bộ thẻ, bộ đó sẽ hiện ở đây cho cả nhóm cùng học.')
+              : t('Bộ thẻ trưởng nhóm chia sẻ sẽ hiện ở đây.')
           }
         />
       )}

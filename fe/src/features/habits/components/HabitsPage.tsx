@@ -24,6 +24,7 @@ import {
   Field,
   Input,
   SkeletonList,
+  Textarea,
   PageHeader,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
@@ -72,7 +73,7 @@ export function HabitsPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Thói quen học tập')}
-        description={t('Check-in mỗi ngày để giữ chuỗi và hình thành thói quen bền vững')}
+        description={t('Check-in mỗi ngày để giữ chuỗi')}
         action={
           <Button icon={showForm ? X : Plus} onClick={() => setShowForm((v) => !v)}>
             {showForm ? t('Đóng') : t('Thêm thói quen')}
@@ -94,7 +95,7 @@ export function HabitsPage(): JSX.Element {
           icon={ListChecks}
           mascot="encouraging"
           title={t('Chưa có thói quen nào')}
-          description={t('Bắt đầu với một thói quen nhỏ và cụ thể, ví dụ: học 10 từ vựng mỗi ngày.')}
+          description={t('Bắt đầu nhỏ, ví dụ: học 10 từ mỗi ngày.')}
           action={
             !showForm && (
               <Button icon={Plus} onClick={() => setShowForm(true)}>
@@ -637,6 +638,7 @@ function CheckInForm({
         {habit.targetAmount !== null && (
           <Field
             label={unit ? t('Đã làm bao nhiêu ({unit})', { unit }) : t('Đã làm bao nhiêu')}
+            required
             hint={
               habit.minAmount !== null
                 ? t('Đủ là {target}, tối thiểu {min} vẫn được tính.', {
@@ -656,17 +658,15 @@ function CheckInForm({
           </Field>
         )}
 
-        <label className="block">
-          <span className="text-sm font-medium text-content-soft">{t('Ghi chú (không bắt buộc)')}</span>
-          <textarea
+        <Field label={t('Ghi chú (không bắt buộc)')}>
+          <Textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             maxLength={500}
             placeholder={t('Ví dụ: hôm nay khó vì...')}
-            className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
           />
-        </label>
+        </Field>
       </form>
     </Modal>
   );

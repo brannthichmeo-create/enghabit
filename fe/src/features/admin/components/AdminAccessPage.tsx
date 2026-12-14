@@ -38,7 +38,7 @@ export function AdminAccessPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Lượt truy cập')}
-        description={t('Lịch sử đăng nhập, phiên đang mở và các lần đăng nhập thất bại')}
+        description={t('Lịch sử đăng nhập và phiên đang mở')}
         action={
           <Select
             value={days}
@@ -103,8 +103,8 @@ export function AdminAccessPage(): JSX.Element {
               className="!mt-0 w-auto"
             >
               <option value="all">{t('Tất cả')}</option>
-              <option value="success">{t('Chỉ thành công')}</option>
-              <option value="failed">{t('Chỉ thất bại')}</option>
+              <option value="success">{t('Thành công')}</option>
+              <option value="failed">{t('Thất bại')}</option>
             </Select>
           }
         >

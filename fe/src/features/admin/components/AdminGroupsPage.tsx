@@ -20,6 +20,7 @@ import {
   PageHeader,
   Select,
   SkeletonList,
+  Textarea,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
 import { Avatar } from '../../../shared/components/Sidebar';
@@ -74,7 +75,7 @@ export function AdminGroupsPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Quản lý nhóm')}
-        description={t('Giám sát nhóm lớp do người học lập, gửi cảnh báo và chặn nhóm vi phạm')}
+        description={t('Giám sát, cảnh báo và chặn nhóm vi phạm')}
       />
       <AdminLogTabs targetTypes={[AuditTargetType.GROUP]}>
         <Card className="mb-4">
@@ -114,15 +115,15 @@ export function AdminGroupsPage(): JSX.Element {
               }}
               aria-label={t('Lọc theo quyền riêng tư')}
             >
-              <option value="">{t('Công khai và riêng tư')}</option>
-              <option value={GroupVisibility.PUBLIC}>{t('Chỉ nhóm công khai')}</option>
-              <option value={GroupVisibility.PRIVATE}>{t('Chỉ nhóm riêng tư')}</option>
+              <option value="">{t('Mọi chế độ')}</option>
+              <option value={GroupVisibility.PUBLIC}>{t('Công khai')}</option>
+              <option value={GroupVisibility.PRIVATE}>{t('Riêng tư')}</option>
             </Select>
 
             <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t('Sắp xếp')}>
-              <option value="newest">{t('Mới lập nhất')}</option>
-              <option value="members">{t('Nhiều thành viên nhất')}</option>
-              <option value="posts">{t('Nhiều bài đăng nhất')}</option>
+              <option value="newest">{t('Mới nhất')}</option>
+              <option value="members">{t('Nhiều thành viên')}</option>
+              <option value="posts">{t('Nhiều bài đăng')}</option>
             </Select>
           </div>
         </Card>
@@ -134,7 +135,7 @@ export function AdminGroupsPage(): JSX.Element {
           <EmptyState
             icon={UsersRound}
             title={t('Không có nhóm nào khớp')}
-            description={t('Thử bỏ bớt bộ lọc hoặc đổi từ khoá tìm kiếm.')}
+            description={t('Bỏ bớt bộ lọc hoặc đổi từ khoá.')}
           />
         )}
 
@@ -404,21 +405,16 @@ function WarnForm({ groupId, onDone }: { groupId: number; onDone: () => void }):
   return (
     <form noValidate onSubmit={submit} className="space-y-3 border-t border-line pt-4">
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <label className="block">
-        <span className="text-sm font-medium text-content-soft">{t('Nội dung cảnh báo')}</span>
-        <textarea
+      <Field label={t('Nội dung cảnh báo')} hint={t('Gửi tới mọi thành viên.')} required>
+        <Textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={500}
           autoFocus
           placeholder={t('Ví dụ: Nhóm có bài đăng sai nội quy, đề nghị trưởng nhóm rà soát lại.')}
-          className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
-        <span className="mt-1 block text-xs text-content-muted">
-          {t('Mọi thành viên trong nhóm đều nhận được thông báo này.')}
-        </span>
-      </label>
+      </Field>
       <div className="flex gap-2">
         <Button type="submit" icon={Megaphone} loading={warn.isPending}>
           {t('Gửi cảnh báo')}
@@ -462,21 +458,16 @@ function BlockForm({ groupId, onDone }: { groupId: number; onDone: () => void })
   return (
     <form noValidate onSubmit={submit} className="space-y-3 border-t border-line pt-4">
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <label className="block">
-        <span className="text-sm font-medium text-content-soft">{t('Lý do chặn nhóm')}</span>
-        <textarea
+      <Field label={t('Lý do chặn nhóm')} hint={t('Thành viên sẽ đọc lý do này.')} required>
+        <Textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
           maxLength={500}
           autoFocus
           placeholder={t('Ví dụ: Nhóm chia sẻ nội dung vi phạm nội quy học tập.')}
-          className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
-        <span className="mt-1 block text-xs text-content-muted">
-          {t('Thành viên nhóm sẽ đọc đúng câu này khi mở nhóm, nên viết cho họ hiểu.')}
-        </span>
-      </label>
+      </Field>
       <div className="flex gap-2">
         <Button type="submit" variant="danger" icon={Ban} loading={block.isPending}>
           {t('Chặn nhóm')}

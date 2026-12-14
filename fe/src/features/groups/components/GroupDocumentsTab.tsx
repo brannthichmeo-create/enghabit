@@ -67,7 +67,7 @@ export function GroupDocumentsTab({ groupId }: { groupId: number }): JSX.Element
           description={
             search
               ? t('Thử một từ khoá khác trong tên tệp.')
-              : t('Đính kèm tệp vào một bài đăng, tệp sẽ tự hiện ở đây cho cả nhóm.')
+              : t('Tệp đính kèm trong bài đăng sẽ hiện ở đây.')
           }
         />
       )}

@@ -81,7 +81,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }): JSX.Elem
         title={options?.title ?? ''}
         size="md"
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-start gap-2">
             <Button variant="secondary" onClick={() => close(false)}>
               {options?.cancelLabel ?? t('Huỷ')}
             </Button>

@@ -188,7 +188,7 @@ export function CoverControls({
         title={t('Cắt ảnh bìa')}
         size="lg"
         footer={
-          <div className="flex w-full flex-wrap justify-end gap-2">
+          <div className="flex w-full flex-wrap justify-start gap-2">
             <Button
               variant="secondary"
               icon={ImagePlus}
@@ -209,7 +209,7 @@ export function CoverControls({
         {sourceUrl && (
           <div>
             <p className="text-xs text-content-muted">
-              {t('Kéo ảnh để chọn vùng hiển thị, cuộn hoặc dùng thanh trượt để phóng to.')}
+              {t('Kéo để chọn vùng, cuộn để phóng to.')}
             </p>
             <div className="relative mt-3 h-64 w-full overflow-hidden rounded-xl bg-black/90 sm:h-80">
               <Cropper

@@ -137,8 +137,8 @@ function RangePicker({
 
   return (
     <Card>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-        <div className="flex flex-wrap gap-0.5 rounded-lg bg-sunken p-0.5" role="group" aria-label={t('Khoảng thời gian')}>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 lg:flex-nowrap">
+        <div className="flex shrink-0 gap-0.5 rounded-lg bg-sunken p-0.5" role="group" aria-label={t('Khoảng thời gian')}>
           {PRESETS.map((preset) => (
             <PresetButton
               key={preset.days}
@@ -154,7 +154,7 @@ function RangePicker({
           />
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex items-end gap-3">
           <div className="w-40">
             <Field label={t('Từ ngày')}>
               <Input

@@ -61,6 +61,8 @@ export function RegisterPage(): JSX.Element {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             error={fieldErrors.name}
             placeholder={t('Nhập họ tên của bạn')}
+            maxLength={100}
+            required
             autoComplete="name"
             autoFocus
           />
@@ -75,8 +77,10 @@ export function RegisterPage(): JSX.Element {
             value={form.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })}
             error={fieldErrors.username}
-            hint={t('Dùng để đăng nhập. Chỉ gồm chữ không dấu, số và . _ -')}
+            hint={t('Chữ không dấu, số và . _ -')}
             placeholder={t('Nhập tên tài khoản')}
+            maxLength={30}
+            required
             autoComplete="username"
           />
         </div>
@@ -90,6 +94,8 @@ export function RegisterPage(): JSX.Element {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             error={fieldErrors.email}
             placeholder={t('Nhập email của bạn')}
+            maxLength={190}
+            required
             autoComplete="email"
           />
         </div>
@@ -103,6 +109,8 @@ export function RegisterPage(): JSX.Element {
             error={fieldErrors.password}
             hint={t('Ít nhất 8 ký tự, gồm cả chữ và số')}
             placeholder={t('Nhập mật khẩu')}
+            maxLength={72}
+            required
             autoComplete="new-password"
           />
           <PasswordStrength password={form.password} />

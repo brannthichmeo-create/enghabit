@@ -1,6 +1,7 @@
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { useId, useState, type InputHTMLAttributes } from 'react';
 import { useT } from '../../../shared/i18n/language';
+import { CharCount, RequiredMark } from '../../../shared/components/ui';
 
 /**
  * Ô nhập cho màn hình đăng nhập/đăng ký: có icon và hiện lỗi ngay dưới đúng ô sai.
@@ -10,18 +11,31 @@ import { useT } from '../../../shared/i18n/language';
 
 interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
+  /** Hiện bộ đếm khi có `maxLength`. */
+  showCount?: boolean;
   icon: LucideIcon;
   error?: string;
   hint?: string;
 }
 
-export function AuthField({ label, icon: Icon, error, hint, ...props }: AuthFieldProps): JSX.Element {
+export function AuthField({
+  label,
+  icon: Icon,
+  error,
+  hint,
+  showCount = true,
+  ...props
+}: AuthFieldProps): JSX.Element {
   const noteId = useId();
   const hasNote = Boolean(error || hint);
+  const length = String(props.value ?? '').length;
 
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-content-soft">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-content-soft">
+        {label}
+        {props.required && <RequiredMark />}
+      </span>
 
       <div className="relative">
         <Icon
@@ -39,6 +53,7 @@ export function AuthField({ label, icon: Icon, error, hint, ...props }: AuthFiel
           }`}
         />
       </div>
+      {showCount && props.maxLength !== undefined && <CharCount length={length} max={props.maxLength} />}
 
       {error ? (
         <span id={noteId} className="mt-1.5 block text-xs text-danger">
@@ -61,6 +76,7 @@ export function PasswordField({
   icon: Icon,
   error,
   hint,
+  showCount: _showCount,
   ...props
 }: AuthFieldProps): JSX.Element {
   const t = useT();
@@ -70,7 +86,10 @@ export function PasswordField({
 
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-content-soft">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-content-soft">
+        {label}
+        {props.required && <RequiredMark />}
+      </span>
 
       <div className="relative">
         <Icon

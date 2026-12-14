@@ -481,29 +481,32 @@ function ProfileForm(): JSX.Element {
       <form noValidate onSubmit={submit} className="space-y-4">
         <ErrorMessage>{error}</ErrorMessage>
 
-        <Field label={t('Họ tên')}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label={t('Họ tên')} required>
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </Field>
 
         <Field
           label={t('Tên tài khoản')}
           hint={
             canEditUsername
-              ? t('Dùng để đăng nhập. Chỉ gồm chữ không dấu, số và . _ -')
+              ? t('Chữ không dấu, số và . _ -')
               : t('Quản trị viên không đổi được tên tài khoản')
           }
+          required={canEditUsername}
         >
           <Input
             value={canEditUsername ? username : (user?.username ?? '')}
             onChange={(e) => setUsername(e.target.value)}
             disabled={!canEditUsername}
+            maxLength={30}
+            showCount={canEditUsername}
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
           />
         </Field>
 
-        <Field label="Email" hint={t('Không đổi được email sau khi đăng ký')}>
+        <Field label="Email" hint={t('Không đổi được email')}>
           <Input value={user?.email ?? ''} disabled />
         </Field>
 
@@ -555,7 +558,7 @@ function PasswordForm(): JSX.Element {
       <form noValidate onSubmit={submit} className="space-y-4">
         <ErrorMessage>{error}</ErrorMessage>
 
-        <Field label={t('Mật khẩu hiện tại')}>
+        <Field label={t('Mật khẩu hiện tại')} required>
           <PasswordInput
             value={form.currentPassword}
             onChange={(e) => setForm({ ...form, currentPassword: e.target.value })}
@@ -563,7 +566,7 @@ function PasswordForm(): JSX.Element {
           />
         </Field>
 
-        <Field label={t('Mật khẩu mới')} hint={t('Ít nhất 8 ký tự, gồm cả chữ và số')}>
+        <Field label={t('Mật khẩu mới')} hint={t('Ít nhất 8 ký tự, gồm cả chữ và số')} required>
           <PasswordInput
             value={form.newPassword}
             onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
@@ -571,7 +574,7 @@ function PasswordForm(): JSX.Element {
           />
         </Field>
 
-        <Field label={t('Nhập lại mật khẩu mới')}>
+        <Field label={t('Nhập lại mật khẩu mới')} required>
           <PasswordInput
             value={form.confirm}
             onChange={(e) => setForm({ ...form, confirm: e.target.value })}

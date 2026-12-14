@@ -131,7 +131,7 @@ export function PostComposer({
 
   return (
     <form noValidate onSubmit={submit} className="space-y-4">
-      <Field label={t('Tiêu đề')} error={fieldErrors.title}>
+      <Field label={t('Tiêu đề')} error={fieldErrors.title} required>
         <Input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -142,13 +142,8 @@ export function PostComposer({
 
       <Field
         label={t('Nội dung')}
-        hint={
-          groupId
-            ? t('{n}/10000 ký tự. Gõ @ để nhắc một thành viên, @all để nhắc cả nhóm.', {
-                n: body.length,
-              })
-            : t('{n}/10000 ký tự', { n: body.length })
-        }
+        hint={groupId ? t('Gõ @ để nhắc một người, @all để nhắc cả nhóm.') : undefined}
+        required
         error={fieldErrors.body}
       >
         <div className="mt-1.5">

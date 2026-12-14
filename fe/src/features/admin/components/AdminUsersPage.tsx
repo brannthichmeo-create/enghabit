@@ -95,7 +95,7 @@ export function AdminUsersPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Quản lý tài khoản')}
-        description={t('Tìm kiếm, phân quyền, khoá và xoá tài khoản người dùng')}
+        description={t('Tìm, phân quyền, khoá và xoá tài khoản')}
       />
       <AdminLogTabs targetTypes={[AuditTargetType.USER]}>
         <Card className="mb-4">
@@ -108,7 +108,7 @@ export function AdminUsersPage(): JSX.Element {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('Tìm theo tên, tên tài khoản hoặc email')}
+                placeholder={t('Tên, tài khoản hoặc email')}
                 aria-label={t('Tìm người dùng')}
                 className="pl-9"
               />
@@ -145,7 +145,7 @@ export function AdminUsersPage(): JSX.Element {
               onChange={(e) => setSort(e.target.value as typeof sort)}
               aria-label={t('Sắp xếp')}
             >
-              <option value="newest">{t('Mới đăng ký nhất')}</option>
+              <option value="newest">{t('Mới nhất')}</option>
               <option value="oldest">{t('Cũ nhất')}</option>
               <option value="lastLogin">{t('Đăng nhập gần đây')}</option>
               <option value="mostActive">{t('Học nhiều nhất')}</option>
@@ -160,7 +160,7 @@ export function AdminUsersPage(): JSX.Element {
           <EmptyState
             icon={Search}
             title={t('Không tìm thấy tài khoản nào')}
-            description={t('Thử bỏ bớt bộ lọc hoặc đổi từ khoá tìm kiếm.')}
+            description={t('Bỏ bớt bộ lọc hoặc đổi từ khoá.')}
           />
         )}
 

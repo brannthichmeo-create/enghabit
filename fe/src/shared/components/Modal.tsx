@@ -213,7 +213,8 @@ export function Modal({
             {children}
           </div>
 
-          {footer && <div className="mt-5 flex shrink-0 justify-end gap-2">{footer}</div>}
+          {/* Nút ở chân hộp thoại canh TRÁI — quy ước chung của app. */}
+          {footer && <div className="modal-footer mt-5 flex shrink-0 justify-start gap-2">{footer}</div>}
         </div>
       </div>
     </>

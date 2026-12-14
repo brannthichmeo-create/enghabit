@@ -176,7 +176,7 @@ export function AvatarPicker({ user }: { user: PublicUser }): JSX.Element {
         title={t('Cắt ảnh đại diện')}
         size="md"
         footer={
-          <div className="flex w-full flex-wrap justify-end gap-2">
+          <div className="flex w-full flex-wrap justify-start gap-2">
             <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={update.isPending}>
               {t('Chọn ảnh khác')}
             </Button>

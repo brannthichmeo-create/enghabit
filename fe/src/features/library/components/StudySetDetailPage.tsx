@@ -157,7 +157,7 @@ function Detail({ set }: { set: StudySetDetail }): JSX.Element {
           </p>
           <p className="mt-1 text-sm text-content-soft">{set.block.reason}</p>
           <p className="mt-2 text-xs text-content-muted">
-            {t('Người khác không còn thấy bộ này. Bạn vẫn học và sửa được; quản trị viên sẽ xem lại khi bạn đã sửa.')}
+            {t('Người khác không thấy bộ này. Bạn vẫn học và sửa được.')}
           </p>
         </Card>
       )}

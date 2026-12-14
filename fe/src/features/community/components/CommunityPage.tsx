@@ -32,7 +32,7 @@ import { UserProfileDialog } from '../../friends/components/UserProfileDialog';
 
 const SORTS: { value: PostQueryInput['sort']; label: string }[] = [
   { value: 'latest', label: 'Mới nhất' },
-  { value: 'popular', label: 'Nhiều tim nhất' },
+  { value: 'popular', label: 'Nhiều tim' },
 ];
 
 /**
@@ -45,10 +45,10 @@ const SORTS: { value: PostQueryInput['sort']; label: string }[] = [
 type FilterKey = 'mine' | 'liked' | 'hasFiles' | 'unanswered';
 
 const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: 'mine', label: 'Bài của tôi' },
-  { key: 'liked', label: 'Bài tôi đã thích' },
-  { key: 'hasFiles', label: 'Có tệp đính kèm' },
-  { key: 'unanswered', label: 'Chưa có trả lời' },
+  { key: 'mine', label: 'Của tôi' },
+  { key: 'liked', label: 'Đã thích' },
+  { key: 'hasFiles', label: 'Có tệp' },
+  { key: 'unanswered', label: 'Chưa trả lời' },
 ];
 
 export function CommunityPage(): JSX.Element {
@@ -124,7 +124,7 @@ export function CommunityPage(): JSX.Element {
     <div className="space-y-6">
       <PageHeader
         title={t('Cộng đồng')}
-        description={t('Đặt câu hỏi, chia sẻ kinh nghiệm học tiếng Anh với mọi người.')}
+        description={t('Hỏi đáp và chia sẻ kinh nghiệm học tiếng Anh')}
         action={
           logTab ? undefined : (
             <Button icon={Plus} onClick={() => setComposing(true)}>
@@ -162,7 +162,8 @@ export function CommunityPage(): JSX.Element {
         </Modal>
 
         <Card>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          {/* Một hàng: tìm kiếm, sắp xếp, bộ lọc. Màn hẹp thì xuống dòng. */}
+          <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
             <form
               noValidate
               onSubmit={(event) => {
@@ -170,7 +171,7 @@ export function CommunityPage(): JSX.Element {
                 setSearch(searchInput.trim());
                 setPage(1);
               }}
-              className="flex min-w-0 flex-1 gap-2"
+              className="flex min-w-[240px] flex-1 gap-2"
             >
               <div className="relative min-w-0 flex-1">
                 <Search
@@ -190,7 +191,7 @@ export function CommunityPage(): JSX.Element {
             </form>
 
             <div
-              className="flex gap-0.5 rounded-lg bg-sunken p-0.5"
+              className="flex shrink-0 gap-0.5 rounded-lg bg-sunken p-0.5"
               role="group"
               aria-label={t('Sắp xếp')}
             >
@@ -206,12 +207,6 @@ export function CommunityPage(): JSX.Element {
                 />
               ))}
             </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-            <span className="text-xs font-medium uppercase tracking-wide text-content-muted">
-              {t('Lọc')}
-            </span>
 
             {FILTERS.map((filter) => (
               <FilterChip
@@ -229,9 +224,9 @@ export function CommunityPage(): JSX.Element {
                   setFilters(new Set());
                   setPage(1);
                 }}
-                className="ml-auto text-xs text-brand-strong hover:underline"
+                className="shrink-0 whitespace-nowrap text-xs text-brand-strong hover:underline"
               >
-                {t('Bỏ tất cả bộ lọc ({n})', { n: filters.size })}
+                {t('Bỏ lọc ({n})', { n: filters.size })}
               </button>
             )}
           </div>
@@ -253,8 +248,8 @@ export function CommunityPage(): JSX.Element {
             title={hasQuery ? t('Không có bài nào khớp') : t('Chưa có bài viết nào')}
             description={
               hasQuery
-                ? t('Các bộ lọc cộng dồn với nhau — bỏ bớt một cái hoặc đổi từ khoá.')
-                : t('Hãy là người mở đầu — đặt một câu hỏi cho cộng đồng.')
+                ? t('Bỏ bớt bộ lọc hoặc đổi từ khoá.')
+                : t('Đặt câu hỏi đầu tiên cho cộng đồng.')
             }
             action={
               !hasQuery ? (
@@ -330,7 +325,7 @@ function FilterChip({
       role="checkbox"
       aria-checked={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition ${
         active
           ? 'border-brand bg-brand-soft text-brand-strong'
           : 'border-line-control text-content-soft hover:bg-sunken'

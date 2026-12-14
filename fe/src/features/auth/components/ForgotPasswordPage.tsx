@@ -103,6 +103,8 @@ export function ForgotPasswordPage(): JSX.Element {
               error={fieldErrors.newPassword}
               hint={t('Ít nhất 8 ký tự, gồm cả chữ và số')}
               placeholder={t('Nhập mật khẩu mới')}
+              maxLength={72}
+              required
               autoComplete="new-password"
               autoFocus
             />
@@ -117,6 +119,8 @@ export function ForgotPasswordPage(): JSX.Element {
               onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
               error={fieldErrors.confirmPassword}
               placeholder={t('Nhập lại mật khẩu mới')}
+              maxLength={72}
+              required
               autoComplete="new-password"
             />
           </div>
@@ -139,7 +143,7 @@ export function ForgotPasswordPage(): JSX.Element {
         >
           <Heading
             title={t('Quên mật khẩu')}
-            description={t('Nhập email hoặc tên tài khoản của bạn. Quản trị viên sẽ xem xét yêu cầu.')}
+            description={t('Nhập email hoặc tên tài khoản. Quản trị viên sẽ duyệt yêu cầu.')}
           />
 
           {lookup.isError && <ServerError message={getErrorMessage(lookup.error)} />}
@@ -157,6 +161,8 @@ export function ForgotPasswordPage(): JSX.Element {
               }}
               error={fieldErrors.identifier}
               placeholder={t('Nhập email hoặc tên tài khoản')}
+              maxLength={190}
+              required
               autoComplete="username"
               autoFocus
             />

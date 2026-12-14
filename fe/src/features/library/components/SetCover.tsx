@@ -286,7 +286,7 @@ function CoverEditor({
       title={t('Chỉnh ảnh bìa')}
       size="lg"
       footer={
-        <div className="flex w-full flex-wrap justify-end gap-2">
+        <div className="flex w-full flex-wrap justify-start gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={saving}>
             {t('Huỷ')}
           </Button>
@@ -318,7 +318,7 @@ function CoverEditor({
         ))}
       </div>
       <p className="mt-2 text-xs text-content-muted">
-        {t(hint)} {t('Kéo ảnh để chọn vùng hiển thị, cuộn hoặc dùng thanh trượt để phóng to.')}
+        {t(hint)} {t('Kéo để chọn vùng, cuộn để phóng to.')}
       </p>
 
       {/* key theo chế độ: đổi chế độ là dựng lại trình cắt với khung và vùng cắt của chế độ đó */}

@@ -47,7 +47,7 @@ export function AuditLogPanel({ targetTypes }: { targetTypes: readonly AuditTarg
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 flex items-center gap-3">
         {targetTypes.length > 1 && (
           <Select
             value={targetType}
@@ -58,7 +58,7 @@ export function AuditLogPanel({ targetTypes }: { targetTypes: readonly AuditTarg
             aria-label={t('Lọc theo loại đối tượng')}
             className="!mt-0 w-auto"
           >
-            <option value="">{t('Mọi loại đối tượng')}</option>
+            <option value="">{t('Mọi đối tượng')}</option>
             {targetTypes.map((value) => (
               <option key={value} value={value}>
                 {t(AUDIT_TARGET_LABELS[value] ?? value)}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { MENTION_ALL, type MentionTarget } from '@enghabit/shared';
 import { useT } from '../../../shared/i18n/language';
+import { CharCount } from '../../../shared/components/ui';
 
 /**
  * Ô nhập có gợi ý đề cập: gõ `@` thì hiện danh sách thành viên nhóm để chọn.
@@ -144,63 +145,66 @@ export function MentionBox({
   const syncCaret = (element: HTMLTextAreaElement): void => setCaret(element.selectionStart ?? 0);
 
   return (
-    <div className="relative">
-      <textarea
-        ref={inputRef}
-        value={value}
-        rows={rows}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        onChange={(event) => {
-          setDismissed(false);
-          syncCaret(event.target);
-          onChange(event.target.value);
-        }}
-        onKeyUp={(event) => syncCaret(event.currentTarget)}
-        onClick={(event) => syncCaret(event.currentTarget)}
-        onKeyDown={handleKeyDown}
-        // Đóng gợi ý khi rời ô, nhưng chậm một nhịp: bấm chuột vào một dòng gợi ý làm
-        // ô mất tiêu điểm TRƯỚC khi sự kiện click chạy, đóng ngay thì cú bấm rơi vào
-        // khoảng không và không chọn được ai.
-        onBlur={() => window.setTimeout(() => setDismissed(true), 150)}
-        className={
-          className ??
-          'w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10'
-        }
-        aria-autocomplete="list"
-        aria-expanded={open}
-      />
-
-      {open && (
-        <ul
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-line bg-surface surface-solid py-1 shadow-lg"
-          role="listbox"
-          aria-label={t('Gợi ý người để nhắc')}
-        >
-          {suggestions.map((suggestion, index) => (
-            <li key={suggestion.username} role="option" aria-selected={index === highlighted}>
-              <button
-                type="button"
-                // `onMouseDown` chứ không phải `onClick`: click chạy sau khi ô đã mất
-                // tiêu điểm, mà lúc đó danh sách có thể đã đóng.
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  pick(suggestion);
-                }}
-                onMouseEnter={() => setHighlighted(index)}
-                className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left transition-colors ${
-                  index === highlighted ? 'bg-sunken' : ''
-                }`}
-              >
-                <span className="text-sm font-medium text-content">@{suggestion.username}</span>
-                <span className="min-w-0 truncate text-xs text-content-muted">
-                  {suggestion.name}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div>
+      <div className="relative">
+        <textarea
+          ref={inputRef}
+          value={value}
+          rows={rows}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          onChange={(event) => {
+            setDismissed(false);
+            syncCaret(event.target);
+            onChange(event.target.value);
+          }}
+          onKeyUp={(event) => syncCaret(event.currentTarget)}
+          onClick={(event) => syncCaret(event.currentTarget)}
+          onKeyDown={handleKeyDown}
+          // Đóng gợi ý khi rời ô, nhưng chậm một nhịp: bấm chuột vào một dòng gợi ý làm
+          // ô mất tiêu điểm TRƯỚC khi sự kiện click chạy, đóng ngay thì cú bấm rơi vào
+          // khoảng không và không chọn được ai.
+          onBlur={() => window.setTimeout(() => setDismissed(true), 150)}
+          className={
+            className ??
+            'w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10'
+          }
+          aria-autocomplete="list"
+          aria-expanded={open}
+        />
+  
+        {open && (
+          <ul
+            className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-line bg-surface surface-solid py-1 shadow-lg"
+            role="listbox"
+            aria-label={t('Gợi ý người để nhắc')}
+          >
+            {suggestions.map((suggestion, index) => (
+              <li key={suggestion.username} role="option" aria-selected={index === highlighted}>
+                <button
+                  type="button"
+                  // `onMouseDown` chứ không phải `onClick`: click chạy sau khi ô đã mất
+                  // tiêu điểm, mà lúc đó danh sách có thể đã đóng.
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    pick(suggestion);
+                  }}
+                  onMouseEnter={() => setHighlighted(index)}
+                  className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left transition-colors ${
+                    index === highlighted ? 'bg-sunken' : ''
+                  }`}
+                >
+                  <span className="text-sm font-medium text-content">@{suggestion.username}</span>
+                  <span className="min-w-0 truncate text-xs text-content-muted">
+                    {suggestion.name}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {maxLength !== undefined && <CharCount length={value.length} max={maxLength} />}
     </div>
   );
 }

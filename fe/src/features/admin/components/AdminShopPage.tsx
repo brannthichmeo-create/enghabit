@@ -6,6 +6,7 @@ import {
   AVATAR_FRAME_SCALE,
   KnownItemSlug,
   SHOP_IMAGE_MAX_BYTES,
+  SHOP_LIMITS,
   parseShopImageDataUrl,
   type AdminShopItemView,
   type AdminShopTypeView,
@@ -65,7 +66,7 @@ export function AdminShopPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Quản lý cửa hàng')}
-        description={t('Thêm và sửa loại vật phẩm, vật phẩm bán cho người học bằng xu')}
+        description={t('Quản lý loại vật phẩm và vật phẩm bán bằng xu')}
         action={
           logTab ? undefined : (
             <div className="flex gap-2">
@@ -387,26 +388,34 @@ function TypeFormModal({
       <div className="space-y-3">
         <Field
           label={t('Mã loại')}
-          hint={
-            isEdit
-              ? t('Mã loại không sửa được vì giao diện gắn chỗ hiển thị theo mã này.')
-              : t('CHỮ HOA, số và gạch dưới. Ví dụ: MASCOT')
-          }
+          hint={isEdit ? t('Không sửa được mã loại.') : t('CHỮ HOA, số và gạch dưới. Ví dụ: MASCOT')}
+          required={!isEdit}
         >
           <Input
             value={slug}
             disabled={isEdit}
             onChange={(event) => setSlug(event.target.value.toUpperCase())}
             placeholder="MASCOT"
+            maxLength={SHOP_LIMITS.typeSlug}
+            showCount={!isEdit}
           />
         </Field>
 
-        <Field label={t('Tên loại')} hint={t('Tên hiện trên tab của cửa hàng')}>
-          <Input value={label} onChange={(event) => setLabel(event.target.value)} placeholder={t('Linh vật')} />
+        <Field label={t('Tên loại')} hint={t('Tên hiện trên tab của cửa hàng')} required>
+          <Input
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+            placeholder={t('Linh vật')}
+            maxLength={SHOP_LIMITS.typeLabel}
+          />
         </Field>
 
         <Field label={t('Mô tả')}>
-          <Input value={description} onChange={(event) => setDescription(event.target.value)} />
+          <Input
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={SHOP_LIMITS.typeDescription}
+          />
         </Field>
 
         <label className="flex items-center gap-3">
@@ -549,13 +558,13 @@ function ItemFormModal({
             </label>
 
             <p className="mt-1.5 text-xs text-content-muted">
-              {t('PNG, WebP hoặc JPG, tối đa {n}KB. Nên dùng PNG nền trong suốt.', {
+              {t('PNG, WebP hoặc JPG, tối đa {n}KB.', {
                 n: Math.round(SHOP_IMAGE_MAX_BYTES / 1000),
               })}
             </p>
             {isFrame && (
               <p className="mt-1 text-xs text-content-muted">
-                {t('Khung viền: ảnh vuông, tâm trong suốt. Ảnh đại diện nằm ở vòng giữa, đường kính bằng cạnh ảnh chia {scale}.', {
+                {t('Ảnh vuông, tâm trong suốt, vòng giữa bằng cạnh ảnh chia {scale}.', {
                   scale: AVATAR_FRAME_SCALE,
                 })}
               </p>
@@ -568,7 +577,7 @@ function ItemFormModal({
           </div>
         </div>
 
-        <Field label={t('Loại')}>
+        <Field label={t('Loại')} required>
           <Select value={typeId} onChange={(event) => setTypeId(Number(event.target.value))}>
             {types.map((type) => (
               <option key={type.id} value={type.id}>
@@ -578,18 +587,27 @@ function ItemFormModal({
           </Select>
         </Field>
 
-        <Field label={t('Tên vật phẩm')}>
-          <Input value={name} onChange={(event) => setName(event.target.value)} />
+        <Field label={t('Tên vật phẩm')} required>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={SHOP_LIMITS.itemName}
+          />
         </Field>
 
         <Field label={t('Mô tả')}>
-          <Input value={description} onChange={(event) => setDescription(event.target.value)} />
+          <Input
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={SHOP_LIMITS.itemDescription}
+          />
         </Field>
 
-        <Field label={t('Giá (xu)')} hint={t('Đặt 0 để tặng miễn phí')}>
+        <Field label={t('Giá (xu)')} hint={t('Đặt 0 để tặng miễn phí')} required>
           <Input
             type="number"
             min={0}
+            max={SHOP_LIMITS.itemPrice}
             value={price}
             onChange={(event) => setPrice(event.target.value)}
           />

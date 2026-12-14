@@ -1188,6 +1188,24 @@ body,
   background: transparent;
 }
 
+/*
+ * Dấu `*` của trường bắt buộc. Màu CỐ ĐỊNH, không đi theo token: người dùng quen đọc
+ * "sao đỏ = bắt buộc" ở mọi theme. #DC2626 đạt 4.8:1 trên nền trắng và > 3:1 trên nền
+ * thẻ tối — đủ cho một ký hiệu.
+ */
+.required-mark {
+  color: #dc2626;
+}
+
+/*
+ * Nút trong chân hộp thoại canh trái. Chỗ gọi thường bọc nút trong một `div flex
+ * justify-end` riêng; luật này ép mọi lớp bọc đó về trái để không phải nhớ ở từng chỗ.
+ */
+.modal-footer,
+.modal-footer > div {
+  justify-content: flex-start !important;
+}
+
 @layer utilities {
   /* Ẩn thanh cuộn ngang ở thanh điều hướng trên mobile mà vẫn cuộn được */
   .no-scrollbar::-webkit-scrollbar {

@@ -1,5 +1,5 @@
 import { Eye, EyeOff, Loader2, RotateCcw, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 import { CONTROL_CLASS } from './control-class';
 import { useT } from '../i18n/language';
@@ -112,14 +112,27 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   );
 }
 
+/** Dấu `*` đỏ sau nhãn của trường bắt buộc — màu cố định, không theo theme. */
+export function RequiredMark(): JSX.Element {
+  const t = useT();
+  return (
+    <span className="required-mark ml-0.5" aria-label={t('bắt buộc')} title={t('Bắt buộc')}>
+      *
+    </span>
+  );
+}
+
 export function Field({
   label,
   hint,
   error,
+  required = false,
   children,
 }: {
   label: string;
   hint?: string;
+  /** Trường bắt buộc: thêm dấu `*` đỏ sau nhãn. */
+  required?: boolean;
   /**
    * Lỗi của riêng ô này, hiện ngay dưới nó.
    *
@@ -131,7 +144,10 @@ export function Field({
 }): JSX.Element {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-content-soft">{label}</span>
+      <span className="text-sm font-medium text-content-soft">
+        {label}
+        {required && <RequiredMark />}
+      </span>
       {children}
       {error ? (
         <span className="mt-1 block text-xs text-danger" role="alert">
@@ -145,8 +161,59 @@ export function Field({
 }
 
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>): JSX.Element {
-  return <input {...props} className={`${CONTROL_CLASS} ${props.className ?? ''}`} />;
+/**
+ * Đếm ký tự cho ô có `maxLength`. Ô có `value` thì đếm theo nó; ô không điều khiển thì
+ * tự giữ độ dài theo sự kiện gõ.
+ */
+function useCharCount(
+  value: InputHTMLAttributes<HTMLInputElement>['value'],
+  defaultValue: InputHTMLAttributes<HTMLInputElement>['defaultValue'],
+): [number, (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void] {
+  const [typed, setTyped] = useState(() => String(defaultValue ?? '').length);
+  const length = value !== undefined && value !== null ? String(value).length : typed;
+  return [length, (event) => setTyped(event.target.value.length)];
+}
+
+/** Dòng `12/120` dưới ô nhập. Đỏ khi chạm trần. */
+export function CharCount({ length, max }: { length: number; max: number }): JSX.Element {
+  return (
+    <span
+      className={`mt-1 block text-right text-xs tabular-nums ${length >= max ? 'text-danger' : 'text-content-muted'}`}
+    >
+      {length}/{max}
+    </span>
+  );
+}
+
+interface CountProps {
+  /** Hiện bộ đếm ký tự khi có `maxLength`. Tắt cho ô tìm kiếm, ô mã, ô số. */
+  showCount?: boolean;
+}
+
+export function Input({
+  showCount = true,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & CountProps): JSX.Element {
+  const [length, track] = useCharCount(props.value, props.defaultValue);
+  const counted = showCount && props.maxLength !== undefined && props.type !== 'number';
+  const input = (
+    <input
+      {...props}
+      onChange={(event) => {
+        track(event);
+        props.onChange?.(event);
+      }}
+      className={`${CONTROL_CLASS} ${props.className ?? ''}`}
+    />
+  );
+  if (!counted) return input;
+  return (
+    // `w-full min-w-0`: trong hàng flex, khối bọc co giãn y như ô nhập trần trước đây.
+    <span className="block w-full min-w-0">
+      {input}
+      <CharCount length={length} max={props.maxLength as number} />
+    </span>
+  );
 }
 
 /**
@@ -194,8 +261,29 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>): JSX
 // Ô chọn tự dựng (danh sách theo theme, cả ô kể cả mũi tên đều bấm được) — xem Select.tsx.
 export { Select } from './Select';
 
-export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>): JSX.Element {
-  return <textarea {...props} className={`${CONTROL_CLASS} resize-y ${props.className ?? ''}`} />;
+export function Textarea({
+  showCount = true,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & CountProps): JSX.Element {
+  const [length, track] = useCharCount(props.value, props.defaultValue);
+  const textarea = (
+    <textarea
+      {...props}
+      onChange={(event) => {
+        track(event);
+        props.onChange?.(event);
+      }}
+      className={`${CONTROL_CLASS} resize-y ${props.className ?? ''}`}
+    />
+  );
+  if (!showCount || props.maxLength === undefined) return textarea;
+  return (
+    // `w-full min-w-0`: trong hàng flex, khối bọc co giãn y như ô nhập trần trước đây.
+    <span className="block w-full min-w-0">
+      {textarea}
+      <CharCount length={length} max={props.maxLength} />
+    </span>
+  );
 }
 
 export function ErrorMessage({ children }: { children: ReactNode }): JSX.Element | null {

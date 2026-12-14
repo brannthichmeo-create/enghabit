@@ -38,6 +38,7 @@ import {
   PageHeader,
   SectionTitle,
   SkeletonList,
+  Textarea,
 } from '../../../shared/components/ui';
 import { useToast } from '../../../shared/components/Toast';
 import { useConfirm } from '../../../shared/components/ConfirmDialog';
@@ -334,7 +335,7 @@ function GroupFeed({ groupId }: { groupId: number }): JSX.Element {
         <EmptyState
           icon={MessageSquare}
           title={t('Nhóm chưa có bài nào')}
-          description={t('Đăng bài đầu tiên để bắt đầu trao đổi với cả nhóm.')}
+          description={t('Đăng bài đầu tiên cho cả nhóm.')}
         />
       )}
 
@@ -391,12 +392,14 @@ function MemberList({ group }: { group: GroupDetail }): JSX.Element {
             <div className="min-w-[240px] flex-1">
               <Field
                 label={t('Thêm thành viên')}
-                hint={t('Nhập tên tài khoản hoặc email của người đã có tài khoản')}
+                hint={t('Tên tài khoản hoặc email')}
               >
                 <Input
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="long.tran"
+                  maxLength={190}
+                  showCount={false}
                 />
               </Field>
             </div>
@@ -544,7 +547,7 @@ function RequestList({ group }: { group: GroupDetail }): JSX.Element {
       <EmptyState
         icon={Users}
         title={t('Không có yêu cầu nào đang chờ')}
-        description={t('Khi có người xin vào nhóm, yêu cầu sẽ hiện ở đây và bạn nhận được thông báo.')}
+        description={t('Yêu cầu xin vào nhóm sẽ hiện ở đây.')}
       />
     );
   }
@@ -671,24 +674,19 @@ function RejectRequestModal({
         </>
       }
     >
-      <p className="mb-2 text-sm text-content-soft">
-        {t('{name} sẽ đọc được lý do này, nên hãy nói rõ vì sao và họ có nên xin lại không.', {
-          name: request.name,
-        })}
-      </p>
-      <textarea
-        value={reason}
-        onChange={(e) => {
-          setReason(e.target.value);
-          setError(null);
-        }}
-        rows={3}
-        maxLength={300}
-        autoFocus
-        placeholder={t('Ví dụ: Nhóm chỉ dành cho sinh viên lớp K65.')}
-        className="w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
-      />
-      <p className="mt-1 text-right text-xs tabular-nums text-content-muted">{reason.length}/300</p>
+      <Field label={t('Lý do')} hint={t('{name} sẽ đọc được lý do này.', { name: request.name })} required>
+        <Textarea
+          value={reason}
+          onChange={(e) => {
+            setReason(e.target.value);
+            setError(null);
+          }}
+          rows={3}
+          maxLength={300}
+          autoFocus
+          placeholder={t('Ví dụ: Nhóm chỉ dành cho sinh viên lớp K65.')}
+        />
+      </Field>
       {error && <ErrorMessage>{error}</ErrorMessage>}
     </Modal>
   );
@@ -730,20 +728,20 @@ function GroupSettings({ group }: { group: GroupDetail }): JSX.Element {
   return (
     <div>
       <Card>
-        <Field label={t('Tên nhóm')}>
+        <Field label={t('Tên nhóm')} required>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
         </Field>
 
-        <label className="mt-4 block">
-          <span className="text-sm font-medium text-content-soft">{t('Mô tả nhóm')}</span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={2}
-            maxLength={500}
-            className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
-          />
-        </label>
+        <div className="mt-4">
+          <Field label={t('Mô tả nhóm')}>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+              maxLength={500}
+            />
+          </Field>
+        </div>
 
         <div className="mt-5 space-y-3 border-t border-line pt-4">
           <label className="flex cursor-pointer items-start gap-3">
@@ -756,9 +754,7 @@ function GroupSettings({ group }: { group: GroupDetail }): JSX.Element {
             <span>
               <span className="block text-sm font-medium text-content">{t('Nhóm công khai')}</span>
               <span className="block text-xs text-content-muted">
-                {t('Tắt thì nhóm biến mất khỏi ô tìm kiếm, chỉ vào được bằng mã {code}', {
-                  code: group.code,
-                })}
+                {t('Tắt thì chỉ vào được bằng mã {code}.', { code: group.code })}
               </span>
             </span>
           </label>
@@ -773,7 +769,7 @@ function GroupSettings({ group }: { group: GroupDetail }): JSX.Element {
             <span>
               <span className="block text-sm font-medium text-content">{t('Phê duyệt thành viên')}</span>
               <span className="block text-xs text-content-muted">
-                {t('Tắt thì người tìm được nhóm sẽ vào thẳng, không cần bạn duyệt.')}
+                {t('Tắt thì ai cũng vào thẳng.')}
               </span>
             </span>
           </label>
@@ -790,7 +786,7 @@ function GroupSettings({ group }: { group: GroupDetail }): JSX.Element {
         <SectionTitle>{t('Vùng nguy hiểm')}</SectionTitle>
         <Card>
           <p className="mb-3 text-sm text-content-soft">
-            {t('Xoá nhóm sẽ mất toàn bộ bài đăng và danh sách thành viên. Không khôi phục được.')}
+            {t('Mất toàn bộ bài đăng và thành viên. Không khôi phục được.')}
           </p>
           <Button
             variant="danger"

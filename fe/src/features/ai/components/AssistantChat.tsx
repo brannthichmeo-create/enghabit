@@ -288,10 +288,11 @@ export function AssistantChatView({
             </button>
           )}
         </div>
-        <p className="mt-1.5 px-1 text-[11px] text-content-muted">
-          {draft.length > AI_MESSAGE_MAX_LENGTH * 0.8
-            ? t('{n}/{max} ký tự', { n: draft.length, max: AI_MESSAGE_MAX_LENGTH })
-            : t('Trợ lý có thể nhầm — hãy kiểm tra lại thông tin quan trọng.')}
+        <p className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[11px] text-content-muted">
+          <span>{t('Trợ lý có thể nhầm, hãy kiểm tra lại.')}</span>
+          <span className={`shrink-0 tabular-nums ${draft.length >= AI_MESSAGE_MAX_LENGTH ? 'text-danger' : ''}`}>
+            {draft.length}/{AI_MESSAGE_MAX_LENGTH}
+          </span>
         </p>
       </form>
     </div>

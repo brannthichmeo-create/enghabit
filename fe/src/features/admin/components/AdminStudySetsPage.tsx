@@ -14,9 +14,11 @@ import {
   Card,
   EmptyState,
   ErrorMessage,
+  Field,
   PageHeader,
   Select,
   SkeletonList,
+  Textarea,
 } from '../../../shared/components/ui';
 import { Modal } from '../../../shared/components/Modal';
 import { useToast } from '../../../shared/components/Toast';
@@ -55,7 +57,7 @@ export function AdminStudySetsPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Kiểm duyệt bộ thẻ')}
-        description={t('Xử lý báo cáo vi phạm về bộ thẻ công khai do người học tạo')}
+        description={t('Xử lý báo cáo vi phạm bộ thẻ công khai')}
       />
       <AdminLogTabs targetTypes={[AuditTargetType.STUDY_SET, AuditTargetType.STUDY_SET_REPORT]}>
         <div className="mb-4 w-56">
@@ -307,21 +309,16 @@ function BlockForm({ setId, onDone }: { setId: number; onDone: () => void }): JS
   return (
     <form noValidate onSubmit={submit} className="space-y-3 border-t border-line pt-4">
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <label className="block">
-        <span className="text-sm font-medium text-content-soft">{t('Lý do chặn bộ thẻ')}</span>
-        <textarea
+      <Field label={t('Lý do chặn bộ thẻ')} hint={t('Chủ bộ thẻ sẽ đọc lý do này.')} required>
+        <Textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
           maxLength={500}
           autoFocus
           placeholder={t('Ví dụ: Bộ thẻ chứa nội dung phản cảm, vi phạm nội quy học tập.')}
-          className="mt-1.5 w-full rounded-lg border border-line-control bg-surface px-3 py-2 text-sm text-content outline-none transition-colors placeholder:text-content-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
-        <span className="mt-1 block text-xs text-content-muted">
-          {t('Chủ bộ thẻ sẽ đọc đúng câu này, nên viết cho họ hiểu cần sửa gì.')}
-        </span>
-      </label>
+      </Field>
       <div className="flex gap-2">
         <Button type="submit" variant="danger" icon={Ban} loading={block.isPending}>
           {t('Chặn bộ thẻ')}

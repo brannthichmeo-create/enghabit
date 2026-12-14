@@ -31,7 +31,7 @@ export function CalendarDetailDialog({ open, event, onClose, onEdit, onDelete }:
 
   return (
     <Modal open={open} onClose={onClose} title={t('Chi tiết lịch')} size="lg"
-      footer={<div className="flex items-center justify-between gap-2"><Button variant="secondary" onClick={onClose}>{t('Đóng')}</Button><Button variant="danger" onClick={() => onDelete(event)}>{t('Xoá')}</Button><Button onClick={() => onEdit(event)}>{t('Sửa')}</Button></div>}>
+      footer={<div className="flex items-center justify-start gap-2"><Button variant="secondary" onClick={onClose}>{t('Đóng')}</Button><Button variant="danger" onClick={() => onDelete(event)}>{t('Xoá')}</Button><Button onClick={() => onEdit(event)}>{t('Sửa')}</Button></div>}>
       <div className="space-y-5">
         <div>
           <h3 className={`text-xl font-semibold text-content ${titleExpanded ? '' : 'line-clamp-2'}`}>{event.title}</h3>

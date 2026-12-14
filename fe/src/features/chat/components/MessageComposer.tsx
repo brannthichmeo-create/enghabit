@@ -13,6 +13,7 @@ import {
   type ChatAttachmentInput,
 } from '@enghabit/shared';
 import { useT } from '../../../shared/i18n/language';
+import { CharCount } from '../../../shared/components/ui';
 import { emitTyping } from '../chat.realtime';
 import { formatSize } from './ChatAttachments';
 
@@ -225,6 +226,7 @@ export function MessageComposer({
           <SendHorizontal className="h-4 w-4" aria-hidden />
         </button>
       </div>
+      {!disabled && <CharCount length={text.length} max={MAX_CHAT_MESSAGE_LENGTH} />}
     </div>
   );
 }

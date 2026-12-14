@@ -109,7 +109,7 @@ export function GoalsPage(): JSX.Element {
     <div>
       <PageHeader
         title={t('Mục tiêu học tập')}
-        description={t('Đặt mục tiêu cụ thể để theo dõi tiến độ mỗi ngày')}
+        description={t('Đặt mục tiêu và theo dõi tiến độ')}
         action={
           <Button
             onClick={() => setShowForm((v) => !v)}
@@ -609,7 +609,7 @@ function GoalForm({ today, onCreated }: { today: LocalDate; onCreated: () => voi
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
         <ErrorMessage>{errorMessage}</ErrorMessage>
 
-        <Field label={t('Loại mục tiêu')}>
+        <Field label={t('Loại mục tiêu')} required>
           <Select value={type} onChange={(e) => setType(e.target.value as GoalType)}>
             {Object.entries(GOAL_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -620,10 +620,11 @@ function GoalForm({ today, onCreated }: { today: LocalDate; onCreated: () => voi
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t('Chỉ tiêu')} error={fieldErrors.targetValue}>
+          <Field label={t('Chỉ tiêu')} error={fieldErrors.targetValue} required>
             <Input
               type="number"
               min={1}
+              max={10000}
               inputMode="numeric"
               value={targetValue}
               aria-invalid={fieldErrors.targetValue !== undefined}
@@ -635,9 +636,10 @@ function GoalForm({ today, onCreated }: { today: LocalDate; onCreated: () => voi
           {type !== GoalType.STREAK_TARGET && (
             <Field
               label={t('Chu kỳ')}
+              required
               hint={
                 period === GoalPeriod.TOTAL
-                  ? t('Cộng dồn từ hôm nay tới hạn, vd thuộc 1500 từ trước Tết.')
+                  ? t('Cộng dồn từ hôm nay tới hạn.')
                   : undefined
               }
             >
@@ -655,8 +657,8 @@ function GoalForm({ today, onCreated }: { today: LocalDate; onCreated: () => voi
             label={t('Hạn hoàn thành')}
             hint={
               period === GoalPeriod.TOTAL && type !== GoalType.STREAK_TARGET
-                ? t('Nên đặt hạn: có hạn mới biết mình đang kịp hay trễ.')
-                : t('Không bắt buộc. Bỏ trống là mục tiêu không có hạn.')
+                ? t('Nên đặt hạn để biết mình kịp hay trễ.')
+                : t('Bỏ trống nếu không có hạn.')
             }
             error={fieldErrors.endDate}
           >
@@ -775,10 +777,11 @@ function EditGoalModal({
         <ErrorMessage>{serverError}</ErrorMessage>
         <p>{t(goalName(goal.type, goal.period))}</p>
 
-        <Field label={t('Chỉ tiêu')} error={fieldErrors.targetValue}>
+        <Field label={t('Chỉ tiêu')} error={fieldErrors.targetValue} required>
           <Input
             type="number"
             min={1}
+            max={10000}
             inputMode="numeric"
             value={target}
             aria-invalid={fieldErrors.targetValue !== undefined}
@@ -789,7 +792,7 @@ function EditGoalModal({
 
         <Field
           label={t('Hạn hoàn thành')}
-          hint={t('Không bắt buộc. Bỏ trống là mục tiêu không có hạn.')}
+          hint={t('Bỏ trống nếu không có hạn.')}
           error={fieldErrors.endDate}
         >
           <Input
@@ -847,7 +850,7 @@ function FinishGoalModal({ goal, onClose }: { goal: Goal; onClose: () => void })
     >
       <p>
         {t(
-          'Mục tiêu "{name}" sẽ chuyển xuống nhóm Đã kết thúc và thôi được theo dõi. Không mở lại được — muốn làm tiếp thì tạo mục tiêu mới.',
+          'Mục tiêu "{name}" sẽ chuyển sang Đã kết thúc và không mở lại được.',
           { name },
         )}
       </p>
