@@ -927,14 +927,6 @@ function GroupCard({
         <p className="mt-3 line-clamp-2 text-sm text-content-soft">{group.description}</p>
       )}
 
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-content-muted">
-        <span className="inline-flex items-center gap-1">
-          <Users className="h-3.5 w-3.5" aria-hidden />
-          {t('{n} thành viên', { n: group.memberCount })}
-        </span>
-        <span>{t('{n} bài đăng', { n: group.postCount })}</span>
-      </p>
-
       {note && <p className="mt-1 text-xs text-content-muted">{note}</p>}
 
       <div className="mt-auto pt-4">
